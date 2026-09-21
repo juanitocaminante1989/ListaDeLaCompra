@@ -39,7 +39,7 @@ fun ShoppingItemRow(
             )
         },
         supportingContent = {
-            Text(pluralStringResource(R.plurals.item_quantity, item.quantity, item.quantity))
+            Text(pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity))
         },
         trailingContent = {
             IconButton(onClick = onDeleteClick) {

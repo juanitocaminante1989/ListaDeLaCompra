@@ -8,6 +8,7 @@ fun ShoppingItemEntity.toDomain(): ShoppingItem = ShoppingItem(
     listId = listId,
     name = name,
     quantity = quantity,
+    unit = unit,
     isChecked = isChecked
 )
 
@@ -16,5 +17,6 @@ fun ShoppingItem.toEntity(): ShoppingItemEntity = ShoppingItemEntity(
     listId = listId,
     name = name,
     quantity = quantity,
+    unit = unit,
     isChecked = isChecked
 )

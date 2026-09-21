@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
+import com.example.listadelacompra.domain.model.ItemUnit
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -15,8 +16,8 @@ interface ShoppingItemDao {
     @Insert
     suspend fun insert(shoppingItem: ShoppingItemEntity): Long
 
-    @Query("UPDATE shopping_items SET name = :name, quantity = :quantity WHERE id = :id")
-    suspend fun update(id: Long, name: String, quantity: Int)
+    @Query("UPDATE shopping_items SET name = :name, quantity = :quantity, unit = :unit WHERE id = :id")
+    suspend fun update(id: Long, name: String, quantity: Int, unit: ItemUnit)
 
     @Query("UPDATE shopping_items SET isChecked = :isChecked WHERE id = :id")
     suspend fun setChecked(id: Long, isChecked: Boolean)

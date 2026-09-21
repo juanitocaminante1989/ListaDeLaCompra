@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.listadelacompra.domain.model.ItemUnit
 
 @Entity(
     tableName = "shopping_items",
@@ -23,5 +24,6 @@ data class ShoppingItemEntity(
     val listId: Long,
     val name: String,
     val quantity: Int,
+    val unit: ItemUnit = ItemUnit.UNITS,
     val isChecked: Boolean = false
 )

@@ -81,8 +81,8 @@ fun ShoppingListDetailScreen(
 
         is ItemDialogState.Create -> ItemDialog(
             title = stringResource(R.string.add_item_title),
-            onConfirm = { name, quantity ->
-                viewModel.addItem(name, quantity)
+            onConfirm = { name, quantity, unit ->
+                viewModel.addItem(name, quantity, unit)
                 dialogState = ItemDialogState.None
             },
             onDismiss = { dialogState = ItemDialogState.None }
@@ -92,8 +92,9 @@ fun ShoppingListDetailScreen(
             title = stringResource(R.string.edit_item_title),
             initialName = state.item.name,
             initialQuantity = state.item.quantity.toString(),
-            onConfirm = { name, quantity ->
-                viewModel.updateItem(state.item.id, name, quantity)
+            initialUnit = state.item.unit,
+            onConfirm = { name, quantity, unit ->
+                viewModel.updateItem(state.item.id, name, quantity, unit)
                 dialogState = ItemDialogState.None
             },
             onDismiss = { dialogState = ItemDialogState.None }
