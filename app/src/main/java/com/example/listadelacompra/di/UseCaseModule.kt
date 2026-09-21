@@ -1,0 +1,34 @@
+package com.example.listadelacompra.di
+
+import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.DeleteShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
+import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
+import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
+import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
+import com.example.listadelacompra.domain.usecase.settings.SetThemeModeUseCase
+import org.koin.dsl.module
+
+val useCaseModule = module {
+    factory { GetShoppingListsUseCase(get()) }
+    factory { CreateShoppingListUseCase(get()) }
+    factory { RenameShoppingListUseCase(get()) }
+    factory { DeleteShoppingListUseCase(get()) }
+
+    factory { GetShoppingItemsUseCase(get()) }
+    factory { AddShoppingItemUseCase(get()) }
+    factory { UpdateShoppingItemUseCase(get()) }
+    factory { ToggleShoppingItemCheckedUseCase(get()) }
+    factory { DeleteShoppingItemUseCase(get()) }
+
+    factory { GetThemeModeUseCase(get()) }
+    factory { SetThemeModeUseCase(get()) }
+    factory { GetLanguageUseCase(get()) }
+    factory { SetLanguageUseCase(get()) }
+}

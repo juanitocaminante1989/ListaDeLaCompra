@@ -1,0 +1,15 @@
+package com.example.listadelacompra.di
+
+import com.example.listadelacompra.data.repository.ShoppingItemRepositoryImpl
+import com.example.listadelacompra.data.repository.ShoppingListRepositoryImpl
+import com.example.listadelacompra.data.repository.SettingsRepositoryImpl
+import com.example.listadelacompra.domain.repository.ShoppingItemRepository
+import com.example.listadelacompra.domain.repository.ShoppingListRepository
+import com.example.listadelacompra.domain.repository.SettingsRepository
+import org.koin.dsl.module
+
+val repositoryModule = module {
+    single<ShoppingListRepository> { ShoppingListRepositoryImpl(get()) }
+    single<ShoppingItemRepository> { ShoppingItemRepositoryImpl(get()) }
+    single<SettingsRepository> { SettingsRepositoryImpl(get()) }
+}

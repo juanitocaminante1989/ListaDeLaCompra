@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">Lista de la compra</string>
+
+    <string name="shopping_lists_title">Mis listas</string>
+    <string name="open_menu">Abrir menú</string>
+    <string name="create">Crear</string>
+    <string name="cancel">Cancelar</string>
+    <string name="accept">Aceptar</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Borrar</string>
+    <string name="back">Atrás</string>
+
+    <string name="settings">Ajustes</string>
+    <string name="theme">Tema</string>
+    <string name="light">Claro</string>
+    <string name="dark">Oscuro</string>
+    <string name="language">Idioma</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">Inglés</string>
+
+    <string name="create_list_title">Nueva lista</string>
+    <string name="edit_list_title">Editar lista</string>
+    <string name="list_name_hint">Nombre de la lista</string>
+    <string name="delete_list_title">Borrar lista</string>
+    <string name="delete_list_message">¿Seguro que quieres borrar la lista \"%1$s\"?</string>
+
+    <string name="add_item_title">Nuevo elemento</string>
+    <string name="edit_item_title">Editar elemento</string>
+    <string name="item_name_hint">Nombre</string>
+    <string name="item_quantity_hint">Cantidad</string>
+    <string name="delete_item_title">Borrar elemento</string>
+    <string name="delete_item_message">¿Seguro que quieres borrar \"%1$s\"?</string>
+
+    <plurals name="item_quantity">
+        <item quantity="one">%d unidad</item>
+        <item quantity="other">%d unidades</item>
+    </plurals>
+</resources>
