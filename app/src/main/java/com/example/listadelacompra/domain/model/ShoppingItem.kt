@@ -5,5 +5,6 @@ data class ShoppingItem(
     val listId: Long,
     val name: String,
     val quantity: Int,
+    val unit: ItemUnit = ItemUnit.UNITS,
     val isChecked: Boolean = false
 )

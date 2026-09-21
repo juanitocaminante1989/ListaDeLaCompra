@@ -28,11 +28,29 @@
     <string name="edit_item_title">Editar elemento</string>
     <string name="item_name_hint">Nombre</string>
     <string name="item_quantity_hint">Cantidad</string>
+    <string name="item_unit_hint">Unidad</string>
     <string name="delete_item_title">Borrar elemento</string>
     <string name="delete_item_message">¿Seguro que quieres borrar \"%1$s\"?</string>
 
-    <plurals name="item_quantity">
+    <string name="unit_units_label">Unidades</string>
+    <string name="unit_grams_label">Gramos</string>
+    <string name="unit_kilograms_label">Kilogramos</string>
+    <string name="unit_packs_label">Packs</string>
+
+    <plurals name="unit_units_quantity">
         <item quantity="one">%d unidad</item>
         <item quantity="other">%d unidades</item>
+    </plurals>
+    <plurals name="unit_grams_quantity">
+        <item quantity="one">%d gramo</item>
+        <item quantity="other">%d gramos</item>
+    </plurals>
+    <plurals name="unit_kilograms_quantity">
+        <item quantity="one">%d kilogramo</item>
+        <item quantity="other">%d kilogramos</item>
+    </plurals>
+    <plurals name="unit_packs_quantity">
+        <item quantity="one">%d pack</item>
+        <item quantity="other">%d packs</item>
     </plurals>
 </resources>

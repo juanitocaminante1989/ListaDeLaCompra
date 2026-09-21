@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
@@ -26,12 +27,12 @@ class ShoppingListDetailViewModel(
         .map { ShoppingListDetailUiState(items = it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListDetailUiState())
 
-    fun addItem(name: String, quantity: Int) {
-        viewModelScope.launch { addShoppingItem(listId, name, quantity) }
+    fun addItem(name: String, quantity: Int, unit: ItemUnit) {
+        viewModelScope.launch { addShoppingItem(listId, name, quantity, unit) }
     }
 
-    fun updateItem(id: Long, name: String, quantity: Int) {
-        viewModelScope.launch { updateShoppingItem(id, name, quantity) }
+    fun updateItem(id: Long, name: String, quantity: Int, unit: ItemUnit) {
+        viewModelScope.launch { updateShoppingItem(id, name, quantity, unit) }
     }
 
     fun toggleChecked(id: Long, isChecked: Boolean) {

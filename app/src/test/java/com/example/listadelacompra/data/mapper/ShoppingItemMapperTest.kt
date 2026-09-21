@@ -1,6 +1,7 @@
 package com.example.listadelacompra.data.mapper
 
 import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
+import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ShoppingItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -9,7 +10,14 @@ class ShoppingItemMapperTest {
 
     @Test
     fun `entity toDomain maps all fields`() {
-        val entity = ShoppingItemEntity(id = 1, listId = 10, name = "Tomates", quantity = 5, isChecked = true)
+        val entity = ShoppingItemEntity(
+            id = 1,
+            listId = 10,
+            name = "Tomates",
+            quantity = 5,
+            unit = ItemUnit.KILOGRAMS,
+            isChecked = true
+        )
 
         val domain = entity.toDomain()
 
@@ -17,12 +25,13 @@ class ShoppingItemMapperTest {
         assertEquals(10L, domain.listId)
         assertEquals("Tomates", domain.name)
         assertEquals(5, domain.quantity)
+        assertEquals(ItemUnit.KILOGRAMS, domain.unit)
         assertEquals(true, domain.isChecked)
     }
 
     @Test
     fun `domain toEntity maps all fields`() {
-        val domain = ShoppingItem(id = 2, listId = 20, name = "Pan", quantity = 1, isChecked = false)
+        val domain = ShoppingItem(id = 2, listId = 20, name = "Pan", quantity = 1, unit = ItemUnit.PACKS, isChecked = false)
 
         val entity = domain.toEntity()
 
@@ -30,6 +39,7 @@ class ShoppingItemMapperTest {
         assertEquals(20L, entity.listId)
         assertEquals("Pan", entity.name)
         assertEquals(1, entity.quantity)
+        assertEquals(ItemUnit.PACKS, entity.unit)
         assertEquals(false, entity.isChecked)
     }
 }
