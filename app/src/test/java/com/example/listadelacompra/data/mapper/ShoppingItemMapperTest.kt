@@ -16,7 +16,8 @@ class ShoppingItemMapperTest {
             name = "Tomates",
             quantity = 5,
             unit = ItemUnit.KILOGRAMS,
-            isChecked = true
+            isChecked = true,
+            categoryId = 7
         )
 
         val domain = entity.toDomain()
@@ -27,11 +28,12 @@ class ShoppingItemMapperTest {
         assertEquals(5, domain.quantity)
         assertEquals(ItemUnit.KILOGRAMS, domain.unit)
         assertEquals(true, domain.isChecked)
+        assertEquals(7L, domain.categoryId)
     }
 
     @Test
     fun `domain toEntity maps all fields`() {
-        val domain = ShoppingItem(id = 2, listId = 20, name = "Pan", quantity = 1, unit = ItemUnit.PACKS, isChecked = false)
+        val domain = ShoppingItem(id = 2, listId = 20, name = "Pan", quantity = 1, unit = ItemUnit.PACKS, isChecked = false, categoryId = 3)
 
         val entity = domain.toEntity()
 
@@ -41,5 +43,6 @@ class ShoppingItemMapperTest {
         assertEquals(1, entity.quantity)
         assertEquals(ItemUnit.PACKS, entity.unit)
         assertEquals(false, entity.isChecked)
+        assertEquals(3L, entity.categoryId)
     }
 }

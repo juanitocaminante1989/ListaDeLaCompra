@@ -3,6 +3,7 @@ package com.example.listadelacompra.presentation.detail.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
+import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ItemUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,13 +38,17 @@ fun ItemDialog(
     initialName: String = "",
     initialQuantity: String = "1",
     initialUnit: ItemUnit = ItemUnit.UNITS,
-    onConfirm: (name: String, quantity: Int, unit: ItemUnit) -> Unit,
+    categories: List<Category> = emptyList(),
+    initialCategoryId: Long? = null,
+    onConfirm: (name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var name by remember { mutableStateOf(initialName) }
     var quantityText by remember { mutableStateOf(initialQuantity) }
     var unit by remember { mutableStateOf(initialUnit) }
     var unitMenuExpanded by remember { mutableStateOf(false) }
+    var categoryId by remember { mutableStateOf(initialCategoryId) }
+    var categoryMenuExpanded by remember { mutableStateOf(false) }
 
     val quantity = quantityText.toIntOrNull()
     val isValid = name.isNotBlank() && quantity != null && quantity > 0
@@ -102,11 +108,51 @@ fun ItemDialog(
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                ExposedDropdownMenuBox(
+                    expanded = categoryMenuExpanded,
+                    onExpandedChange = { categoryMenuExpanded = it }
+                ) {
+                    OutlinedTextField(
+                        value = categories.firstOrNull { it.id == categoryId }?.name
+                            ?: stringResource(R.string.category_none),
+                        onValueChange = {},
+                        readOnly = true,
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.item_category_hint)) },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryMenuExpanded) },
+                        modifier = Modifier
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                            .fillMaxWidth()
+                    )
+                    DropdownMenu(
+                        expanded = categoryMenuExpanded,
+                        onDismissRequest = { categoryMenuExpanded = false },
+                        modifier = Modifier.exposedDropdownSize()
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.category_none)) },
+                            onClick = {
+                                categoryId = null
+                                categoryMenuExpanded = false
+                            }
+                        )
+                        categories.forEach { category ->
+                            DropdownMenuItem(
+                                text = { Text(category.name) },
+                                onClick = {
+                                    categoryId = category.id
+                                    categoryMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(name.trim(), quantity ?: 0, unit) },
+                onClick = { onConfirm(name.trim(), quantity ?: 0, unit, categoryId) },
                 enabled = isValid
             ) { Text(stringResource(R.string.accept)) }
         },

@@ -32,6 +32,21 @@
     <string name="delete_item_title">Delete item</string>
     <string name="delete_item_message">Are you sure you want to delete \"%1$s\"?</string>
 
+    <string name="create_choose_title">What do you want to create?</string>
+    <string name="create_option_list">Shopping list</string>
+    <string name="create_option_category">Category</string>
+    <string name="create_category_title">New category</string>
+    <string name="category_name_hint">Category name</string>
+    <string name="item_category_hint">Category</string>
+    <string name="category_none">No category</string>
+
+    <string name="search_items_hint">Search items</string>
+    <string name="clear_search">Clear search</string>
+    <string name="sort_ascending">Sort A to Z</string>
+    <string name="sort_descending">Sort Z to A</string>
+    <string name="view_by_category">View by category</string>
+    <string name="view_flat">View as list</string>
+
     <string name="unit_units_label">Units</string>
     <string name="unit_grams_label">Grams</string>
     <string name="unit_kilograms_label">Kilograms</string>

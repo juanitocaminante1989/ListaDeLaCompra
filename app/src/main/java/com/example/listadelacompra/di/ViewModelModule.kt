@@ -7,7 +7,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    viewModel { ShoppingListsViewModel(get(), get(), get(), get()) }
-    viewModel { (listId: Long) -> ShoppingListDetailViewModel(listId, get(), get(), get(), get(), get()) }
+    viewModel { ShoppingListsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { (listId: Long) -> ShoppingListDetailViewModel(listId, get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }
 }

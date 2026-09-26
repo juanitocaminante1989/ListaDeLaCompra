@@ -16,8 +16,8 @@ interface ShoppingItemDao {
     @Insert
     suspend fun insert(shoppingItem: ShoppingItemEntity): Long
 
-    @Query("UPDATE shopping_items SET name = :name, quantity = :quantity, unit = :unit WHERE id = :id")
-    suspend fun update(id: Long, name: String, quantity: Int, unit: ItemUnit)
+    @Query("UPDATE shopping_items SET name = :name, quantity = :quantity, unit = :unit, categoryId = :categoryId WHERE id = :id")
+    suspend fun update(id: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
 
     @Query("UPDATE shopping_items SET isChecked = :isChecked WHERE id = :id")
     suspend fun setChecked(id: Long, isChecked: Boolean)

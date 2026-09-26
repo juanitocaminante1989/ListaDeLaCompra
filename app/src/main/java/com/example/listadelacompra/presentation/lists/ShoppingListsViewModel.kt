@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.lists
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 class ShoppingListsViewModel(
     getShoppingLists: GetShoppingListsUseCase,
     private val createShoppingList: CreateShoppingListUseCase,
+    private val createCategory: CreateCategoryUseCase,
     private val renameShoppingList: RenameShoppingListUseCase,
     private val deleteShoppingList: DeleteShoppingListUseCase
 ) : ViewModel() {
@@ -28,6 +30,10 @@ class ShoppingListsViewModel(
             val id = createShoppingList(name)
             onCreated(id)
         }
+    }
+
+    fun createCategory(name: String) {
+        viewModelScope.launch { createCategory.invoke(name) }
     }
 
     fun renameList(id: Long, name: String) {

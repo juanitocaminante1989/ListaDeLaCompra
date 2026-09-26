@@ -14,9 +14,15 @@ import com.example.listadelacompra.domain.model.ItemUnit
             parentColumns = ["id"],
             childColumns = ["listId"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = CategoryEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
+            onDelete = ForeignKey.SET_NULL
         )
     ],
-    indices = [Index("listId")]
+    indices = [Index("listId"), Index("categoryId")]
 )
 data class ShoppingItemEntity(
     @PrimaryKey(autoGenerate = true)
@@ -25,5 +31,6 @@ data class ShoppingItemEntity(
     val name: String,
     val quantity: Int,
     val unit: ItemUnit = ItemUnit.UNITS,
-    val isChecked: Boolean = false
+    val isChecked: Boolean = false,
+    val categoryId: Long? = null
 )
