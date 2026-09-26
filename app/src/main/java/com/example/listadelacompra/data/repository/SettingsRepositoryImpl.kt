@@ -5,6 +5,7 @@ import androidx.core.os.LocaleListCompat
 import com.example.listadelacompra.data.local.SettingsDataStore
 import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -19,6 +20,14 @@ class SettingsRepositoryImpl(
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
         settingsDataStore.setDarkTheme(themeMode == ThemeMode.DARK)
+    }
+
+    override fun getItemsViewMode(): Flow<ViewMode> = settingsDataStore.itemsViewMode.map { name ->
+        ViewMode.entries.firstOrNull { it.name == name } ?: ViewMode.FLAT
+    }
+
+    override suspend fun setItemsViewMode(viewMode: ViewMode) {
+        settingsDataStore.setItemsViewMode(viewMode.name)
     }
 
     override fun getLanguage(): AppLanguage {

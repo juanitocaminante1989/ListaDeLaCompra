@@ -4,12 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +26,8 @@ class ShoppingListDetailViewModel(
     private val listId: Long,
     getShoppingItems: GetShoppingItemsUseCase,
     getCategories: GetCategoriesUseCase,
+    getItemsViewMode: GetItemsViewModeUseCase,
+    private val setItemsViewMode: SetItemsViewModeUseCase,
     private val addShoppingItem: AddShoppingItemUseCase,
     private val updateShoppingItem: UpdateShoppingItemUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
@@ -30,14 +36,13 @@ class ShoppingListDetailViewModel(
 
     private val searchQuery = MutableStateFlow("")
     private val sortOrder = MutableStateFlow(SortOrder.ASCENDING)
-    private val viewMode = MutableStateFlow(ViewMode.FLAT)
 
     val uiState: StateFlow<ShoppingListDetailUiState> = combine(
         getShoppingItems(listId),
         getCategories(),
         searchQuery,
         sortOrder,
-        viewMode
+        getItemsViewMode()
     ) { items, categories, query, order, mode ->
         val comparator = compareBy<ShoppingItem, String>(
             String.CASE_INSENSITIVE_ORDER
@@ -75,8 +80,10 @@ class ShoppingListDetailViewModel(
         sortOrder.update { if (it == SortOrder.ASCENDING) SortOrder.DESCENDING else SortOrder.ASCENDING }
     }
 
+    // The chosen view mode is persisted (DataStore) and shared by all lists.
     fun toggleViewMode() {
-        viewMode.update { if (it == ViewMode.FLAT) ViewMode.BY_CATEGORY else ViewMode.FLAT }
+        val next = if (uiState.value.viewMode == ViewMode.FLAT) ViewMode.BY_CATEGORY else ViewMode.FLAT
+        viewModelScope.launch { setItemsViewMode(next) }
     }
 
     fun addItem(name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {

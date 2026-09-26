@@ -34,6 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.ConfirmDialog
 import com.example.listadelacompra.presentation.detail.components.ItemDialog
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow

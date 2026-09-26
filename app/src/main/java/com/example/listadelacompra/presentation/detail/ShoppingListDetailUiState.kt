@@ -2,10 +2,8 @@ package com.example.listadelacompra.presentation.detail
 
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingItem
-
-enum class SortOrder { ASCENDING, DESCENDING }
-
-enum class ViewMode { FLAT, BY_CATEGORY }
+import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.presentation.common.SortOrder
 
 /** Items of one category; [category] is null for items without category. */
 data class CategoryGroup(

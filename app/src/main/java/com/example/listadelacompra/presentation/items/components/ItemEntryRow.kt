@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextDecoration
 import com.example.listadelacompra.R
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.items.ItemEntry
@@ -30,12 +29,7 @@ fun ItemEntryRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        headlineContent = {
-            Text(
-                text = item.name,
-                textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None
-            )
-        },
+        headlineContent = { Text(item.name) },
         supportingContent = {
             Column {
                 Text(pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity))
