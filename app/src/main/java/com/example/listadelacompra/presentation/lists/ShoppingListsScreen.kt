@@ -1,18 +1,19 @@
 package com.example.listadelacompra.presentation.lists
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,11 +21,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
+import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.TextFieldSheet
+import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.lists.components.ShoppingListRow
 import org.koin.androidx.compose.koinViewModel
 
@@ -35,7 +41,6 @@ private sealed interface ListDialogState {
     data class ConfirmDelete(val shoppingList: ShoppingList) : ListDialogState
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingListsScreen(
     onBackClick: () -> Unit,
@@ -44,32 +49,51 @@ fun ShoppingListsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var dialogState by remember { mutableStateOf<ListDialogState>(ListDialogState.None) }
+    val colors = MaterialTheme.colorScheme
+    val lists = uiState.shoppingLists
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.shopping_lists_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                }
-            )
-        },
+        containerColor = colors.background,
         floatingActionButton = {
-            FloatingActionButton(onClick = { dialogState = ListDialogState.Create }) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.create))
-            }
+            ExtendedFloatingActionButton(
+                onClick = { dialogState = ListDialogState.Create },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.create_list_title)) },
+                containerColor = colors.inverseSurface,
+                contentColor = colors.inverseOnSurface
+            )
         }
     ) { innerPadding ->
-        LazyColumn(modifier = Modifier.padding(innerPadding)) {
-            items(uiState.shoppingLists, key = { it.id }) { shoppingList ->
-                ShoppingListRow(
-                    shoppingList = shoppingList,
-                    onClick = { onListClick(shoppingList.id, shoppingList.name) },
-                    onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
-                    onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            Column(
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                BackButton(onBackClick)
+                ScreenTitle(
+                    title = stringResource(R.string.shopping_lists_title),
+                    subtitle = pluralStringResource(R.plurals.home_list_count, lists.size, lists.size)
                 )
+            }
+            LazyColumn(
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                itemsIndexed(lists, key = { _, entry -> entry.shoppingList.id }) { index, entry ->
+                    val shoppingList = entry.shoppingList
+                    ShoppingListRow(
+                        entry = entry,
+                        onClick = { onListClick(shoppingList.id, shoppingList.name) },
+                        onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
+                        onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) },
+                        shape = cardShape(index, lists.size),
+                        showDivider = index > 0
+                    )
+                }
             }
         }
     }

@@ -82,6 +82,7 @@
     </plurals>
     <string name="category_no_items">No items</string>
     <string name="delete_category_hint">Deleting a category moves its items to “No category”.</string>
+    <string name="list_no_items">No items</string>
 
     <string name="unit_units_label">Units</string>
     <string name="unit_grams_label">Grams</string>
