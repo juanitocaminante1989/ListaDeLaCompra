@@ -16,6 +16,12 @@ interface CategoryDao {
     @Query("SELECT id FROM categories WHERE name = :name COLLATE NOCASE LIMIT 1")
     suspend fun findIdByName(name: String): Long?
 
+    @Query("UPDATE OR IGNORE categories SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
+    @Query("DELETE FROM categories WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(category: CategoryEntity): Long
 }

@@ -13,6 +13,9 @@ interface ShoppingItemDao {
     @Query("SELECT * FROM shopping_items WHERE listId = :listId ORDER BY id ASC")
     fun getForList(listId: Long): Flow<List<ShoppingItemEntity>>
 
+    @Query("SELECT * FROM shopping_items ORDER BY id ASC")
+    fun getAll(): Flow<List<ShoppingItemEntity>>
+
     @Insert
     suspend fun insert(shoppingItem: ShoppingItemEntity): Long
 

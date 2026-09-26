@@ -16,6 +16,9 @@ class ShoppingItemRepositoryImpl(
     override fun getShoppingItems(listId: Long): Flow<List<ShoppingItem>> =
         dao.getForList(listId).map { entities -> entities.map { it.toDomain() } }
 
+    override fun getAllShoppingItems(): Flow<List<ShoppingItem>> =
+        dao.getAll().map { entities -> entities.map { it.toDomain() } }
+
     override suspend fun addShoppingItem(listId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
         dao.insert(
             ShoppingItemEntity(listId = listId, name = name, quantity = quantity, unit = unit, categoryId = categoryId)

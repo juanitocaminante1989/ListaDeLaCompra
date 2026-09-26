@@ -6,7 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.listadelacompra.presentation.categories.CategoriesScreen
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailScreen
+import com.example.listadelacompra.presentation.home.HomeScreen
+import com.example.listadelacompra.presentation.items.AllItemsScreen
 import com.example.listadelacompra.presentation.lists.ShoppingListsScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
 
@@ -14,16 +17,31 @@ import com.example.listadelacompra.presentation.settings.SettingsScreen
 fun AppNavHost() {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = Screen.ShoppingLists.route) {
+    NavHost(navController = navController, startDestination = Screen.Home.route) {
+        composable(Screen.Home.route) {
+            HomeScreen(
+                onListsClick = { navController.navigate(Screen.ShoppingLists.route) },
+                onCategoriesClick = { navController.navigate(Screen.Categories.route) },
+                onItemsClick = { navController.navigate(Screen.AllItems.route) },
+                onSettingsClick = { navController.navigate(Screen.Settings.route) }
+            )
+        }
+
         composable(Screen.ShoppingLists.route) {
             ShoppingListsScreen(
+                onBackClick = { navController.popBackStack() },
                 onListClick = { listId, listName ->
                     navController.navigate(Screen.ShoppingListDetail.createRoute(listId, listName))
-                },
-                onSettingsClick = {
-                    navController.navigate(Screen.Settings.route)
                 }
             )
+        }
+
+        composable(Screen.Categories.route) {
+            CategoriesScreen(onBackClick = { navController.popBackStack() })
+        }
+
+        composable(Screen.AllItems.route) {
+            AllItemsScreen(onBackClick = { navController.popBackStack() })
         }
 
         composable(

@@ -32,9 +32,16 @@
     <string name="delete_item_title">Delete item</string>
     <string name="delete_item_message">Are you sure you want to delete \"%1$s\"?</string>
 
-    <string name="create_choose_title">What do you want to create?</string>
-    <string name="create_option_list">Shopping list</string>
-    <string name="create_option_category">Category</string>
+    <string name="home_lists">Lists</string>
+    <string name="home_categories">Categories</string>
+    <string name="home_items">Items</string>
+    <string name="categories_title">Categories</string>
+    <string name="items_title">Items</string>
+    <string name="edit_category_title">Edit category</string>
+    <string name="delete_category_title">Delete category</string>
+    <string name="delete_category_message">Are you sure you want to delete the category \"%1$s\"? Its items will have no category.</string>
+    <string name="item_list_label">List: %1$s</string>
+    <string name="item_category_label">Category: %1$s</string>
     <string name="create_category_title">New category</string>
     <string name="category_name_hint">Category name</string>
     <string name="item_category_hint">Category</string>

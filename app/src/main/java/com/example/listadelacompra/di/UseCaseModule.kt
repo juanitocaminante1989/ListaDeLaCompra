@@ -1,9 +1,12 @@
 package com.example.listadelacompra.di
 
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
+import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
+import com.example.listadelacompra.domain.usecase.category.RenameCategoryUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
@@ -24,6 +27,7 @@ val useCaseModule = module {
     factory { DeleteShoppingListUseCase(get()) }
 
     factory { GetShoppingItemsUseCase(get()) }
+    factory { GetAllShoppingItemsUseCase(get()) }
     factory { AddShoppingItemUseCase(get()) }
     factory { UpdateShoppingItemUseCase(get()) }
     factory { ToggleShoppingItemCheckedUseCase(get()) }
@@ -31,6 +35,8 @@ val useCaseModule = module {
 
     factory { GetCategoriesUseCase(get()) }
     factory { CreateCategoryUseCase(get()) }
+    factory { RenameCategoryUseCase(get()) }
+    factory { DeleteCategoryUseCase(get()) }
 
     factory { GetThemeModeUseCase(get()) }
     factory { SetThemeModeUseCase(get()) }

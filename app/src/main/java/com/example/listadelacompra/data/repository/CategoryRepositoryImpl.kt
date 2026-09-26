@@ -20,4 +20,13 @@ class CategoryRepositoryImpl(
         dao.findIdByName(name)?.let { return it }
         return dao.insert(CategoryEntity(name = name))
     }
+
+    // Renaming to a name already used by another category is ignored, keeping names unique.
+    override suspend fun renameCategory(id: Long, name: String) {
+        val existingId = dao.findIdByName(name)
+        if (existingId == null || existingId == id) dao.rename(id, name)
+    }
+
+    // Items of the deleted category become "no category" (ON DELETE SET NULL).
+    override suspend fun deleteCategory(id: Long) = dao.deleteById(id)
 }
