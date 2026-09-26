@@ -23,8 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingList
-import com.example.listadelacompra.presentation.common.ConfirmDialog
-import com.example.listadelacompra.presentation.common.TextFieldDialog
+import com.example.listadelacompra.presentation.common.ConfirmSheet
+import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.lists.components.ShoppingListRow
 import org.koin.androidx.compose.koinViewModel
 
@@ -77,9 +77,10 @@ fun ShoppingListsScreen(
     when (val state = dialogState) {
         is ListDialogState.None -> Unit
 
-        is ListDialogState.Create -> TextFieldDialog(
+        is ListDialogState.Create -> TextFieldSheet(
             title = stringResource(R.string.create_list_title),
             label = stringResource(R.string.list_name_hint),
+            confirmLabel = stringResource(R.string.create),
             onConfirm = { name ->
                 viewModel.createList(name) { id -> onListClick(id, name) }
                 dialogState = ListDialogState.None
@@ -87,9 +88,10 @@ fun ShoppingListsScreen(
             onDismiss = { dialogState = ListDialogState.None }
         )
 
-        is ListDialogState.Edit -> TextFieldDialog(
+        is ListDialogState.Edit -> TextFieldSheet(
             title = stringResource(R.string.edit_list_title),
             label = stringResource(R.string.list_name_hint),
+            confirmLabel = stringResource(R.string.accept),
             initialValue = state.shoppingList.name,
             onConfirm = { name ->
                 viewModel.renameList(state.shoppingList.id, name)
@@ -98,7 +100,7 @@ fun ShoppingListsScreen(
             onDismiss = { dialogState = ListDialogState.None }
         )
 
-        is ListDialogState.ConfirmDelete -> ConfirmDialog(
+        is ListDialogState.ConfirmDelete -> ConfirmSheet(
             title = stringResource(R.string.delete_list_title),
             message = stringResource(R.string.delete_list_message, state.shoppingList.name),
             onConfirm = {

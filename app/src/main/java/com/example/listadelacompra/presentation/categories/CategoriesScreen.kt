@@ -28,7 +28,7 @@ import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.presentation.categories.components.CategoryRow
 import com.example.listadelacompra.presentation.common.BackButton
-import com.example.listadelacompra.presentation.common.ConfirmDialog
+import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.common.cardShape
@@ -130,7 +130,7 @@ fun CategoriesScreen(
             onDismiss = { dialogState = CategoryDialogState.None }
         )
 
-        is CategoryDialogState.ConfirmDelete -> ConfirmDialog(
+        is CategoryDialogState.ConfirmDelete -> ConfirmSheet(
             title = stringResource(R.string.delete_category_title),
             message = stringResource(R.string.delete_category_message, state.category.name),
             onConfirm = {

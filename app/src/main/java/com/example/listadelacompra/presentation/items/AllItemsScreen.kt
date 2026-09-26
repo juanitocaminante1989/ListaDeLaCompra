@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.presentation.common.BackButton
-import com.example.listadelacompra.presentation.common.ConfirmDialog
+import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.SearchField
@@ -107,7 +107,7 @@ fun AllItemsScreen(
             onDismiss = { dialogState = EntryDialogState.None }
         )
 
-        is EntryDialogState.ConfirmDelete -> ConfirmDialog(
+        is EntryDialogState.ConfirmDelete -> ConfirmSheet(
             title = stringResource(R.string.delete_item_title),
             message = stringResource(R.string.delete_item_message, state.item.name),
             onConfirm = {

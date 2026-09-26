@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingList
-import com.example.listadelacompra.presentation.common.TextFieldDialog
+import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.home.components.AppDrawerContent
 import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import com.example.listadelacompra.ui.theme.LocalHomeColors
@@ -175,9 +175,10 @@ fun HomeScreen(
     }
 
     if (showCreateDialog) {
-        TextFieldDialog(
+        TextFieldSheet(
             title = stringResource(R.string.create_list_title),
             label = stringResource(R.string.list_name_hint),
+            confirmLabel = stringResource(R.string.create),
             onConfirm = { name ->
                 viewModel.createList(name) { id -> onListClick(id, name) }
                 showCreateDialog = false

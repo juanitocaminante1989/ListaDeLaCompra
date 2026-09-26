@@ -39,7 +39,7 @@ import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.BackButton
-import com.example.listadelacompra.presentation.common.ConfirmDialog
+import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SortToggleButton
@@ -167,7 +167,7 @@ fun ShoppingListDetailScreen(
             onDismiss = { dialogState = ItemDialogState.None }
         )
 
-        is ItemDialogState.ConfirmDelete -> ConfirmDialog(
+        is ItemDialogState.ConfirmDelete -> ConfirmSheet(
             title = stringResource(R.string.delete_item_title),
             message = stringResource(R.string.delete_item_message, state.item.name),
             onConfirm = {
