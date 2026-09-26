@@ -35,6 +35,19 @@
     <string name="home_lists">Listas</string>
     <string name="home_categories">Categorías</string>
     <string name="home_items">Elementos</string>
+    <string name="home_headline">¿Qué hace falta hoy?</string>
+    <string name="home_no_lists">Aún no tienes listas</string>
+    <string name="home_lists_summary">%1$s · %2$s</string>
+    <plurals name="home_list_count">
+        <item quantity="one">%d lista</item>
+        <item quantity="other">%d listas</item>
+    </plurals>
+    <plurals name="home_pending_count">
+        <item quantity="one">%d elemento pendiente</item>
+        <item quantity="other">%d elementos pendientes</item>
+    </plurals>
+    <string name="home_categories_subtitle">Organiza por tipo</string>
+    <string name="home_items_subtitle">Todo en un sitio</string>
     <string name="categories_title">Categorías</string>
     <string name="items_title">Elementos</string>
     <string name="edit_category_title">Editar categoría</string>

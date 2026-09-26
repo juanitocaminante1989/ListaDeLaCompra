@@ -21,6 +21,9 @@ fun AppNavHost() {
         composable(Screen.Home.route) {
             HomeScreen(
                 onListsClick = { navController.navigate(Screen.ShoppingLists.route) },
+                onListClick = { listId, listName ->
+                    navController.navigate(Screen.ShoppingListDetail.createRoute(listId, listName))
+                },
                 onCategoriesClick = { navController.navigate(Screen.Categories.route) },
                 onItemsClick = { navController.navigate(Screen.AllItems.route) },
                 onSettingsClick = { navController.navigate(Screen.Settings.route) }

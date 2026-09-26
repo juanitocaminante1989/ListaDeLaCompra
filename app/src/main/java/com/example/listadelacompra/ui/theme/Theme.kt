@@ -1,56 +1,90 @@
 package com.example.listadelacompra.ui.theme
 
-import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = Forest,
     onPrimary = Color.White,
+    primaryContainer = ForestContainer,
+    onPrimaryContainer = ForestDeep,
+    inversePrimary = Sage,
+    secondary = Terracotta,
     onSecondary = Color.White,
+    secondaryContainer = TerracottaContainer,
+    onSecondaryContainer = TerracottaDeep,
+    tertiary = Olive,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiaryContainer = OliveContainer,
+    onTertiaryContainer = OliveDeep,
+    background = Paper,
+    onBackground = Ink,
+    surface = Paper,
+    onSurface = Ink,
+    surfaceVariant = Oat,
+    onSurfaceVariant = Stone,
+    surfaceTint = Forest,
+    inverseSurface = Ink,
+    inverseOnSurface = Paper,
+    outline = StoneLight,
+    outlineVariant = Linen,
+    surfaceBright = Paper,
+    surfaceDim = Linen,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = PaperDim,
+    surfaceContainer = Oat,
+    surfaceContainerHigh = OatDark,
+    surfaceContainerHighest = Linen
+)
+
+private val DarkColorScheme = darkColorScheme(
+    primary = Sage,
+    onPrimary = ForestDeep,
+    primaryContainer = Forest,
+    onPrimaryContainer = ForestContainer,
+    inversePrimary = Forest,
+    secondary = Clay,
+    onSecondary = TerracottaDeep,
+    secondaryContainer = ClayContainer,
+    onSecondaryContainer = ClayOnContainer,
+    tertiary = Moss,
+    onTertiary = OliveDeep,
+    tertiaryContainer = MossContainer,
+    onTertiaryContainer = OliveContainer,
+    background = Night,
+    onBackground = Mist,
+    surface = Night,
+    onSurface = Mist,
+    surfaceVariant = NightHigh,
+    onSurfaceVariant = MistMuted,
+    surfaceTint = Sage,
+    inverseSurface = Mist,
+    inverseOnSurface = Ink,
+    outline = NightOutline,
+    outlineVariant = NightOutlineVariant,
+    surfaceBright = NightHighest,
+    surfaceDim = Night,
+    surfaceContainerLowest = NightLowest,
+    surfaceContainerLow = NightLow,
+    surfaceContainer = NightMid,
+    surfaceContainerHigh = NightHigh,
+    surfaceContainerHighest = NightHighest
 )
 
 @Composable
 fun ListaDelaCompraTheme(
     darkTheme: Boolean,
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(LocalHomeColors provides if (darkTheme) DarkHomeColors else LightHomeColors) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            typography = Typography,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }
