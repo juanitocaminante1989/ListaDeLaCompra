@@ -102,12 +102,17 @@ fun ScreenTitle(title: String, subtitle: String? = null) {
 }
 
 @Composable
-fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(R.string.search_items_hint)
+) {
     val colors = MaterialTheme.colorScheme
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.search_items_hint)) },
+        placeholder = { Text(placeholder) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {

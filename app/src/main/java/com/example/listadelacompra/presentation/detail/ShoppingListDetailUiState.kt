@@ -12,7 +12,7 @@ data class CategoryGroup(
 )
 
 data class ShoppingListDetailUiState(
-    /** Items already filtered by [searchQuery], [checkedFilter] and [categoryFilter] and sorted by [sortOrder]. */
+    /** Items already filtered by [searchQuery] (item or category name), [checkedFilter] and [categoryFilter] and sorted by [sortOrder]. */
     val items: List<ShoppingItem> = emptyList(),
     val groups: List<CategoryGroup> = emptyList(),
     val categories: List<Category> = emptyList(),

@@ -68,8 +68,13 @@ class ShoppingListDetailViewModel(
         }
         if (selectedCategories != requestedCategories) categoryFilter.value = selectedCategories
 
+        // The search matches the item name or the name of its category.
+        val q = query.trim()
         val visible = items
-            .filter { it.name.contains(query.trim(), ignoreCase = true) }
+            .filter {
+                it.name.contains(q, ignoreCase = true) ||
+                    it.validCategoryId()?.let { id -> categoriesById.getValue(id).name.contains(q, ignoreCase = true) } == true
+            }
             .filter {
                 when (filter) {
                     CheckedFilter.ALL -> true

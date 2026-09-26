@@ -263,7 +263,11 @@ private fun DetailHeader(
             }
         }
 
-        SearchField(uiState.searchQuery, onSearchQueryChange)
+        SearchField(
+            uiState.searchQuery,
+            onSearchQueryChange,
+            placeholder = stringResource(R.string.search_items_or_categories_hint)
+        )
         if (uiState.totalCount > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CheckedFilter.entries.forEach { filter ->
