@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -32,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,7 +96,8 @@ fun ShoppingListDetailScreen(
                 onBackClick = onBackClick,
                 onToggleSort = viewModel::toggleSortOrder,
                 onToggleView = viewModel::toggleViewMode,
-                onSearchQueryChange = viewModel::onSearchQueryChange
+                onSearchQueryChange = viewModel::onSearchQueryChange,
+                onCheckedFilterChange = viewModel::onCheckedFilterChange
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
@@ -100,6 +105,8 @@ fun ShoppingListDetailScreen(
             ) {
                 if (uiState.items.isEmpty() && uiState.searchQuery.isNotBlank()) {
                     item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
+                } else if (uiState.items.isEmpty() && uiState.checkedFilter != CheckedFilter.ALL) {
+                    item(key = "no-filtered") { NoFilteredItems(uiState.checkedFilter) }
                 }
                 if (uiState.viewMode == ViewMode.FLAT) {
                     itemsIndexed(uiState.items, key = { _, item -> item.id }) { index, item ->
@@ -186,7 +193,8 @@ private fun DetailHeader(
     onBackClick: () -> Unit,
     onToggleSort: () -> Unit,
     onToggleView: () -> Unit,
-    onSearchQueryChange: (String) -> Unit
+    onSearchQueryChange: (String) -> Unit,
+    onCheckedFilterChange: (CheckedFilter) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -250,7 +258,55 @@ private fun DetailHeader(
         }
 
         SearchField(uiState.searchQuery, onSearchQueryChange)
+        if (uiState.totalCount > 0) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CheckedFilter.entries.forEach { filter ->
+                    CheckedFilterChip(filter, uiState.checkedFilter == filter) { onCheckedFilterChange(filter) }
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun CheckedFilterChip(filter: CheckedFilter, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(
+                stringResource(
+                    when (filter) {
+                        CheckedFilter.ALL -> R.string.filter_all_items
+                        CheckedFilter.PENDING -> R.string.filter_pending_items
+                        CheckedFilter.CHECKED -> R.string.filter_checked_items
+                    }
+                )
+            )
+        },
+        shape = RoundedCornerShape(20.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = colors.primary,
+            selectedLabelColor = colors.onPrimary
+        ),
+        modifier = Modifier.height(40.dp)
+    )
+}
+
+@Composable
+private fun NoFilteredItems(filter: CheckedFilter) {
+    Text(
+        text = stringResource(
+            if (filter == CheckedFilter.CHECKED) R.string.no_checked_items else R.string.no_pending_items
+        ),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp, horizontal = 8.dp)
+    )
 }
 
 @Composable

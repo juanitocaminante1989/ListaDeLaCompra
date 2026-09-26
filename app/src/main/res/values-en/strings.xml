@@ -105,4 +105,9 @@
         <item quantity="one">%d pack</item>
         <item quantity="other">%d packs</item>
     </plurals>
+    <string name="filter_all_items">All</string>
+    <string name="filter_pending_items">To buy</string>
+    <string name="filter_checked_items">Bought</string>
+    <string name="no_checked_items">Nothing bought yet</string>
+    <string name="no_pending_items">Everything is bought!</string>
 </resources>

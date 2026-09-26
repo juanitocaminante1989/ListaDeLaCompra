@@ -12,14 +12,15 @@ data class CategoryGroup(
 )
 
 data class ShoppingListDetailUiState(
-    /** Items already filtered by [searchQuery] and sorted by [sortOrder]. */
+    /** Items already filtered by [searchQuery] and [checkedFilter] and sorted by [sortOrder]. */
     val items: List<ShoppingItem> = emptyList(),
     val groups: List<CategoryGroup> = emptyList(),
     val categories: List<Category> = emptyList(),
     val searchQuery: String = "",
     val sortOrder: SortOrder = SortOrder.ASCENDING,
+    val checkedFilter: CheckedFilter = CheckedFilter.ALL,
     val viewMode: ViewMode = ViewMode.FLAT,
-    /** Counts over the whole list, ignoring [searchQuery]. */
+    /** Counts over the whole list, ignoring [searchQuery] and [checkedFilter]. */
     val totalCount: Int = 0,
     val checkedCount: Int = 0
 )

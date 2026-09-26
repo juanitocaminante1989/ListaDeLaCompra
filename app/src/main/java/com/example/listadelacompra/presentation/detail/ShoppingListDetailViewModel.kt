@@ -36,19 +36,27 @@ class ShoppingListDetailViewModel(
 
     private val searchQuery = MutableStateFlow("")
     private val sortOrder = MutableStateFlow(SortOrder.ASCENDING)
+    private val checkedFilter = MutableStateFlow(CheckedFilter.ALL)
 
     val uiState: StateFlow<ShoppingListDetailUiState> = combine(
         getShoppingItems(listId),
         getCategories(),
         searchQuery,
-        sortOrder,
+        combine(sortOrder, checkedFilter, ::Pair),
         getItemsViewMode()
-    ) { items, categories, query, order, mode ->
+    ) { items, categories, query, (order, filter), mode ->
         val comparator = compareBy<ShoppingItem, String>(
             String.CASE_INSENSITIVE_ORDER
         ) { it.name }
         val visible = items
             .filter { it.name.contains(query.trim(), ignoreCase = true) }
+            .filter {
+                when (filter) {
+                    CheckedFilter.ALL -> true
+                    CheckedFilter.PENDING -> !it.isChecked
+                    CheckedFilter.CHECKED -> it.isChecked
+                }
+            }
             .sortedWith(if (order == SortOrder.ASCENDING) comparator else comparator.reversed())
 
         val categoriesById = categories.associateBy { it.id }
@@ -68,6 +76,7 @@ class ShoppingListDetailViewModel(
             categories = categories,
             searchQuery = query,
             sortOrder = order,
+            checkedFilter = filter,
             viewMode = mode,
             totalCount = items.size,
             checkedCount = items.count { it.isChecked }
@@ -80,6 +89,10 @@ class ShoppingListDetailViewModel(
 
     fun toggleSortOrder() {
         sortOrder.update { if (it == SortOrder.ASCENDING) SortOrder.DESCENDING else SortOrder.ASCENDING }
+    }
+
+    fun onCheckedFilterChange(filter: CheckedFilter) {
+        checkedFilter.value = filter
     }
 
     // The chosen view mode is persisted (DataStore) and shared by all lists.
