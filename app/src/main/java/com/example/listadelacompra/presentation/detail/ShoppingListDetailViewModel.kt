@@ -37,19 +37,44 @@ class ShoppingListDetailViewModel(
     private val searchQuery = MutableStateFlow("")
     private val sortOrder = MutableStateFlow(SortOrder.ASCENDING)
     private val checkedFilter = MutableStateFlow(CheckedFilter.ALL)
+    private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
 
     val uiState: StateFlow<ShoppingListDetailUiState> = combine(
         getShoppingItems(listId),
         getCategories(),
         searchQuery,
-        combine(sortOrder, checkedFilter, ::Pair),
+        combine(sortOrder, checkedFilter, categoryFilter, ::Triple),
         getItemsViewMode()
-    ) { items, categories, query, (order, filter), mode ->
+    ) { items, categories, query, (order, filter, requestedCategories), mode ->
         val comparator = compareBy<ShoppingItem, String>(
             String.CASE_INSENSITIVE_ORDER
         ) { it.name }
+        val categoriesById = categories.associateBy { it.id }
+        // Items pointing to a deleted category count as uncategorized.
+        fun ShoppingItem.validCategoryId() = categoryId?.takeIf { it in categoriesById }
+        fun ShoppingItem.categoryOption() =
+            validCategoryId()?.let { CategoryFilter.Of(it) } ?: CategoryFilter.Uncategorized
+
+        val usedCategoryIds = items.mapNotNullTo(HashSet()) { it.validCategoryId() }
+        val filterCategories = categories.filter { it.id in usedCategoryIds }
+        val hasUncategorized = items.any { it.validCategoryId() == null }
+        // Drop selected options that no longer have items (last one deleted, category removed),
+        // so they don't silently come back when an item of that category is added again.
+        val selectedCategories = requestedCategories.filterTo(HashSet()) {
+            when (it) {
+                is CategoryFilter.Of -> it.categoryId in usedCategoryIds
+                CategoryFilter.Uncategorized -> hasUncategorized
+            }
+        }
+        if (selectedCategories != requestedCategories) categoryFilter.value = selectedCategories
+
+        // The search matches the item name or the name of its category.
+        val q = query.trim()
         val visible = items
-            .filter { it.name.contains(query.trim(), ignoreCase = true) }
+            .filter {
+                it.name.contains(q, ignoreCase = true) ||
+                    it.validCategoryId()?.let { id -> categoriesById.getValue(id).name.contains(q, ignoreCase = true) } == true
+            }
             .filter {
                 when (filter) {
                     CheckedFilter.ALL -> true
@@ -57,12 +82,12 @@ class ShoppingListDetailViewModel(
                     CheckedFilter.CHECKED -> it.isChecked
                 }
             }
+            .filter { selectedCategories.isEmpty() || it.categoryOption() in selectedCategories }
             .sortedWith(if (order == SortOrder.ASCENDING) comparator else comparator.reversed())
 
-        val categoriesById = categories.associateBy { it.id }
         // Categories come sorted by name from the DAO; items without category go last.
         val groups = if (mode == ViewMode.BY_CATEGORY) {
-            val byCategory = visible.groupBy { it.categoryId?.takeIf { id -> id in categoriesById } }
+            val byCategory = visible.groupBy { it.validCategoryId() }
             categories.mapNotNull { category ->
                 byCategory[category.id]?.let { CategoryGroup(category, it) }
             } + listOfNotNull(byCategory[null]?.let { CategoryGroup(null, it) })
@@ -77,6 +102,9 @@ class ShoppingListDetailViewModel(
             searchQuery = query,
             sortOrder = order,
             checkedFilter = filter,
+            categoryFilter = selectedCategories,
+            filterCategories = filterCategories,
+            hasUncategorized = hasUncategorized,
             viewMode = mode,
             totalCount = items.size,
             checkedCount = items.count { it.isChecked }
@@ -93,6 +121,15 @@ class ShoppingListDetailViewModel(
 
     fun onCheckedFilterChange(filter: CheckedFilter) {
         checkedFilter.value = filter
+    }
+
+    /** Selects [option], or deselects it if it was already selected. */
+    fun toggleCategoryFilter(option: CategoryFilter) {
+        categoryFilter.update { if (option in it) it - option else it + option }
+    }
+
+    fun clearCategoryFilter() {
+        categoryFilter.value = emptySet()
     }
 
     // The chosen view mode is persisted (DataStore) and shared by all lists.
