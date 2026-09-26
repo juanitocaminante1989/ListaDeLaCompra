@@ -18,5 +18,8 @@ data class ShoppingListDetailUiState(
     val categories: List<Category> = emptyList(),
     val searchQuery: String = "",
     val sortOrder: SortOrder = SortOrder.ASCENDING,
-    val viewMode: ViewMode = ViewMode.FLAT
+    val viewMode: ViewMode = ViewMode.FLAT,
+    /** Counts over the whole list, ignoring [searchQuery]. */
+    val totalCount: Int = 0,
+    val checkedCount: Int = 0
 )

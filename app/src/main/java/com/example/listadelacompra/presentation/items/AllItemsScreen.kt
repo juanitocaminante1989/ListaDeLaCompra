@@ -1,36 +1,44 @@
 package com.example.listadelacompra.presentation.items
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SortByAlpha
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmDialog
-import com.example.listadelacompra.presentation.common.SortOrder
-import com.example.listadelacompra.presentation.detail.components.ItemDialog
+import com.example.listadelacompra.presentation.common.NoSearchResults
+import com.example.listadelacompra.presentation.common.ScreenTitle
+import com.example.listadelacompra.presentation.common.SearchField
+import com.example.listadelacompra.presentation.common.SortToggleButton
+import com.example.listadelacompra.presentation.common.cardShape
+import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.items.components.ItemEntryRow
 import org.koin.androidx.compose.koinViewModel
 
@@ -40,7 +48,6 @@ private sealed interface EntryDialogState {
     data class ConfirmDelete(val item: ShoppingItem) : EntryDialogState
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllItemsScreen(
     onBackClick: () -> Unit,
@@ -49,53 +56,34 @@ fun AllItemsScreen(
     val uiState by viewModel.uiState.collectAsState()
     var dialogState by remember { mutableStateOf<EntryDialogState>(EntryDialogState.None) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.items_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = viewModel::toggleSortOrder) {
-                        Icon(
-                            Icons.Filled.SortByAlpha,
-                            contentDescription = stringResource(
-                                if (uiState.sortOrder == SortOrder.ASCENDING) R.string.sort_descending
-                                else R.string.sort_ascending
-                            )
-                        )
-                    }
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            ItemsHeader(
+                uiState = uiState,
+                onBackClick = onBackClick,
+                onToggleSort = viewModel::toggleSortOrder,
+                onSearchQueryChange = viewModel::onSearchQueryChange,
+                onListFilterChange = viewModel::onListFilterChange
+            )
+            LazyColumn(
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                if (uiState.entries.isEmpty() && uiState.searchQuery.isNotBlank()) {
+                    item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
                 }
-            )
-        }
-    ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onSearchQueryChange,
-                placeholder = { Text(stringResource(R.string.search_items_hint)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search))
-                        }
-                    }
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-            LazyColumn {
-                items(uiState.entries, key = { it.item.id }) { entry ->
+                itemsIndexed(uiState.entries, key = { _, entry -> entry.item.id }) { index, entry ->
                     ItemEntryRow(
                         entry = entry,
                         onClick = { dialogState = EntryDialogState.Edit(entry.item) },
-                        onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) }
+                        onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
+                        shape = cardShape(index, uiState.entries.size),
+                        showDivider = index > 0,
+                        showList = uiState.listFilter == null
                     )
                 }
             }
@@ -105,7 +93,7 @@ fun AllItemsScreen(
     when (val state = dialogState) {
         is EntryDialogState.None -> Unit
 
-        is EntryDialogState.Edit -> ItemDialog(
+        is EntryDialogState.Edit -> ItemSheet(
             title = stringResource(R.string.edit_item_title),
             initialName = state.item.name,
             initialQuantity = state.item.quantity.toString(),
@@ -129,4 +117,64 @@ fun AllItemsScreen(
             onDismiss = { dialogState = EntryDialogState.None }
         )
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemsHeader(
+    uiState: AllItemsUiState,
+    onBackClick: () -> Unit,
+    onToggleSort: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onListFilterChange: (Long?) -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BackButton(onBackClick)
+            SortToggleButton(uiState.sortOrder, onToggleSort)
+        }
+        ScreenTitle(
+            title = stringResource(R.string.items_title),
+            subtitle = stringResource(
+                R.string.items_summary,
+                pluralStringResource(R.plurals.item_count, uiState.totalCount, uiState.totalCount),
+                pluralStringResource(R.plurals.home_list_count, uiState.listCount, uiState.listCount)
+            )
+        )
+        SearchField(uiState.searchQuery, onSearchQueryChange)
+        // Filtering only makes sense when items come from more than one list.
+        if (uiState.lists.size > 1) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ListFilterChip(stringResource(R.string.all_lists_filter), uiState.listFilter == null) {
+                    onListFilterChange(null)
+                }
+                uiState.lists.forEach { list ->
+                    ListFilterChip(list.name, uiState.listFilter == list.id) { onListFilterChange(list.id) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListFilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        shape = RoundedCornerShape(20.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = colors.primary,
+            selectedLabelColor = colors.onPrimary
+        ),
+        modifier = Modifier.height(40.dp)
+    )
 }

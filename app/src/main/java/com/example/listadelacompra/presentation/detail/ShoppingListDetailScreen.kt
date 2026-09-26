@@ -1,44 +1,53 @@
 package com.example.listadelacompra.presentation.detail
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewList
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
-import com.example.listadelacompra.presentation.common.SortOrder
+import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmDialog
-import com.example.listadelacompra.presentation.detail.components.ItemDialog
+import com.example.listadelacompra.presentation.common.NoSearchResults
+import com.example.listadelacompra.presentation.common.SearchField
+import com.example.listadelacompra.presentation.common.SortToggleButton
+import com.example.listadelacompra.presentation.common.cardShape
+import com.example.listadelacompra.presentation.common.headerButtonColors
+import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow
+import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -49,7 +58,6 @@ private sealed interface ItemDialogState {
     data class ConfirmDelete(val item: ShoppingItem) : ItemDialogState
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingListDetailScreen(
     listId: Long,
@@ -59,76 +67,73 @@ fun ShoppingListDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var dialogState by remember { mutableStateOf<ItemDialogState>(ItemDialogState.None) }
+    val colors = MaterialTheme.colorScheme
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(listName) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = viewModel::toggleSortOrder) {
-                        Icon(
-                            Icons.Filled.SortByAlpha,
-                            contentDescription = stringResource(
-                                if (uiState.sortOrder == SortOrder.ASCENDING) R.string.sort_descending
-                                else R.string.sort_ascending
-                            )
-                        )
-                    }
-                    IconButton(onClick = viewModel::toggleViewMode) {
-                        Icon(
-                            if (uiState.viewMode == ViewMode.FLAT) Icons.Filled.ViewAgenda else Icons.Filled.ViewList,
-                            contentDescription = stringResource(
-                                if (uiState.viewMode == ViewMode.FLAT) R.string.view_by_category
-                                else R.string.view_flat
-                            )
-                        )
-                    }
-                }
-            )
-        },
+        containerColor = colors.background,
         floatingActionButton = {
-            FloatingActionButton(onClick = { dialogState = ItemDialogState.Create }) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.create))
-            }
+            ExtendedFloatingActionButton(
+                onClick = { dialogState = ItemDialogState.Create },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.add_item_title)) },
+                containerColor = colors.inverseSurface,
+                contentColor = colors.inverseOnSurface
+            )
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onSearchQueryChange,
-                placeholder = { Text(stringResource(R.string.search_items_hint)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search))
-                        }
-                    }
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            DetailHeader(
+                listName = listName,
+                uiState = uiState,
+                onBackClick = onBackClick,
+                onToggleSort = viewModel::toggleSortOrder,
+                onToggleView = viewModel::toggleViewMode,
+                onSearchQueryChange = viewModel::onSearchQueryChange
             )
-            LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+            LazyColumn(
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                if (uiState.items.isEmpty() && uiState.searchQuery.isNotBlank()) {
+                    item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
+                }
                 if (uiState.viewMode == ViewMode.FLAT) {
-                    items(uiState.items, key = { it.id }) { item -> ItemRow(item, viewModel) { dialogState = it } }
+                    itemsIndexed(uiState.items, key = { _, item -> item.id }) { index, item ->
+                        ItemRow(item, index, uiState.items.size, viewModel) { dialogState = it }
+                    }
                 } else {
-                    uiState.groups.forEach { group ->
+                    uiState.groups.forEachIndexed { groupIndex, group ->
                         item(key = "header-${group.category?.id}") {
-                            Text(
-                                text = group.category?.name ?: stringResource(R.string.category_none),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 4.dp, end = 4.dp, top = if (groupIndex == 0) 4.dp else 18.dp, bottom = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                Text(
+                                    text = group.category?.name ?: stringResource(R.string.category_none),
+                                    fontFamily = DisplayFontFamily,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 19.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = group.items.size.toString(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
                         }
-                        items(group.items, key = { it.id }) { item -> ItemRow(item, viewModel) { dialogState = it } }
+                        itemsIndexed(group.items, key = { _, item -> item.id }) { index, item ->
+                            ItemRow(item, index, group.items.size, viewModel) { dialogState = it }
+                        }
                     }
                 }
             }
@@ -138,7 +143,7 @@ fun ShoppingListDetailScreen(
     when (val state = dialogState) {
         is ItemDialogState.None -> Unit
 
-        is ItemDialogState.Create -> ItemDialog(
+        is ItemDialogState.Create -> ItemSheet(
             title = stringResource(R.string.add_item_title),
             categories = uiState.categories,
             onConfirm = { name, quantity, unit, categoryId ->
@@ -148,7 +153,7 @@ fun ShoppingListDetailScreen(
             onDismiss = { dialogState = ItemDialogState.None }
         )
 
-        is ItemDialogState.Edit -> ItemDialog(
+        is ItemDialogState.Edit -> ItemSheet(
             title = stringResource(R.string.edit_item_title),
             initialName = state.item.name,
             initialQuantity = state.item.quantity.toString(),
@@ -175,8 +180,84 @@ fun ShoppingListDetailScreen(
 }
 
 @Composable
+private fun DetailHeader(
+    listName: String,
+    uiState: ShoppingListDetailUiState,
+    onBackClick: () -> Unit,
+    onToggleSort: () -> Unit,
+    onToggleView: () -> Unit,
+    onSearchQueryChange: (String) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BackButton(onBackClick)
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+            ) {
+                SortToggleButton(uiState.sortOrder, onToggleSort)
+                IconButton(onClick = onToggleView, colors = headerButtonColors()) {
+                    Icon(
+                        if (uiState.viewMode == ViewMode.FLAT) Icons.Filled.ViewAgenda else Icons.Filled.ViewList,
+                        contentDescription = stringResource(
+                            if (uiState.viewMode == ViewMode.FLAT) R.string.view_by_category else R.string.view_flat
+                        )
+                    )
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = listName,
+                fontFamily = DisplayFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 32.sp,
+                lineHeight = 36.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (uiState.totalCount > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    LinearProgressIndicator(
+                        progress = { uiState.checkedCount.toFloat() / uiState.totalCount },
+                        color = colors.primary,
+                        trackColor = colors.outlineVariant,
+                        strokeCap = StrokeCap.Round,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(8.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.list_progress, uiState.checkedCount, uiState.totalCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        SearchField(uiState.searchQuery, onSearchQueryChange)
+    }
+}
+
+@Composable
 private fun ItemRow(
     item: ShoppingItem,
+    index: Int,
+    count: Int,
     viewModel: ShoppingListDetailViewModel,
     setDialog: (ItemDialogState) -> Unit
 ) {
@@ -184,6 +265,8 @@ private fun ItemRow(
         item = item,
         onCheckedChange = { checked -> viewModel.toggleChecked(item.id, checked) },
         onClick = { setDialog(ItemDialogState.Edit(item)) },
-        onDeleteClick = { setDialog(ItemDialogState.ConfirmDelete(item)) }
+        onDeleteClick = { setDialog(ItemDialogState.ConfirmDelete(item)) },
+        shape = cardShape(index, count),
+        showDivider = index > 0
     )
 }

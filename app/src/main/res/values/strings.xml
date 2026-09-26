@@ -53,8 +53,6 @@
     <string name="edit_category_title">Editar categoría</string>
     <string name="delete_category_title">Borrar categoría</string>
     <string name="delete_category_message">¿Seguro que quieres borrar la categoría \"%1$s\"? Sus elementos quedarán sin categoría.</string>
-    <string name="item_list_label">Lista: %1$s</string>
-    <string name="item_category_label">Categoría: %1$s</string>
     <string name="create_category_title">Nueva categoría</string>
     <string name="category_name_hint">Nombre de la categoría</string>
     <string name="item_category_hint">Categoría</string>
@@ -66,6 +64,24 @@
     <string name="sort_descending">Ordenar de Z a A</string>
     <string name="view_by_category">Ver por categorías</string>
     <string name="view_flat">Ver como listado</string>
+    <string name="list_progress">%1$d de %2$d</string>
+    <string name="no_search_results">Ningún elemento coincide con «%1$s»</string>
+    <string name="sort_short_ascending">A–Z</string>
+    <string name="sort_short_descending">Z–A</string>
+    <string name="decrease_quantity">Restar uno</string>
+    <string name="increase_quantity">Sumar uno</string>
+    <string name="all_lists_filter">Todas</string>
+    <string name="items_summary">%1$s en %2$s</string>
+    <plurals name="item_count">
+        <item quantity="one">%d elemento</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
+    <plurals name="category_count">
+        <item quantity="one">%d categoría</item>
+        <item quantity="other">%d categorías</item>
+    </plurals>
+    <string name="category_no_items">Sin elementos</string>
+    <string name="delete_category_hint">Al borrar una categoría, sus elementos pasan a «Sin categoría».</string>
 
     <string name="unit_units_label">Unidades</string>
     <string name="unit_grams_label">Gramos</string>

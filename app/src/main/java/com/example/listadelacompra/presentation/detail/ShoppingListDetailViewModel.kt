@@ -68,7 +68,9 @@ class ShoppingListDetailViewModel(
             categories = categories,
             searchQuery = query,
             sortOrder = order,
-            viewMode = mode
+            viewMode = mode,
+            totalCount = items.size,
+            checkedCount = items.count { it.isChecked }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListDetailUiState())
 

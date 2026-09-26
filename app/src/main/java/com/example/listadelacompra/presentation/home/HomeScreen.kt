@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,12 +58,11 @@ import com.example.listadelacompra.R
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.presentation.common.TextFieldDialog
 import com.example.listadelacompra.presentation.home.components.AppDrawerContent
+import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import com.example.listadelacompra.ui.theme.LocalHomeColors
 import com.example.listadelacompra.ui.theme.TileColors
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
-
-private val DisplayFont = FontFamily.Serif
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,7 +138,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = stringResource(R.string.home_headline),
-                    fontFamily = DisplayFont,
+                    fontFamily = DisplayFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 34.sp,
                     lineHeight = 38.sp,
@@ -221,7 +219,7 @@ private fun ListsTile(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = stringResource(R.string.home_lists),
-                    fontFamily = DisplayFont,
+                    fontFamily = DisplayFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 30.sp
                 )
@@ -301,7 +299,7 @@ private fun SmallTile(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = title,
-                    fontFamily = DisplayFont,
+                    fontFamily = DisplayFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 21.sp,
                     maxLines = 1,
