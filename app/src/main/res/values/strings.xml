@@ -110,4 +110,6 @@
     <string name="filter_checked_items">Comprados</string>
     <string name="no_checked_items">Todavía no has comprado nada</string>
     <string name="no_pending_items">¡Ya lo tienes todo comprado!</string>
+    <string name="filter_all_categories">Todas las categorías</string>
+    <string name="no_filtered_items">Ningún elemento de las categorías elegidas coincide con el filtro</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.listadelacompra.presentation.detail
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -97,7 +99,9 @@ fun ShoppingListDetailScreen(
                 onToggleSort = viewModel::toggleSortOrder,
                 onToggleView = viewModel::toggleViewMode,
                 onSearchQueryChange = viewModel::onSearchQueryChange,
-                onCheckedFilterChange = viewModel::onCheckedFilterChange
+                onCheckedFilterChange = viewModel::onCheckedFilterChange,
+                onToggleCategory = viewModel::toggleCategoryFilter,
+                onClearCategories = viewModel::clearCategoryFilter
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
@@ -105,8 +109,8 @@ fun ShoppingListDetailScreen(
             ) {
                 if (uiState.items.isEmpty() && uiState.searchQuery.isNotBlank()) {
                     item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
-                } else if (uiState.items.isEmpty() && uiState.checkedFilter != CheckedFilter.ALL) {
-                    item(key = "no-filtered") { NoFilteredItems(uiState.checkedFilter) }
+                } else if (uiState.items.isEmpty() && uiState.totalCount > 0) {
+                    item(key = "no-filtered") { NoFilteredItems(uiState) }
                 }
                 if (uiState.viewMode == ViewMode.FLAT) {
                     itemsIndexed(uiState.items, key = { _, item -> item.id }) { index, item ->
@@ -194,7 +198,9 @@ private fun DetailHeader(
     onToggleSort: () -> Unit,
     onToggleView: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
-    onCheckedFilterChange: (CheckedFilter) -> Unit
+    onCheckedFilterChange: (CheckedFilter) -> Unit,
+    onToggleCategory: (CategoryFilter) -> Unit,
+    onClearCategories: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -261,30 +267,62 @@ private fun DetailHeader(
         if (uiState.totalCount > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CheckedFilter.entries.forEach { filter ->
-                    CheckedFilterChip(filter, uiState.checkedFilter == filter) { onCheckedFilterChange(filter) }
+                    FilterOptionChip(stringResource(filter.labelRes()), uiState.checkedFilter == filter) {
+                        onCheckedFilterChange(filter)
+                    }
                 }
             }
+        }
+        // Filtering by category only makes sense when the items span more than one.
+        val categoryOptions = uiState.filterCategories.size + if (uiState.hasUncategorized) 1 else 0
+        if (categoryOptions > 1) {
+            CategoryFilterRow(uiState, onToggleCategory, onClearCategories)
+        }
+    }
+}
+
+private fun CheckedFilter.labelRes() = when (this) {
+    CheckedFilter.ALL -> R.string.filter_all_items
+    CheckedFilter.PENDING -> R.string.filter_pending_items
+    CheckedFilter.CHECKED -> R.string.filter_checked_items
+}
+
+/** Multi-choice chips, scrolling sideways when there are many categories. */
+@Composable
+private fun CategoryFilterRow(
+    uiState: ShoppingListDetailUiState,
+    onToggle: (CategoryFilter) -> Unit,
+    onClear: () -> Unit
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.horizontalScroll(rememberScrollState())
+    ) {
+        FilterOptionChip(
+            stringResource(R.string.filter_all_categories),
+            uiState.categoryFilter.isEmpty(),
+            onClear
+        )
+        uiState.filterCategories.forEach { category ->
+            val filter = CategoryFilter.Of(category.id)
+            FilterOptionChip(category.name, filter in uiState.categoryFilter) { onToggle(filter) }
+        }
+        if (uiState.hasUncategorized) {
+            FilterOptionChip(
+                stringResource(R.string.category_none),
+                CategoryFilter.Uncategorized in uiState.categoryFilter
+            ) { onToggle(CategoryFilter.Uncategorized) }
         }
     }
 }
 
 @Composable
-private fun CheckedFilterChip(filter: CheckedFilter, selected: Boolean, onClick: () -> Unit) {
+private fun FilterOptionChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = {
-            Text(
-                stringResource(
-                    when (filter) {
-                        CheckedFilter.ALL -> R.string.filter_all_items
-                        CheckedFilter.PENDING -> R.string.filter_pending_items
-                        CheckedFilter.CHECKED -> R.string.filter_checked_items
-                    }
-                )
-            )
-        },
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         shape = RoundedCornerShape(20.dp),
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = colors.primary,
@@ -295,10 +333,14 @@ private fun CheckedFilterChip(filter: CheckedFilter, selected: Boolean, onClick:
 }
 
 @Composable
-private fun NoFilteredItems(filter: CheckedFilter) {
+private fun NoFilteredItems(uiState: ShoppingListDetailUiState) {
     Text(
         text = stringResource(
-            if (filter == CheckedFilter.CHECKED) R.string.no_checked_items else R.string.no_pending_items
+            when {
+                uiState.categoryFilter.isNotEmpty() -> R.string.no_filtered_items
+                uiState.checkedFilter == CheckedFilter.CHECKED -> R.string.no_checked_items
+                else -> R.string.no_pending_items
+            }
         ),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

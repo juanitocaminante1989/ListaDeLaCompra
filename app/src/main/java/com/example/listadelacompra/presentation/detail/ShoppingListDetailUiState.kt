@@ -12,15 +12,21 @@ data class CategoryGroup(
 )
 
 data class ShoppingListDetailUiState(
-    /** Items already filtered by [searchQuery] and [checkedFilter] and sorted by [sortOrder]. */
+    /** Items already filtered by [searchQuery], [checkedFilter] and [categoryFilter] and sorted by [sortOrder]. */
     val items: List<ShoppingItem> = emptyList(),
     val groups: List<CategoryGroup> = emptyList(),
     val categories: List<Category> = emptyList(),
     val searchQuery: String = "",
     val sortOrder: SortOrder = SortOrder.ASCENDING,
     val checkedFilter: CheckedFilter = CheckedFilter.ALL,
+    /** Selected category options; empty means all categories. */
+    val categoryFilter: Set<CategoryFilter> = emptySet(),
+    /** Categories offered by the category filter: those used by some item of the list. */
+    val filterCategories: List<Category> = emptyList(),
+    /** Whether the list has items without category, so that option is offered. */
+    val hasUncategorized: Boolean = false,
     val viewMode: ViewMode = ViewMode.FLAT,
-    /** Counts over the whole list, ignoring [searchQuery] and [checkedFilter]. */
+    /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
     val checkedCount: Int = 0
 )
