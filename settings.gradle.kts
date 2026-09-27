@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Lista dela compra"
 include(":app")
+include(":shared")
  

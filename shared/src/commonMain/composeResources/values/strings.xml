@@ -1,0 +1,132 @@
+<resources>
+    <string name="app_name">Lista de la compra</string>
+
+    <string name="shopping_lists_title">Mis listas</string>
+    <string name="open_menu">Abrir menú</string>
+    <string name="create">Crear</string>
+    <string name="cancel">Cancelar</string>
+    <string name="accept">Aceptar</string>
+    <string name="edit">Editar</string>
+    <string name="delete">Borrar</string>
+    <string name="back">Atrás</string>
+
+    <string name="settings">Ajustes</string>
+    <string name="theme">Tema</string>
+    <string name="light">Claro</string>
+    <string name="dark">Oscuro</string>
+    <string name="language">Idioma</string>
+    <string name="language_spanish">Español</string>
+    <string name="language_english">Inglés</string>
+
+    <string name="create_list_title">Nueva lista</string>
+    <string name="edit_list_title">Editar lista</string>
+    <string name="list_name_hint">Nombre de la lista</string>
+    <string name="delete_list_title">Borrar lista</string>
+    <string name="delete_list_message">¿Seguro que quieres borrar la lista "%1$s"?</string>
+
+    <string name="add_item_title">Nuevo elemento</string>
+    <string name="edit_item_title">Editar elemento</string>
+    <string name="item_name_hint">Nombre</string>
+    <string name="item_quantity_hint">Cantidad</string>
+    <string name="item_unit_hint">Unidad</string>
+    <string name="delete_item_title">Borrar elemento</string>
+    <string name="delete_item_message">¿Seguro que quieres borrar "%1$s"?</string>
+
+    <string name="home_lists">Listas</string>
+    <string name="home_categories">Categorías</string>
+    <string name="home_items">Elementos</string>
+    <string name="home_headline">¿Qué hace falta hoy?</string>
+    <string name="home_no_lists">Aún no tienes listas</string>
+    <string name="home_lists_summary">%1$s · %2$s</string>
+    <plurals name="home_list_count">
+        <item quantity="one">%1$d lista</item>
+        <item quantity="other">%1$d listas</item>
+    </plurals>
+    <plurals name="home_pending_count">
+        <item quantity="one">%1$d elemento pendiente</item>
+        <item quantity="other">%1$d elementos pendientes</item>
+    </plurals>
+    <string name="home_categories_subtitle">Organiza por tipo</string>
+    <string name="home_items_subtitle">Todo en un sitio</string>
+    <string name="categories_title">Categorías</string>
+    <string name="items_title">Elementos</string>
+    <string name="edit_category_title">Editar categoría</string>
+    <string name="delete_category_title">Borrar categoría</string>
+    <string name="delete_category_message">¿Seguro que quieres borrar la categoría "%1$s"? Sus elementos quedarán sin categoría.</string>
+    <string name="create_category_title">Nueva categoría</string>
+    <string name="category_name_hint">Nombre de la categoría</string>
+    <string name="item_category_hint">Categoría</string>
+    <string name="category_none">Sin categoría</string>
+
+    <string name="search_items_hint">Buscar elementos</string>
+    <string name="clear_search">Borrar búsqueda</string>
+    <string name="sort_ascending">Ordenar de A a Z</string>
+    <string name="sort_descending">Ordenar de Z a A</string>
+    <string name="view_by_category">Ver por categorías</string>
+    <string name="view_flat">Ver como listado</string>
+    <string name="list_progress">%1$d de %2$d</string>
+    <string name="check_all_items">Marcar todos como comprados</string>
+    <string name="uncheck_all_items">Marcar todos como no comprados</string>
+    <string name="check_all_items_action">Marcar toda la lista</string>
+    <string name="uncheck_all_items_action">Desmarcar toda la lista</string>
+    <string name="list_progress_bought">%1$d de %2$d comprados</string>
+    <string name="showing_filtered_items">Mostrando %1$d de %2$d</string>
+    <string name="clear_filters">Quitar filtros</string>
+    <string name="item_quantity_category">%1$s · %2$s</string>
+    <string name="no_search_results">Ningún elemento coincide con «%1$s»</string>
+    <string name="sort_short_ascending">A–Z</string>
+    <string name="sort_short_descending">Z–A</string>
+    <string name="decrease_quantity">Restar uno</string>
+    <string name="increase_quantity">Sumar uno</string>
+    <string name="all_lists_filter">Todas</string>
+    <string name="items_summary">%1$s en %2$s</string>
+    <plurals name="item_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
+    <plurals name="category_count">
+        <item quantity="one">%1$d categoría</item>
+        <item quantity="other">%1$d categorías</item>
+    </plurals>
+    <string name="category_no_items">Sin elementos</string>
+    <string name="delete_category_hint">Al borrar una categoría, sus elementos pasan a «Sin categoría».</string>
+    <string name="list_no_items">Sin elementos</string>
+
+    <string name="unit_units_label">Unidades</string>
+    <string name="unit_grams_label">Gramos</string>
+    <string name="unit_kilograms_label">Kilogramos</string>
+    <string name="unit_packs_label">Packs</string>
+
+    <plurals name="unit_units_quantity">
+        <item quantity="one">%1$d unidad</item>
+        <item quantity="other">%1$d unidades</item>
+    </plurals>
+    <plurals name="unit_grams_quantity">
+        <item quantity="one">%1$d gramo</item>
+        <item quantity="other">%1$d gramos</item>
+    </plurals>
+    <plurals name="unit_kilograms_quantity">
+        <item quantity="one">%1$d kilogramo</item>
+        <item quantity="other">%1$d kilogramos</item>
+    </plurals>
+    <plurals name="unit_packs_quantity">
+        <item quantity="one">%1$d pack</item>
+        <item quantity="other">%1$d packs</item>
+    </plurals>
+    <string name="filter_all_items">Todos</string>
+    <string name="filter_pending_items">Sin comprar</string>
+    <string name="filter_checked_items">Comprados</string>
+    <string name="no_checked_items">Todavía no has comprado nada</string>
+    <string name="no_pending_items">¡Ya lo tienes todo comprado!</string>
+    <string name="filter_all_categories">Todas las categorías</string>
+    <string name="no_filtered_items">Ningún elemento de las categorías elegidas coincide con el filtro</string>
+    <string name="search_items_or_categories_hint">Buscar elementos o categorías</string>
+    <string name="item_existing_picked">Se añadirá el elemento existente</string>
+    <string name="item_lists_hint">Listas</string>
+    <string name="list_none">Sin lista</string>
+    <string name="remove">Quitar</string>
+    <string name="remove_from_list">Quitar de la lista</string>
+    <string name="remove_item_title">Quitar de la lista</string>
+    <string name="remove_item_message">¿Quitar "%1$s" de esta lista? Seguirá disponible en Elementos.</string>
+    <string name="delete_item_in_lists_message">¿Seguro que quieres borrar "%1$s"? También se quitará de todas sus listas.</string>
+</resources>

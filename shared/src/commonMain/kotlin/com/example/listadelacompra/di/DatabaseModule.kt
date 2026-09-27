@@ -1,0 +1,27 @@
+package com.example.listadelacompra.di
+
+import androidx.room.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.example.listadelacompra.data.local.AppDatabase
+import com.example.listadelacompra.data.local.MIGRATION_1_2
+import com.example.listadelacompra.data.local.MIGRATION_2_3
+import com.example.listadelacompra.data.local.MIGRATION_3_4
+import com.example.listadelacompra.data.local.SettingsDataStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import org.koin.dsl.module
+
+/** Needs a `RoomDatabase.Builder<AppDatabase>` and the settings `DataStore` from [platformModule]. */
+val databaseModule = module {
+    single {
+        get<RoomDatabase.Builder<AppDatabase>>()
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .setDriver(BundledSQLiteDriver())
+            .setQueryCoroutineContext(Dispatchers.IO)
+            .build()
+    }
+    single { get<AppDatabase>().shoppingListDao() }
+    single { get<AppDatabase>().shoppingItemDao() }
+    single { get<AppDatabase>().categoryDao() }
+    single { SettingsDataStore(get()) }
+}

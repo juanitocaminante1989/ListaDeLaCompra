@@ -6,15 +6,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
-import com.example.listadelacompra.presentation.navigation.AppNavHost
-import com.example.listadelacompra.ui.theme.ListaDelaCompraTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -27,10 +23,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         syncLaunchWindowTheme()
         setContent {
-            val themeMode by getThemeMode().collectAsStateWithLifecycle(initialValue = ThemeMode.LIGHT)
-            ListaDelaCompraTheme(darkTheme = themeMode == ThemeMode.DARK) {
-                AppNavHost()
-            }
+            App()
         }
     }
 
