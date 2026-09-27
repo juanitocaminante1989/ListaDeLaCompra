@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
@@ -92,9 +93,14 @@ class ShoppingListDetailViewModel(
         // Categories come sorted by name from the DAO; items without category go last.
         val groups = if (mode == ViewMode.BY_CATEGORY) {
             val byCategory = visible.groupBy { it.validCategoryId() }
+            val allByCategory = items.groupBy { it.validCategoryId() }
+            fun group(category: Category?, groupItems: List<ShoppingItem>): CategoryGroup {
+                val all = allByCategory[category?.id].orEmpty()
+                return CategoryGroup(category, groupItems, all.count { it.isChecked }, all.size)
+            }
             categories.mapNotNull { category ->
-                byCategory[category.id]?.let { CategoryGroup(category, it) }
-            } + listOfNotNull(byCategory[null]?.let { CategoryGroup(null, it) })
+                byCategory[category.id]?.let { group(category, it) }
+            } + listOfNotNull(byCategory[null]?.let { group(null, it) })
         } else {
             emptyList()
         }
@@ -138,6 +144,13 @@ class ShoppingListDetailViewModel(
     }
 
     fun clearCategoryFilter() {
+        categoryFilter.value = emptySet()
+    }
+
+    /** Clears the search and both filters, so the whole list shows again. */
+    fun clearFilters() {
+        searchQuery.value = ""
+        checkedFilter.value = CheckedFilter.ALL
         categoryFilter.value = emptySet()
     }
 

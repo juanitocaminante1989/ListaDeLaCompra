@@ -39,7 +39,8 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 
 /**
  * One item inside a rounded card. Consecutive rows form a single card: pass the [shape] matching
- * the row's position and [showDivider] for every row but the first.
+ * the row's position and [showDivider] for every row but the first. [categoryName], when given,
+ * is shown after the quantity (the flat view, where no group header names it).
  */
 @Composable
 fun ShoppingItemRow(
@@ -49,7 +50,8 @@ fun ShoppingItemRow(
     onRemoveClick: () -> Unit,
     shape: Shape,
     showDivider: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    categoryName: String? = null
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -87,10 +89,17 @@ fun ShoppingItemRow(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    val quantity = pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity)
                     Text(
-                        text = pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity),
+                        text = if (categoryName != null) {
+                            stringResource(R.string.item_quantity_category, quantity, categoryName)
+                        } else {
+                            quantity
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 IconButton(onClick = onRemoveClick) {
@@ -105,11 +114,14 @@ fun ShoppingItemRow(
     }
 }
 
-/** Round check used for items; [contentDescription] labels it when there's no text next to it. */
+/**
+ * Round check used for items; [contentDescription] labels it when there's no text next to it.
+ * With a null [onCheckedChange] it only draws the state, for a parent that handles the toggle.
+ */
 @Composable
 fun RoundCheck(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     contentDescription: String? = null
 ) {
@@ -118,7 +130,13 @@ fun RoundCheck(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(44.dp)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .then(
+                if (onCheckedChange != null) {
+                    Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+                } else {
+                    Modifier
+                }
+            )
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
     ) {
         if (checked) {
