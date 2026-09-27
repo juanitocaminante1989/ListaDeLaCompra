@@ -410,7 +410,8 @@ private fun FilterOptionChip(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                // No weight here: the chip rows scroll sideways, so a weighted text would get no width.
+                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (count != null) {
                     Text(count.toString(), maxLines = 1, modifier = Modifier.alpha(0.72f))
                 }
