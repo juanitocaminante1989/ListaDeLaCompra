@@ -13,8 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,7 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
-import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.NoSearchResults
@@ -44,8 +48,9 @@ import org.koin.androidx.compose.koinViewModel
 
 private sealed interface EntryDialogState {
     data object None : EntryDialogState
-    data class Edit(val item: ShoppingItem) : EntryDialogState
-    data class ConfirmDelete(val item: ShoppingItem) : EntryDialogState
+    data object Create : EntryDialogState
+    data class Edit(val item: Item) : EntryDialogState
+    data class ConfirmDelete(val item: Item) : EntryDialogState
 }
 
 @Composable
@@ -56,7 +61,20 @@ fun AllItemsScreen(
     val uiState by viewModel.uiState.collectAsState()
     var dialogState by remember { mutableStateOf<EntryDialogState>(EntryDialogState.None) }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
+    val colors = MaterialTheme.colorScheme
+
+    Scaffold(
+        containerColor = colors.background,
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { dialogState = EntryDialogState.Create },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.add_item_title)) },
+                containerColor = colors.inverseSurface,
+                contentColor = colors.inverseOnSurface
+            )
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -70,7 +88,7 @@ fun AllItemsScreen(
                 onListFilterChange = viewModel::onListFilterChange
             )
             LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 if (uiState.entries.isEmpty() && uiState.searchQuery.isNotBlank()) {
@@ -82,8 +100,7 @@ fun AllItemsScreen(
                         onClick = { dialogState = EntryDialogState.Edit(entry.item) },
                         onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
                         shape = cardShape(index, uiState.entries.size),
-                        showDivider = index > 0,
-                        showList = uiState.listFilter == null
+                        showDivider = index > 0
                     )
                 }
             }
@@ -93,15 +110,29 @@ fun AllItemsScreen(
     when (val state = dialogState) {
         is EntryDialogState.None -> Unit
 
+        is EntryDialogState.Create -> ItemSheet(
+            title = stringResource(R.string.add_item_title),
+            categories = uiState.categories,
+            showQuantity = false,
+            lists = uiState.allLists,
+            onConfirm = { input ->
+                viewModel.create(input)
+                dialogState = EntryDialogState.None
+            },
+            onDismiss = { dialogState = EntryDialogState.None }
+        )
+
         is EntryDialogState.Edit -> ItemSheet(
             title = stringResource(R.string.edit_item_title),
             initialName = state.item.name,
-            initialQuantity = state.item.quantity.toString(),
             initialUnit = state.item.unit,
             categories = uiState.categories,
             initialCategoryId = state.item.categoryId,
-            onConfirm = { name, quantity, unit, categoryId ->
-                viewModel.updateItem(state.item.id, name, quantity, unit, categoryId)
+            showQuantity = false,
+            lists = uiState.allLists,
+            initialListIds = state.item.listIds,
+            onConfirm = { input ->
+                viewModel.update(state.item.id, input)
                 dialogState = EntryDialogState.None
             },
             onDismiss = { dialogState = EntryDialogState.None }
@@ -109,9 +140,12 @@ fun AllItemsScreen(
 
         is EntryDialogState.ConfirmDelete -> ConfirmSheet(
             title = stringResource(R.string.delete_item_title),
-            message = stringResource(R.string.delete_item_message, state.item.name),
+            message = stringResource(
+                if (state.item.listIds.isEmpty()) R.string.delete_item_message else R.string.delete_item_in_lists_message,
+                state.item.name
+            ),
             onConfirm = {
-                viewModel.deleteItem(state.item.id)
+                viewModel.delete(state.item.id)
                 dialogState = EntryDialogState.None
             },
             onDismiss = { dialogState = EntryDialogState.None }
@@ -126,7 +160,7 @@ private fun ItemsHeader(
     onBackClick: () -> Unit,
     onToggleSort: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
-    onListFilterChange: (Long?) -> Unit
+    onListFilterChange: (ListFilter) -> Unit
 ) {
     Column(
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
@@ -149,14 +183,21 @@ private fun ItemsHeader(
             )
         )
         SearchField(uiState.searchQuery, onSearchQueryChange)
-        // Filtering only makes sense when items come from more than one list.
-        if (uiState.lists.size > 1) {
+        // Filtering only makes sense when there is more than one group of items to choose from.
+        val filterOptions = uiState.lists.size + if (uiState.hasItemsWithoutList) 1 else 0
+        if (filterOptions > 1) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ListFilterChip(stringResource(R.string.all_lists_filter), uiState.listFilter == null) {
-                    onListFilterChange(null)
+                ListFilterChip(stringResource(R.string.all_lists_filter), uiState.listFilter == ListFilter.All) {
+                    onListFilterChange(ListFilter.All)
                 }
                 uiState.lists.forEach { list ->
-                    ListFilterChip(list.name, uiState.listFilter == list.id) { onListFilterChange(list.id) }
+                    val filter = ListFilter.Of(list.id)
+                    ListFilterChip(list.name, uiState.listFilter == filter) { onListFilterChange(filter) }
+                }
+                if (uiState.hasItemsWithoutList) {
+                    ListFilterChip(stringResource(R.string.list_none), uiState.listFilter == ListFilter.NoList) {
+                        onListFilterChange(ListFilter.NoList)
+                    }
                 }
             }
         }

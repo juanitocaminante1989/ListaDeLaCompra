@@ -1,16 +1,16 @@
 package com.example.listadelacompra.data.mapper
 
-import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
+import com.example.listadelacompra.data.local.entity.ItemEntity
+import com.example.listadelacompra.data.local.entity.ShoppingItemRow
 import com.example.listadelacompra.domain.model.ItemUnit
-import com.example.listadelacompra.domain.model.ShoppingItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ShoppingItemMapperTest {
 
     @Test
-    fun `entity toDomain maps all fields`() {
-        val entity = ShoppingItemEntity(
+    fun `row toDomain maps all fields`() {
+        val row = ShoppingItemRow(
             id = 1,
             listId = 10,
             name = "Tomates",
@@ -20,7 +20,7 @@ class ShoppingItemMapperTest {
             categoryId = 7
         )
 
-        val domain = entity.toDomain()
+        val domain = row.toDomain()
 
         assertEquals(1L, domain.id)
         assertEquals(10L, domain.listId)
@@ -32,17 +32,15 @@ class ShoppingItemMapperTest {
     }
 
     @Test
-    fun `domain toEntity maps all fields`() {
-        val domain = ShoppingItem(id = 2, listId = 20, name = "Pan", quantity = 1, unit = ItemUnit.PACKS, isChecked = false, categoryId = 3)
+    fun `item entity toDomain maps all fields and its lists`() {
+        val entity = ItemEntity(id = 2, name = "Pan", unit = ItemUnit.PACKS, categoryId = 3)
 
-        val entity = domain.toEntity()
+        val domain = entity.toDomain(setOf(20L, 21L))
 
-        assertEquals(2L, entity.id)
-        assertEquals(20L, entity.listId)
-        assertEquals("Pan", entity.name)
-        assertEquals(1, entity.quantity)
-        assertEquals(ItemUnit.PACKS, entity.unit)
-        assertEquals(false, entity.isChecked)
-        assertEquals(3L, entity.categoryId)
+        assertEquals(2L, domain.id)
+        assertEquals("Pan", domain.name)
+        assertEquals(ItemUnit.PACKS, domain.unit)
+        assertEquals(3L, domain.categoryId)
+        assertEquals(setOf(20L, 21L), domain.listIds)
     }
 }

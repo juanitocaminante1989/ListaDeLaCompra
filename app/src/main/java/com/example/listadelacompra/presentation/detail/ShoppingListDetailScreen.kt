@@ -61,7 +61,7 @@ private sealed interface ItemDialogState {
     data object None : ItemDialogState
     data object Create : ItemDialogState
     data class Edit(val item: ShoppingItem) : ItemDialogState
-    data class ConfirmDelete(val item: ShoppingItem) : ItemDialogState
+    data class ConfirmRemove(val item: ShoppingItem) : ItemDialogState
 }
 
 @Composable
@@ -157,8 +157,9 @@ fun ShoppingListDetailScreen(
         is ItemDialogState.Create -> ItemSheet(
             title = stringResource(R.string.add_item_title),
             categories = uiState.categories,
-            onConfirm = { name, quantity, unit, categoryId ->
-                viewModel.addItem(name, quantity, unit, categoryId)
+            suggestions = uiState.suggestions,
+            onConfirm = { input ->
+                viewModel.addItem(input)
                 dialogState = ItemDialogState.None
             },
             onDismiss = { dialogState = ItemDialogState.None }
@@ -171,18 +172,19 @@ fun ShoppingListDetailScreen(
             initialUnit = state.item.unit,
             categories = uiState.categories,
             initialCategoryId = state.item.categoryId,
-            onConfirm = { name, quantity, unit, categoryId ->
-                viewModel.updateItem(state.item.id, name, quantity, unit, categoryId)
+            onConfirm = { input ->
+                viewModel.updateItem(state.item.id, input)
                 dialogState = ItemDialogState.None
             },
             onDismiss = { dialogState = ItemDialogState.None }
         )
 
-        is ItemDialogState.ConfirmDelete -> ConfirmSheet(
-            title = stringResource(R.string.delete_item_title),
-            message = stringResource(R.string.delete_item_message, state.item.name),
+        is ItemDialogState.ConfirmRemove -> ConfirmSheet(
+            title = stringResource(R.string.remove_item_title),
+            message = stringResource(R.string.remove_item_message, state.item.name),
+            confirmLabel = stringResource(R.string.remove),
             onConfirm = {
-                viewModel.deleteItem(state.item.id)
+                viewModel.removeItem(state.item.id)
                 dialogState = ItemDialogState.None
             },
             onDismiss = { dialogState = ItemDialogState.None }
@@ -367,7 +369,7 @@ private fun ItemRow(
         item = item,
         onCheckedChange = { checked -> viewModel.toggleChecked(item.id, checked) },
         onClick = { setDialog(ItemDialogState.Edit(item)) },
-        onDeleteClick = { setDialog(ItemDialogState.ConfirmDelete(item)) },
+        onRemoveClick = { setDialog(ItemDialogState.ConfirmRemove(item)) },
         shape = cardShape(index, count),
         showDivider = index > 0
     )

@@ -2,29 +2,106 @@ package com.example.listadelacompra.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
+import androidx.room.Transaction
+import com.example.listadelacompra.data.local.entity.ItemEntity
+import com.example.listadelacompra.data.local.entity.ListItemEntity
+import com.example.listadelacompra.data.local.entity.ShoppingItemRow
 import com.example.listadelacompra.domain.model.ItemUnit
 import kotlinx.coroutines.flow.Flow
 
+/** Items (the `items` table) and their membership in lists (the `list_items` table). */
 @Dao
-interface ShoppingItemDao {
+abstract class ShoppingItemDao {
 
-    @Query("SELECT * FROM shopping_items WHERE listId = :listId ORDER BY id ASC")
-    fun getForList(listId: Long): Flow<List<ShoppingItemEntity>>
+    @Query(
+        "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId " +
+            "FROM list_items li INNER JOIN items i ON i.id = li.itemId WHERE li.listId = :listId ORDER BY i.id ASC"
+    )
+    abstract fun getForList(listId: Long): Flow<List<ShoppingItemRow>>
 
-    @Query("SELECT * FROM shopping_items ORDER BY id ASC")
-    fun getAll(): Flow<List<ShoppingItemEntity>>
+    @Query(
+        "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId " +
+            "FROM list_items li INNER JOIN items i ON i.id = li.itemId ORDER BY i.id ASC"
+    )
+    abstract fun getAllInLists(): Flow<List<ShoppingItemRow>>
+
+    @Query("SELECT * FROM items ORDER BY id ASC")
+    abstract fun getItems(): Flow<List<ItemEntity>>
+
+    @Query("SELECT * FROM list_items")
+    abstract fun getListItems(): Flow<List<ListItemEntity>>
 
     @Insert
-    suspend fun insert(shoppingItem: ShoppingItemEntity): Long
+    abstract suspend fun insertItem(item: ItemEntity): Long
 
-    @Query("UPDATE shopping_items SET name = :name, quantity = :quantity, unit = :unit, categoryId = :categoryId WHERE id = :id")
-    suspend fun update(id: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertListItem(listItem: ListItemEntity)
 
-    @Query("UPDATE shopping_items SET isChecked = :isChecked WHERE id = :id")
-    suspend fun setChecked(id: Long, isChecked: Boolean)
+    @Query("UPDATE items SET name = :name, unit = :unit, categoryId = :categoryId WHERE id = :id")
+    abstract suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?)
 
-    @Query("DELETE FROM shopping_items WHERE id = :id")
-    suspend fun deleteById(id: Long)
+    @Query("UPDATE list_items SET quantity = :quantity WHERE listId = :listId AND itemId = :itemId")
+    abstract suspend fun setQuantity(listId: Long, itemId: Long, quantity: Int)
+
+    @Query("UPDATE list_items SET isChecked = :isChecked WHERE listId = :listId AND itemId = :itemId")
+    abstract suspend fun setChecked(listId: Long, itemId: Long, isChecked: Boolean)
+
+    @Query("DELETE FROM list_items WHERE listId = :listId AND itemId = :itemId")
+    abstract suspend fun removeFromList(listId: Long, itemId: Long)
+
+    @Query("DELETE FROM items WHERE id = :id")
+    abstract suspend fun deleteItem(id: Long)
+
+    @Query("SELECT listId FROM list_items WHERE itemId = :itemId")
+    abstract suspend fun getListIds(itemId: Long): List<Long>
+
+    @Query(
+        "SELECT id FROM items WHERE name = :name COLLATE NOCASE " +
+            "AND id NOT IN (SELECT itemId FROM list_items WHERE listId = :listId) ORDER BY id ASC LIMIT 1"
+    )
+    abstract suspend fun findIdByNameNotInList(name: String, listId: Long): Long?
+
+    /**
+     * Adds an item to a list. [itemId] is the existing item the user picked; without it, an
+     * existing item with the same name that isn't in the list yet is reused, so typing the name
+     * instead of picking the suggestion doesn't create a duplicate. Otherwise a new item is created.
+     */
+    @Transaction
+    open suspend fun addToList(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
+        val existingId = itemId ?: findIdByNameNotInList(name, listId)
+        val id = if (existingId != null) {
+            updateItem(existingId, name, unit, categoryId)
+            existingId
+        } else {
+            insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId))
+        }
+        insertListItem(ListItemEntity(listId = listId, itemId = id, quantity = quantity))
+    }
+
+    @Transaction
+    open suspend fun updateInList(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
+        updateItem(itemId, name, unit, categoryId)
+        setQuantity(listId, itemId, quantity)
+    }
+
+    /** Creates an item, adding it with quantity 1 to each of [listIds] (none is fine). */
+    @Transaction
+    open suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) {
+        val id = insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId))
+        listIds.forEach { insertListItem(ListItemEntity(listId = it, itemId = id, quantity = 1)) }
+    }
+
+    /**
+     * Updates an item and makes it belong to exactly [listIds]. Lists it already was in keep
+     * their quantity and bought state; newly added lists get quantity 1.
+     */
+    @Transaction
+    open suspend fun updateItemAndLists(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) {
+        updateItem(id, name, unit, categoryId)
+        val current = getListIds(id).toSet()
+        (current - listIds).forEach { removeFromList(it, id) }
+        (listIds - current).forEach { insertListItem(ListItemEntity(listId = it, itemId = id, quantity = 1)) }
+    }
 }

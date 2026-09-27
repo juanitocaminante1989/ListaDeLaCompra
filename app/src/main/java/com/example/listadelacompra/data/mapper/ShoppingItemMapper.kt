@@ -1,9 +1,11 @@
 package com.example.listadelacompra.data.mapper
 
-import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
+import com.example.listadelacompra.data.local.entity.ItemEntity
+import com.example.listadelacompra.data.local.entity.ShoppingItemRow
+import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 
-fun ShoppingItemEntity.toDomain(): ShoppingItem = ShoppingItem(
+fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
     id = id,
     listId = listId,
     name = name,
@@ -13,12 +15,10 @@ fun ShoppingItemEntity.toDomain(): ShoppingItem = ShoppingItem(
     categoryId = categoryId
 )
 
-fun ShoppingItem.toEntity(): ShoppingItemEntity = ShoppingItemEntity(
+fun ItemEntity.toDomain(listIds: Set<Long>): Item = Item(
     id = id,
-    listId = listId,
     name = name,
-    quantity = quantity,
     unit = unit,
-    isChecked = isChecked,
-    categoryId = categoryId
+    categoryId = categoryId,
+    listIds = listIds
 )

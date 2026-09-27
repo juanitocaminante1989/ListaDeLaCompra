@@ -113,4 +113,12 @@
     <string name="filter_all_categories">Todas las categorías</string>
     <string name="no_filtered_items">Ningún elemento de las categorías elegidas coincide con el filtro</string>
     <string name="search_items_or_categories_hint">Buscar elementos o categorías</string>
+    <string name="item_existing_picked">Se añadirá el elemento existente</string>
+    <string name="item_lists_hint">Listas</string>
+    <string name="list_none">Sin lista</string>
+    <string name="remove">Quitar</string>
+    <string name="remove_from_list">Quitar de la lista</string>
+    <string name="remove_item_title">Quitar de la lista</string>
+    <string name="remove_item_message">¿Quitar \"%1$s\" de esta lista? Seguirá disponible en Elementos.</string>
+    <string name="delete_item_in_lists_message">¿Seguro que quieres borrar \"%1$s\"? También se quitará de todas sus listas.</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.example.listadelacompra.presentation.detail
 
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
@@ -28,5 +29,7 @@ data class ShoppingListDetailUiState(
     val viewMode: ViewMode = ViewMode.FLAT,
     /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
-    val checkedCount: Int = 0
+    val checkedCount: Int = 0,
+    /** Existing items not in this list, offered when adding an item. */
+    val suggestions: List<Item> = emptyList()
 )

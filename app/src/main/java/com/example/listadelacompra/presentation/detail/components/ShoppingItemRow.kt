@@ -14,7 +14,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,7 +44,7 @@ fun ShoppingItemRow(
     item: ShoppingItem,
     onCheckedChange: (Boolean) -> Unit,
     onClick: () -> Unit,
-    onDeleteClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     shape: Shape,
     showDivider: Boolean,
     modifier: Modifier = Modifier
@@ -91,10 +91,10 @@ fun ShoppingItemRow(
                         color = colors.onSurfaceVariant
                     )
                 }
-                IconButton(onClick = onDeleteClick) {
+                IconButton(onClick = onRemoveClick) {
                     Icon(
-                        Icons.Outlined.Delete,
-                        contentDescription = stringResource(R.string.delete),
+                        Icons.Outlined.RemoveCircleOutline,
+                        contentDescription = stringResource(R.string.remove_from_list),
                         tint = colors.onSurfaceVariant
                     )
                 }

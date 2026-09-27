@@ -5,10 +5,14 @@ import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.category.RenameCategoryUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
-import com.example.listadelacompra.domain.usecase.item.DeleteShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
+import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
+import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
@@ -33,7 +37,12 @@ val useCaseModule = module {
     factory { AddShoppingItemUseCase(get()) }
     factory { UpdateShoppingItemUseCase(get()) }
     factory { ToggleShoppingItemCheckedUseCase(get()) }
-    factory { DeleteShoppingItemUseCase(get()) }
+    factory { RemoveShoppingItemUseCase(get()) }
+
+    factory { GetItemsUseCase(get()) }
+    factory { CreateItemUseCase(get()) }
+    factory { UpdateItemUseCase(get()) }
+    factory { DeleteItemUseCase(get()) }
 
     factory { GetCategoriesUseCase(get()) }
     factory { CreateCategoryUseCase(get()) }

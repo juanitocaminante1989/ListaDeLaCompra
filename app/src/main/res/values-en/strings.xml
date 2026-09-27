@@ -113,4 +113,12 @@
     <string name="filter_all_categories">All categories</string>
     <string name="no_filtered_items">No items in the selected categories match the filter</string>
     <string name="search_items_or_categories_hint">Search items or categories</string>
+    <string name="item_existing_picked">The existing item will be added</string>
+    <string name="item_lists_hint">Lists</string>
+    <string name="list_none">No list</string>
+    <string name="remove">Remove</string>
+    <string name="remove_from_list">Remove from list</string>
+    <string name="remove_item_title">Remove from list</string>
+    <string name="remove_item_message">Remove \"%1$s\" from this list? It will still be available in Items.</string>
+    <string name="delete_item_in_lists_message">Are you sure you want to delete \"%1$s\"? It will also be removed from all its lists.</string>
 </resources>

@@ -2,18 +2,19 @@ package com.example.listadelacompra.presentation.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
-import com.example.listadelacompra.domain.usecase.item.DeleteShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
+import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,13 +26,14 @@ import kotlinx.coroutines.launch
 class ShoppingListDetailViewModel(
     private val listId: Long,
     getShoppingItems: GetShoppingItemsUseCase,
+    getItems: GetItemsUseCase,
     getCategories: GetCategoriesUseCase,
     getItemsViewMode: GetItemsViewModeUseCase,
     private val setItemsViewMode: SetItemsViewModeUseCase,
     private val addShoppingItem: AddShoppingItemUseCase,
     private val updateShoppingItem: UpdateShoppingItemUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
-    private val deleteShoppingItem: DeleteShoppingItemUseCase
+    private val removeShoppingItem: RemoveShoppingItemUseCase
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -39,7 +41,7 @@ class ShoppingListDetailViewModel(
     private val checkedFilter = MutableStateFlow(CheckedFilter.ALL)
     private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
 
-    val uiState: StateFlow<ShoppingListDetailUiState> = combine(
+    private val listState = combine(
         getShoppingItems(listId),
         getCategories(),
         searchQuery,
@@ -109,6 +111,11 @@ class ShoppingListDetailViewModel(
             totalCount = items.size,
             checkedCount = items.count { it.isChecked }
         )
+    }
+
+    // Existing items not in this list yet are offered as suggestions when adding one.
+    val uiState: StateFlow<ShoppingListDetailUiState> = combine(listState, getItems()) { state, items ->
+        state.copy(suggestions = items.filter { listId !in it.listIds })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListDetailUiState())
 
     fun onSearchQueryChange(query: String) {
@@ -138,19 +145,22 @@ class ShoppingListDetailViewModel(
         viewModelScope.launch { setItemsViewMode(next) }
     }
 
-    fun addItem(name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
-        viewModelScope.launch { addShoppingItem(listId, name, quantity, unit, categoryId) }
+    fun addItem(input: ItemInput) {
+        viewModelScope.launch {
+            addShoppingItem(listId, input.existingItemId, input.name, input.quantity, input.unit, input.categoryId)
+        }
     }
 
-    fun updateItem(id: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
-        viewModelScope.launch { updateShoppingItem(id, name, quantity, unit, categoryId) }
+    fun updateItem(id: Long, input: ItemInput) {
+        viewModelScope.launch { updateShoppingItem(listId, id, input.name, input.quantity, input.unit, input.categoryId) }
     }
 
     fun toggleChecked(id: Long, isChecked: Boolean) {
-        viewModelScope.launch { toggleShoppingItemChecked(id, isChecked) }
+        viewModelScope.launch { toggleShoppingItemChecked(listId, id, isChecked) }
     }
 
-    fun deleteItem(id: Long) {
-        viewModelScope.launch { deleteShoppingItem(id) }
+    /** Takes the item out of this list; it stays available in the items screen. */
+    fun removeItem(id: Long) {
+        viewModelScope.launch { removeShoppingItem(listId, id) }
     }
 }

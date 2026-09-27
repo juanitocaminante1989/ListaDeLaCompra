@@ -6,15 +6,10 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.listadelacompra.domain.model.ItemUnit
 
+/** An item on its own, independent of any list. Lists reference it through [ListItemEntity]. */
 @Entity(
-    tableName = "shopping_items",
+    tableName = "items",
     foreignKeys = [
-        ForeignKey(
-            entity = ShoppingListEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["listId"],
-            onDelete = ForeignKey.CASCADE
-        ),
         ForeignKey(
             entity = CategoryEntity::class,
             parentColumns = ["id"],
@@ -22,15 +17,12 @@ import com.example.listadelacompra.domain.model.ItemUnit
             onDelete = ForeignKey.SET_NULL
         )
     ],
-    indices = [Index("listId"), Index("categoryId")]
+    indices = [Index("categoryId")]
 )
-data class ShoppingItemEntity(
+data class ItemEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    val listId: Long,
     val name: String,
-    val quantity: Int,
     val unit: ItemUnit = ItemUnit.UNITS,
-    val isChecked: Boolean = false,
     val categoryId: Long? = null
 )

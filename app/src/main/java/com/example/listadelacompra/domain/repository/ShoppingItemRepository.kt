@@ -4,11 +4,15 @@ import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ShoppingItem
 import kotlinx.coroutines.flow.Flow
 
+/** Items as members of lists. Items on their own are handled by [ItemRepository]. */
 interface ShoppingItemRepository {
     fun getShoppingItems(listId: Long): Flow<List<ShoppingItem>>
+    /** Every item of every list; an item in two lists appears twice. */
     fun getAllShoppingItems(): Flow<List<ShoppingItem>>
-    suspend fun addShoppingItem(listId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
-    suspend fun updateShoppingItem(id: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
-    suspend fun setShoppingItemChecked(id: Long, isChecked: Boolean)
-    suspend fun deleteShoppingItem(id: Long)
+    /** Adds the existing item [itemId] to the list, or creates a new one if it is null. */
+    suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
+    suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
+    suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean)
+    /** Takes the item out of the list; the item itself is kept. */
+    suspend fun removeShoppingItem(listId: Long, itemId: Long)
 }
