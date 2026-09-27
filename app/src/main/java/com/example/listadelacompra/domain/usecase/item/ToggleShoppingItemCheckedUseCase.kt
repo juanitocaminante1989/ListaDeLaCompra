@@ -5,6 +5,6 @@ import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 class ToggleShoppingItemCheckedUseCase(
     private val repository: ShoppingItemRepository
 ) {
-    suspend operator fun invoke(id: Long, isChecked: Boolean) =
-        repository.setShoppingItemChecked(id, isChecked)
+    suspend operator fun invoke(listId: Long, itemId: Long, isChecked: Boolean) =
+        repository.setShoppingItemChecked(listId, itemId, isChecked)
 }

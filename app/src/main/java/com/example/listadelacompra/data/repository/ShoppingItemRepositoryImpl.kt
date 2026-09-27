@@ -1,7 +1,6 @@
 package com.example.listadelacompra.data.repository
 
 import com.example.listadelacompra.data.local.dao.ShoppingItemDao
-import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ShoppingItem
@@ -14,23 +13,20 @@ class ShoppingItemRepositoryImpl(
 ) : ShoppingItemRepository {
 
     override fun getShoppingItems(listId: Long): Flow<List<ShoppingItem>> =
-        dao.getForList(listId).map { entities -> entities.map { it.toDomain() } }
+        dao.getForList(listId).map { rows -> rows.map { it.toDomain() } }
 
     override fun getAllShoppingItems(): Flow<List<ShoppingItem>> =
-        dao.getAll().map { entities -> entities.map { it.toDomain() } }
+        dao.getAllInLists().map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun addShoppingItem(listId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
-        dao.insert(
-            ShoppingItemEntity(listId = listId, name = name, quantity = quantity, unit = unit, categoryId = categoryId)
-        )
-    }
+    override suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
+        dao.addToList(listId, itemId, name, quantity, unit, categoryId)
 
-    override suspend fun updateShoppingItem(id: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
-        dao.update(id, name, quantity, unit, categoryId)
+    override suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
+        dao.updateInList(listId, itemId, name, quantity, unit, categoryId)
 
-    override suspend fun setShoppingItemChecked(id: Long, isChecked: Boolean) =
-        dao.setChecked(id, isChecked)
+    override suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean) =
+        dao.setChecked(listId, itemId, isChecked)
 
-    override suspend fun deleteShoppingItem(id: Long) =
-        dao.deleteById(id)
+    override suspend fun removeShoppingItem(listId: Long, itemId: Long) =
+        dao.removeFromList(listId, itemId)
 }

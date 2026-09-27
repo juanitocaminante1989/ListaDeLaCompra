@@ -7,12 +7,13 @@ import com.example.listadelacompra.data.local.dao.CategoryDao
 import com.example.listadelacompra.data.local.dao.ShoppingItemDao
 import com.example.listadelacompra.data.local.dao.ShoppingListDao
 import com.example.listadelacompra.data.local.entity.CategoryEntity
-import com.example.listadelacompra.data.local.entity.ShoppingItemEntity
+import com.example.listadelacompra.data.local.entity.ItemEntity
+import com.example.listadelacompra.data.local.entity.ListItemEntity
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
 
 @Database(
-    entities = [ShoppingListEntity::class, ShoppingItemEntity::class, CategoryEntity::class],
-    version = 3,
+    entities = [ShoppingListEntity::class, ItemEntity::class, ListItemEntity::class, CategoryEntity::class],
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

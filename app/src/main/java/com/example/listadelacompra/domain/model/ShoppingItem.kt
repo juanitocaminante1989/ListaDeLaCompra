@@ -1,5 +1,9 @@
 package com.example.listadelacompra.domain.model
 
+/**
+ * An [Item] as it appears in one list. [id] is the item id; [quantity] and [isChecked]
+ * belong to this list only, the rest is shared by every list the item is in.
+ */
 data class ShoppingItem(
     val id: Long = 0,
     val listId: Long,

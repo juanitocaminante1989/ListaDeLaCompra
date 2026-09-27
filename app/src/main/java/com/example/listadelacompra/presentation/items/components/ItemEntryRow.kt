@@ -28,20 +28,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.R
-import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
+import com.example.listadelacompra.presentation.detail.components.labelRes
 import com.example.listadelacompra.presentation.items.ItemEntry
 
-/**
- * One entry of the global items screen: name and quantity, plus tags for its list and category.
- * [showList] is false while the screen is already filtered to a single list.
- */
+/** One entry of the global items screen: name and unit, plus tags for its lists and category. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ItemEntryRow(
@@ -49,8 +44,7 @@ fun ItemEntryRow(
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
     shape: Shape,
-    showDivider: Boolean,
-    showList: Boolean
+    showDivider: Boolean
 ) {
     val item = entry.item
     val colors = MaterialTheme.colorScheme
@@ -77,13 +71,12 @@ fun ItemEntryRow(
                             text = item.name,
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (item.isChecked) colors.onSurfaceVariant else colors.onSurface,
-                            textDecoration = if (item.isChecked) TextDecoration.LineThrough else TextDecoration.None,
+                            color = colors.onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity),
+                            text = stringResource(item.unit.labelRes()),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -92,12 +85,20 @@ fun ItemEntryRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        if (showList) {
+                        entry.listNames.forEach { listName ->
                             Tag(
-                                text = entry.listName,
+                                text = listName,
                                 icon = Icons.AutoMirrored.Filled.FormatListBulleted,
                                 container = colors.primaryContainer,
                                 content = colors.onPrimaryContainer
+                            )
+                        }
+                        if (entry.listNames.isEmpty()) {
+                            Tag(
+                                text = stringResource(R.string.list_none),
+                                icon = Icons.AutoMirrored.Filled.FormatListBulleted,
+                                container = colors.surfaceContainer,
+                                content = colors.onSurfaceVariant
                             )
                         }
                         if (entry.categoryName != null) {

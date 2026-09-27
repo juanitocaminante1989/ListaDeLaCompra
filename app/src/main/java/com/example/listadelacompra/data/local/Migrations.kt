@@ -38,3 +38,36 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_shopping_items_categoryId` ON `shopping_items` (`categoryId`)")
     }
 }
+
+/**
+ * v3 -> v4: items stop belonging to a single list. shopping_items is split into `items`
+ * (name, unit, category) and `list_items` (which lists an item is in, with quantity and bought
+ * state per list). Every existing item keeps its id and stays in its list.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`name` TEXT NOT NULL, `unit` TEXT NOT NULL, `categoryId` INTEGER, " +
+                "FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_items_categoryId` ON `items` (`categoryId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `list_items` (`listId` INTEGER NOT NULL, `itemId` INTEGER NOT NULL, " +
+                "`quantity` INTEGER NOT NULL, `isChecked` INTEGER NOT NULL, PRIMARY KEY(`listId`, `itemId`), " +
+                "FOREIGN KEY(`listId`) REFERENCES `shopping_lists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`itemId`) REFERENCES `items`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_list_items_itemId` ON `list_items` (`itemId`)")
+
+        db.execSQL(
+            "INSERT INTO `items` (`id`, `name`, `unit`, `categoryId`) " +
+                "SELECT `id`, `name`, `unit`, `categoryId` FROM `shopping_items`"
+        )
+        db.execSQL(
+            "INSERT INTO `list_items` (`listId`, `itemId`, `quantity`, `isChecked`) " +
+                "SELECT `listId`, `id`, `quantity`, `isChecked` FROM `shopping_items`"
+        )
+        db.execSQL("DROP TABLE `shopping_items`")
+    }
+}

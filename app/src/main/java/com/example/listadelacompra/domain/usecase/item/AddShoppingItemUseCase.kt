@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 class AddShoppingItemUseCase(
     private val repository: ShoppingItemRepository
 ) {
-    suspend operator fun invoke(listId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
-        repository.addShoppingItem(listId, name.trim(), quantity, unit, categoryId)
+    /** [itemId] is the existing item to add, or null to add one by name. */
+    suspend operator fun invoke(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
+        repository.addShoppingItem(listId, itemId, name.trim(), quantity, unit, categoryId)
 }

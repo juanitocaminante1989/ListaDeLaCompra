@@ -1,0 +1,11 @@
+package com.example.listadelacompra.domain.usecase.item
+
+import com.example.listadelacompra.domain.model.ItemUnit
+import com.example.listadelacompra.domain.repository.ItemRepository
+
+class CreateItemUseCase(
+    private val repository: ItemRepository
+) {
+    suspend operator fun invoke(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) =
+        repository.createItem(name.trim(), unit, categoryId, listIds)
+}

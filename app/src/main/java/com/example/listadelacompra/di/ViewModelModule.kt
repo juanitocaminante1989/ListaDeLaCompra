@@ -12,8 +12,8 @@ import org.koin.dsl.module
 val viewModelModule = module {
     viewModel { HomeViewModel(get(), get(), get()) }
     viewModel { ShoppingListsViewModel(get(), get(), get(), get(), get()) }
-    viewModel { (listId: Long) -> ShoppingListDetailViewModel(listId, get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { (listId: Long) -> ShoppingListDetailViewModel(listId, get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { CategoriesViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AllItemsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { AllItemsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }
 }
