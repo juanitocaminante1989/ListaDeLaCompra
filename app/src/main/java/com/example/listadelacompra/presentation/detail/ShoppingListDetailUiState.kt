@@ -6,10 +6,15 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
 
-/** Items of one category; [category] is null for items without category. */
+/**
+ * Items of one category; [category] is null for items without category.
+ * [checkedCount] and [totalCount] count every item of the category in the list, ignoring the filters.
+ */
 data class CategoryGroup(
     val category: Category?,
-    val items: List<ShoppingItem>
+    val items: List<ShoppingItem>,
+    val checkedCount: Int = 0,
+    val totalCount: Int = items.size
 )
 
 data class ShoppingListDetailUiState(
@@ -32,4 +37,8 @@ data class ShoppingListDetailUiState(
     val checkedCount: Int = 0,
     /** Existing items not in this list, offered when adding an item. */
     val suggestions: List<Item> = emptyList()
-)
+) {
+    /** Whether the search or any filter may be hiding items. */
+    val hasActiveFilters: Boolean
+        get() = searchQuery.isNotBlank() || checkedFilter != CheckedFilter.ALL || categoryFilter.isNotEmpty()
+}
