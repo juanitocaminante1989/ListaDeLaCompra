@@ -58,7 +58,7 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.androidx.datastore.preferences)
 
-            implementation(project.dependencies.platform(libs.koin.bom))
+            api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.core)
             implementation(libs.koin.compose.viewmodel)
 
