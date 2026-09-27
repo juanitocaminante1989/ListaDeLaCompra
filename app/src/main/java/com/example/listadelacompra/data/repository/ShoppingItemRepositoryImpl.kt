@@ -27,6 +27,9 @@ class ShoppingItemRepositoryImpl(
     override suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean) =
         dao.setChecked(listId, itemId, isChecked)
 
+    override suspend fun setAllShoppingItemsChecked(listId: Long, isChecked: Boolean) =
+        dao.setAllChecked(listId, isChecked)
+
     override suspend fun removeShoppingItem(listId: Long, itemId: Long) =
         dao.removeFromList(listId, itemId)
 }

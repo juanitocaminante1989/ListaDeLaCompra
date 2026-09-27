@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -103,14 +105,21 @@ fun ShoppingItemRow(
     }
 }
 
+/** Round check used for items; [contentDescription] labels it when there's no text next to it. */
 @Composable
-private fun RoundCheck(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun RoundCheck(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null
+) {
     val colors = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
+        modifier = modifier
             .size(44.dp)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
     ) {
         if (checked) {
             Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary, modifier = Modifier.size(26.dp)) {

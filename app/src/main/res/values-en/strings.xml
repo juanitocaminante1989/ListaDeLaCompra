@@ -65,6 +65,8 @@
     <string name="view_by_category">View by category</string>
     <string name="view_flat">View as list</string>
     <string name="list_progress">%1$d of %2$d</string>
+    <string name="check_all_items">Mark all as bought</string>
+    <string name="uncheck_all_items">Mark all as not bought</string>
     <string name="no_search_results">No items match “%1$s”</string>
     <string name="sort_short_ascending">A–Z</string>
     <string name="sort_short_descending">Z–A</string>

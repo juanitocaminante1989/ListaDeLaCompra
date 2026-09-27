@@ -13,6 +13,8 @@ interface ShoppingItemRepository {
     suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
     suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
     suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean)
+    /** Marks every item of the list as bought or not bought. */
+    suspend fun setAllShoppingItemsChecked(listId: Long, isChecked: Boolean)
     /** Takes the item out of the list; the item itself is kept. */
     suspend fun removeShoppingItem(listId: Long, itemId: Long)
 }

@@ -10,6 +10,7 @@ import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.SetAllShoppingItemsCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
@@ -33,6 +34,7 @@ class ShoppingListDetailViewModel(
     private val addShoppingItem: AddShoppingItemUseCase,
     private val updateShoppingItem: UpdateShoppingItemUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
+    private val setAllShoppingItemsChecked: SetAllShoppingItemsCheckedUseCase,
     private val removeShoppingItem: RemoveShoppingItemUseCase
 ) : ViewModel() {
 
@@ -157,6 +159,16 @@ class ShoppingListDetailViewModel(
 
     fun toggleChecked(id: Long, isChecked: Boolean) {
         viewModelScope.launch { toggleShoppingItemChecked(listId, id, isChecked) }
+    }
+
+    /**
+     * Marks every item of the list as bought, or all as not bought if they already were.
+     * Applies to the whole list, like the progress it sits next to, not only to the filtered items.
+     */
+    fun toggleAllChecked() {
+        val state = uiState.value
+        val allChecked = state.totalCount > 0 && state.checkedCount == state.totalCount
+        viewModelScope.launch { setAllShoppingItemsChecked(listId, !allChecked) }
     }
 
     /** Takes the item out of this list; it stays available in the items screen. */

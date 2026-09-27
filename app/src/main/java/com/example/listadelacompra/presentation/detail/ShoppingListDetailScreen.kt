@@ -52,6 +52,7 @@ import com.example.listadelacompra.presentation.common.SortToggleButton
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
+import com.example.listadelacompra.presentation.detail.components.RoundCheck
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow
 import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import org.koin.androidx.compose.koinViewModel
@@ -101,6 +102,7 @@ fun ShoppingListDetailScreen(
                 onSearchQueryChange = viewModel::onSearchQueryChange,
                 onCheckedFilterChange = viewModel::onCheckedFilterChange,
                 onToggleCategory = viewModel::toggleCategoryFilter,
+                onToggleAllChecked = viewModel::toggleAllChecked,
                 onClearCategories = viewModel::clearCategoryFilter
             )
             LazyColumn(
@@ -202,6 +204,7 @@ private fun DetailHeader(
     onSearchQueryChange: (String) -> Unit,
     onCheckedFilterChange: (CheckedFilter) -> Unit,
     onToggleCategory: (CategoryFilter) -> Unit,
+    onToggleAllChecked: () -> Unit,
     onClearCategories: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -241,10 +244,20 @@ private fun DetailHeader(
                 overflow = TextOverflow.Ellipsis
             )
             if (uiState.totalCount > 0) {
+                val allChecked = uiState.checkedCount == uiState.totalCount
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    // Aligns with the checks of the item rows below, which start at the same inset.
+                    RoundCheck(
+                        checked = allChecked,
+                        onCheckedChange = { onToggleAllChecked() },
+                        contentDescription = stringResource(
+                            if (allChecked) R.string.uncheck_all_items else R.string.check_all_items
+                        ),
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
                     LinearProgressIndicator(
                         progress = { uiState.checkedCount.toFloat() / uiState.totalCount },
                         color = colors.primary,

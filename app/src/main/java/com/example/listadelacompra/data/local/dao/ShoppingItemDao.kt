@@ -48,6 +48,9 @@ abstract class ShoppingItemDao {
     @Query("UPDATE list_items SET isChecked = :isChecked WHERE listId = :listId AND itemId = :itemId")
     abstract suspend fun setChecked(listId: Long, itemId: Long, isChecked: Boolean)
 
+    @Query("UPDATE list_items SET isChecked = :isChecked WHERE listId = :listId")
+    abstract suspend fun setAllChecked(listId: Long, isChecked: Boolean)
+
     @Query("DELETE FROM list_items WHERE listId = :listId AND itemId = :itemId")
     abstract suspend fun removeFromList(listId: Long, itemId: Long)
 
