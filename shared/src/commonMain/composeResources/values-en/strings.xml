@@ -129,4 +129,28 @@
     <string name="remove_item_title">Remove from list</string>
     <string name="remove_item_message">Remove "%1$s" from this list? It will still be available in Items.</string>
     <string name="delete_item_in_lists_message">Are you sure you want to delete "%1$s"? It will also be removed from all its lists.</string>
+
+    <string name="home_supermarkets">Supermarkets</string>
+    <string name="home_supermarkets_subtitle">Where to buy each thing</string>
+    <string name="supermarkets_title">Supermarkets</string>
+    <plurals name="supermarket_count">
+        <item quantity="one">%1$d supermarket</item>
+        <item quantity="other">%1$d supermarkets</item>
+    </plurals>
+    <string name="create_supermarket_title">New supermarket</string>
+    <string name="edit_supermarket_title">Edit supermarket</string>
+    <string name="supermarket_name_hint">Supermarket name</string>
+    <string name="delete_supermarket_title">Delete supermarket</string>
+    <string name="delete_supermarket_message">Are you sure you want to delete the supermarket "%1$s"? Its items won't be deleted.</string>
+    <string name="supermarket_items_hint">Items</string>
+    <string name="supermarket_no_items_selected">No items yet. Search for them below to add them.</string>
+    <string name="supermarket_no_items_created">You haven't created any items yet. You can create them from Items.</string>
+    <string name="search_items_to_add_hint">Search items to add</string>
+    <string name="add_item_to_supermarket">Add %1$s</string>
+    <string name="remove_item_from_supermarket">Remove %1$s</string>
+    <string name="no_supermarkets_yet">You have no supermarkets yet. Create one and add the items you buy there.</string>
+    <string name="item_supermarkets_hint">Supermarkets</string>
+    <string name="supermarket_none">No supermarket</string>
+    <string name="filter_all_supermarkets">All supermarkets</string>
+    <string name="no_supermarket_filtered_items">No items in the selected supermarkets match the filter</string>
 </resources>

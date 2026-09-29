@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,7 +37,7 @@ import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.presentation.detail.components.labelRes
 import com.example.listadelacompra.presentation.items.ItemEntry
 
-/** One entry of the global items screen: name and unit, plus tags for its lists and category. */
+/** One entry of the global items screen: name and unit, plus tags for its lists, category and supermarkets. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ItemEntryRow(
@@ -110,6 +111,10 @@ fun ItemEntryRow(
                                 container = colors.surfaceContainer,
                                 content = colors.onSurfaceVariant
                             )
+                        }
+                        // Unlike lists and category, no tag when it has no supermarket: that is the usual case.
+                        entry.supermarketNames.forEach { supermarketName ->
+                            Tag(supermarketName, Icons.Outlined.Storefront, colors.tertiaryContainer, colors.onTertiaryContainer)
                         }
                     }
                 }

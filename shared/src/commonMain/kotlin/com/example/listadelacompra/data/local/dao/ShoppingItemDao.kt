@@ -8,10 +8,14 @@ import androidx.room.Transaction
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
 import com.example.listadelacompra.data.local.entity.ShoppingItemRow
+import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 import com.example.listadelacompra.domain.model.ItemUnit
 import kotlinx.coroutines.flow.Flow
 
-/** Items (the `items` table) and their membership in lists (the `list_items` table). */
+/**
+ * Items (the `items` table), their membership in lists (the `list_items` table) and the
+ * supermarkets they are in (the `supermarket_items` table).
+ */
 @Dao
 abstract class ShoppingItemDao {
 
@@ -33,11 +37,17 @@ abstract class ShoppingItemDao {
     @Query("SELECT * FROM list_items")
     abstract fun getListItems(): Flow<List<ListItemEntity>>
 
+    @Query("SELECT * FROM supermarket_items")
+    abstract fun getSupermarketItems(): Flow<List<SupermarketItemEntity>>
+
     @Insert
     abstract suspend fun insertItem(item: ItemEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertListItem(listItem: ListItemEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertSupermarketItem(supermarketItem: SupermarketItemEntity)
 
     @Query("UPDATE items SET name = :name, unit = :unit, categoryId = :categoryId WHERE id = :id")
     abstract suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?)
@@ -59,6 +69,12 @@ abstract class ShoppingItemDao {
 
     @Query("SELECT listId FROM list_items WHERE itemId = :itemId")
     abstract suspend fun getListIds(itemId: Long): List<Long>
+
+    @Query("DELETE FROM supermarket_items WHERE supermarketId = :supermarketId AND itemId = :itemId")
+    abstract suspend fun removeFromSupermarket(supermarketId: Long, itemId: Long)
+
+    @Query("SELECT supermarketId FROM supermarket_items WHERE itemId = :itemId")
+    abstract suspend fun getSupermarketIds(itemId: Long): List<Long>
 
     @Query(
         "SELECT id FROM items WHERE name = :name COLLATE NOCASE " +
@@ -89,22 +105,38 @@ abstract class ShoppingItemDao {
         setQuantity(listId, itemId, quantity)
     }
 
-    /** Creates an item, adding it with quantity 1 to each of [listIds] (none is fine). */
+    /**
+     * Creates an item, adding it with quantity 1 to each of [listIds] and to each of
+     * [supermarketIds] (none is fine for both).
+     */
     @Transaction
-    open suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) {
+    open suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) {
         val id = insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId))
         listIds.forEach { insertListItem(ListItemEntity(listId = it, itemId = id, quantity = 1)) }
+        supermarketIds.forEach { insertSupermarketItem(SupermarketItemEntity(supermarketId = it, itemId = id)) }
     }
 
     /**
-     * Updates an item and makes it belong to exactly [listIds]. Lists it already was in keep
-     * their quantity and bought state; newly added lists get quantity 1.
+     * Updates an item and makes it belong to exactly [listIds] and [supermarketIds]. Lists it
+     * already was in keep their quantity and bought state; newly added lists get quantity 1.
      */
     @Transaction
-    open suspend fun updateItemAndLists(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) {
+    open suspend fun updateItemAndLists(
+        id: Long,
+        name: String,
+        unit: ItemUnit,
+        categoryId: Long?,
+        listIds: Set<Long>,
+        supermarketIds: Set<Long>
+    ) {
         updateItem(id, name, unit, categoryId)
-        val current = getListIds(id).toSet()
-        (current - listIds).forEach { removeFromList(it, id) }
-        (listIds - current).forEach { insertListItem(ListItemEntity(listId = it, itemId = id, quantity = 1)) }
+        val currentLists = getListIds(id).toSet()
+        (currentLists - listIds).forEach { removeFromList(it, id) }
+        (listIds - currentLists).forEach { insertListItem(ListItemEntity(listId = it, itemId = id, quantity = 1)) }
+        val currentSupermarkets = getSupermarketIds(id).toSet()
+        (currentSupermarkets - supermarketIds).forEach { removeFromSupermarket(it, id) }
+        (supermarketIds - currentSupermarkets).forEach {
+            insertSupermarketItem(SupermarketItemEntity(supermarketId = it, itemId = id))
+        }
     }
 }

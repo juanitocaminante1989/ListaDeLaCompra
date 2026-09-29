@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.ShoppingBasket
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +72,7 @@ fun HomeScreen(
     onListClick: (Long, String) -> Unit,
     onCategoriesClick: () -> Unit,
     onItemsClick: () -> Unit,
+    onSupermarketsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
@@ -168,6 +170,13 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                WideTile(
+                    title = stringResource(Res.string.home_supermarkets),
+                    subtitle = stringResource(Res.string.home_supermarkets_subtitle),
+                    icon = Icons.Outlined.Storefront,
+                    colors = colors.supermarkets,
+                    onClick = onSupermarketsClick
+                )
                 // Keeps the last tile clear of the floating action button when scrolled to the end.
                 Spacer(Modifier.height(88.dp))
             }
@@ -314,6 +323,50 @@ private fun SmallTile(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+    }
+}
+
+/** Full-width, shorter tile for a section that doesn't fit the two-column row. */
+@Composable
+private fun WideTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    colors: TileColors,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(24.dp),
+        color = colors.container,
+        contentColor = colors.content,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            TileIcon(icon, colors, size = 44)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 21.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.supporting,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
         }
     }
 }

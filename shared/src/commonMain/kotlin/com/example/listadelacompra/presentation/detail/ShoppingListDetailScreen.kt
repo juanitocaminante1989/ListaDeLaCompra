@@ -115,7 +115,9 @@ fun ShoppingListDetailScreen(
                 onCheckedFilterChange = viewModel::onCheckedFilterChange,
                 onToggleCategory = viewModel::toggleCategoryFilter,
                 onToggleAllChecked = viewModel::toggleAllChecked,
-                onClearCategories = viewModel::clearCategoryFilter
+                onClearCategories = viewModel::clearCategoryFilter,
+                onToggleSupermarket = viewModel::toggleSupermarketFilter,
+                onClearSupermarkets = viewModel::clearSupermarketFilter
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
@@ -205,7 +207,9 @@ private fun DetailHeader(
     onCheckedFilterChange: (CheckedFilter) -> Unit,
     onToggleCategory: (CategoryFilter) -> Unit,
     onToggleAllChecked: () -> Unit,
-    onClearCategories: () -> Unit
+    onClearCategories: () -> Unit,
+    onToggleSupermarket: (SupermarketFilter) -> Unit,
+    onClearSupermarkets: () -> Unit
 ) {
     // Padding goes on each child so the chip rows can scroll up to the screen edges.
     Column(
@@ -266,6 +270,11 @@ private fun DetailHeader(
                 val categoryOptions = uiState.filterCategories.size + if (uiState.hasUncategorized) 1 else 0
                 if (categoryOptions > 1) {
                     CategoryFilterRow(uiState, onToggleCategory, onClearCategories)
+                }
+                // Likewise, only when the items are spread over more than one supermarket option.
+                val supermarketOptions = uiState.filterSupermarkets.size + if (uiState.hasWithoutSupermarket) 1 else 0
+                if (supermarketOptions > 1) {
+                    SupermarketFilterRow(uiState, onToggleSupermarket, onClearSupermarkets)
                 }
             }
         }
@@ -393,6 +402,38 @@ private fun CategoryFilterRow(
     }
 }
 
+/** Multi-choice chips like the category ones, to see what can be bought in the chosen supermarkets. */
+@Composable
+private fun SupermarketFilterRow(
+    uiState: ShoppingListDetailUiState,
+    onToggle: (SupermarketFilter) -> Unit,
+    onClear: () -> Unit
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = ScreenPadding)
+    ) {
+        FilterOptionChip(
+            stringResource(Res.string.filter_all_supermarkets),
+            uiState.supermarketFilter.isEmpty(),
+            onClick = onClear
+        )
+        uiState.filterSupermarkets.forEach { supermarket ->
+            val filter = SupermarketFilter.Of(supermarket.id)
+            FilterOptionChip(supermarket.name, filter in uiState.supermarketFilter, showCheck = true) { onToggle(filter) }
+        }
+        if (uiState.hasWithoutSupermarket) {
+            FilterOptionChip(
+                stringResource(Res.string.supermarket_none),
+                SupermarketFilter.NoSupermarket in uiState.supermarketFilter,
+                showCheck = true
+            ) { onToggle(SupermarketFilter.NoSupermarket) }
+        }
+    }
+}
+
 @Composable
 private fun FilterOptionChip(
     label: String,
@@ -468,6 +509,7 @@ private fun NoFilteredItems(uiState: ShoppingListDetailUiState, onClearFilters: 
             text = stringResource(
                 when {
                     uiState.categoryFilter.isNotEmpty() -> Res.string.no_filtered_items
+                    uiState.supermarketFilter.isNotEmpty() -> Res.string.no_supermarket_filtered_items
                     uiState.checkedFilter == CheckedFilter.CHECKED -> Res.string.no_checked_items
                     else -> Res.string.no_pending_items
                 }

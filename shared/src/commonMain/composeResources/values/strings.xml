@@ -129,4 +129,28 @@
     <string name="remove_item_title">Quitar de la lista</string>
     <string name="remove_item_message">¿Quitar "%1$s" de esta lista? Seguirá disponible en Elementos.</string>
     <string name="delete_item_in_lists_message">¿Seguro que quieres borrar "%1$s"? También se quitará de todas sus listas.</string>
+
+    <string name="home_supermarkets">Supermercados</string>
+    <string name="home_supermarkets_subtitle">Dónde comprar cada cosa</string>
+    <string name="supermarkets_title">Supermercados</string>
+    <plurals name="supermarket_count">
+        <item quantity="one">%1$d supermercado</item>
+        <item quantity="other">%1$d supermercados</item>
+    </plurals>
+    <string name="create_supermarket_title">Nuevo supermercado</string>
+    <string name="edit_supermarket_title">Editar supermercado</string>
+    <string name="supermarket_name_hint">Nombre del supermercado</string>
+    <string name="delete_supermarket_title">Borrar supermercado</string>
+    <string name="delete_supermarket_message">¿Seguro que quieres borrar el supermercado "%1$s"? Sus elementos no se borrarán.</string>
+    <string name="supermarket_items_hint">Elementos</string>
+    <string name="supermarket_no_items_selected">Todavía no tiene elementos. Búscalos abajo para añadirlos.</string>
+    <string name="supermarket_no_items_created">Aún no has creado elementos. Puedes crearlos desde Elementos.</string>
+    <string name="search_items_to_add_hint">Buscar elementos para añadir</string>
+    <string name="add_item_to_supermarket">Añadir %1$s</string>
+    <string name="remove_item_from_supermarket">Quitar %1$s</string>
+    <string name="no_supermarkets_yet">Aún no tienes supermercados. Crea uno y añádele los elementos que compras allí.</string>
+    <string name="item_supermarkets_hint">Supermercados</string>
+    <string name="supermarket_none">Sin supermercado</string>
+    <string name="filter_all_supermarkets">Todos los supermercados</string>
+    <string name="no_supermarket_filtered_items">Ningún elemento de los supermercados elegidos coincide con el filtro</string>
 </resources>

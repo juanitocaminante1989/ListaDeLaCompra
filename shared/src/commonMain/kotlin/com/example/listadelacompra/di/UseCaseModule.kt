@@ -25,6 +25,10 @@ import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
+import com.example.listadelacompra.domain.usecase.supermarket.DeleteSupermarketUseCase
+import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
+import com.example.listadelacompra.domain.usecase.supermarket.UpdateSupermarketUseCase
 import org.koin.dsl.module
 
 val useCaseModule = module {
@@ -50,6 +54,11 @@ val useCaseModule = module {
     factory { CreateCategoryUseCase(get()) }
     factory { RenameCategoryUseCase(get()) }
     factory { DeleteCategoryUseCase(get()) }
+
+    factory { GetSupermarketsUseCase(get()) }
+    factory { CreateSupermarketUseCase(get()) }
+    factory { UpdateSupermarketUseCase(get()) }
+    factory { DeleteSupermarketUseCase(get()) }
 
     factory { GetThemeModeUseCase(get()) }
     factory { SetThemeModeUseCase(get()) }

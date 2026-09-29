@@ -72,3 +72,17 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         connection.execSQL("DROP TABLE `shopping_items`")
     }
 }
+
+/** v4 -> v5: adds supermarkets and which items each one has. Existing items start in no supermarket. */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `supermarkets` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)")
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `supermarket_items` (`supermarketId` INTEGER NOT NULL, `itemId` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`supermarketId`, `itemId`), " +
+                "FOREIGN KEY(`supermarketId`) REFERENCES `supermarkets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`itemId`) REFERENCES `items`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_supermarket_items_itemId` ON `supermarket_items` (`itemId`)")
+    }
+}

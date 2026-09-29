@@ -48,6 +48,7 @@ import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.presentation.common.AppSheet
 import com.example.listadelacompra.presentation.common.SheetButtons
 
@@ -58,6 +59,7 @@ data class ItemInput(
     val unit: ItemUnit,
     val categoryId: Long?,
     val listIds: Set<Long>,
+    val supermarketIds: Set<Long>,
     /** The existing item picked from the suggestions, or null to add one by name. */
     val existingItemId: Long?
 )
@@ -68,7 +70,8 @@ private const val MAX_SUGGESTIONS = 5
  * Bottom sheet to create or edit an item: name, quantity stepper, unit and category chips.
  * With [suggestions], typing a name offers matching existing items to pick instead.
  * [showQuantity] is false outside a list, where there is no quantity to set; [lists], when not
- * empty, adds chips to choose which lists the item is in.
+ * empty, adds chips to choose which lists the item is in; [supermarkets] does the same for the
+ * supermarkets where it can be bought.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -82,6 +85,8 @@ fun ItemSheet(
     showQuantity: Boolean = true,
     lists: List<ShoppingList> = emptyList(),
     initialListIds: Set<Long> = emptySet(),
+    supermarkets: List<Supermarket> = emptyList(),
+    initialSupermarketIds: Set<Long> = emptySet(),
     suggestions: List<Item> = emptyList(),
     onConfirm: (ItemInput) -> Unit,
     onDismiss: () -> Unit
@@ -91,6 +96,7 @@ fun ItemSheet(
     var unit by remember { mutableStateOf(initialUnit) }
     var categoryId by remember { mutableStateOf(initialCategoryId) }
     var listIds by remember { mutableStateOf(initialListIds) }
+    var supermarketIds by remember { mutableStateOf(initialSupermarketIds) }
     var pickedItemId by remember { mutableStateOf<Long?>(null) }
 
     val quantity = if (showQuantity) quantityText.toIntOrNull() else 1
@@ -228,9 +234,30 @@ fun ItemSheet(
             }
         }
 
+        if (supermarkets.isNotEmpty()) {
+            Section(stringResource(Res.string.item_supermarkets_hint)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    supermarkets.forEach { supermarket ->
+                        OptionChip(supermarket.name, supermarket.id in supermarketIds) {
+                            supermarketIds = if (supermarket.id in supermarketIds) {
+                                supermarketIds - supermarket.id
+                            } else {
+                                supermarketIds + supermarket.id
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         SheetButtons(
             confirmLabel = stringResource(Res.string.accept),
-            onConfirm = { onConfirm(ItemInput(name.trim(), quantity ?: 0, unit, categoryId, listIds, pickedItemId)) },
+            onConfirm = {
+                onConfirm(ItemInput(name.trim(), quantity ?: 0, unit, categoryId, listIds, supermarketIds, pickedItemId))
+            },
             onDismiss = onDismiss,
             confirmEnabled = isValid
         )

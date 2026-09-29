@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -16,6 +17,7 @@ import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemChecked
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
+import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,11 +27,20 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private data class Filters(
+    val query: String,
+    val order: SortOrder,
+    val checked: CheckedFilter,
+    val categories: Set<CategoryFilter>,
+    val supermarkets: Set<SupermarketFilter>
+)
+
 class ShoppingListDetailViewModel(
     private val listId: Long,
     getShoppingItems: GetShoppingItemsUseCase,
     getItems: GetItemsUseCase,
     getCategories: GetCategoriesUseCase,
+    getSupermarkets: GetSupermarketsUseCase,
     getItemsViewMode: GetItemsViewModeUseCase,
     private val setItemsViewMode: SetItemsViewModeUseCase,
     private val addShoppingItem: AddShoppingItemUseCase,
@@ -43,14 +54,17 @@ class ShoppingListDetailViewModel(
     private val sortOrder = MutableStateFlow(SortOrder.ASCENDING)
     private val checkedFilter = MutableStateFlow(CheckedFilter.ALL)
     private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
+    private val supermarketFilter = MutableStateFlow<Set<SupermarketFilter>>(emptySet())
+
+    private val filters = combine(searchQuery, sortOrder, checkedFilter, categoryFilter, supermarketFilter, ::Filters)
 
     private val listState = combine(
         getShoppingItems(listId),
         getCategories(),
-        searchQuery,
-        combine(sortOrder, checkedFilter, categoryFilter, ::Triple),
+        getSupermarkets(),
+        filters,
         getItemsViewMode()
-    ) { items, categories, query, (order, filter, requestedCategories), mode ->
+    ) { items, categories, supermarkets, (query, order, filter, requestedCategories, requestedSupermarkets), mode ->
         val comparator = compareBy<ShoppingItem, String>(
             String.CASE_INSENSITIVE_ORDER
         ) { it.name }
@@ -73,6 +87,22 @@ class ShoppingListDetailViewModel(
         }
         if (selectedCategories != requestedCategories) categoryFilter.value = selectedCategories
 
+        val supermarketsByItem = supermarketsByItem(supermarkets)
+        fun ShoppingItem.supermarketOptions(): Set<SupermarketFilter> =
+            supermarketsByItem[id]?.mapTo(HashSet()) { SupermarketFilter.Of(it) } ?: setOf(SupermarketFilter.NoSupermarket)
+
+        val usedSupermarketIds = items.flatMapTo(HashSet()) { supermarketsByItem[it.id].orEmpty() }
+        val filterSupermarkets = supermarkets.filter { it.id in usedSupermarketIds }
+        val hasWithoutSupermarket = items.any { it.id !in supermarketsByItem }
+        // Same as with categories: forget selected options that no longer have items in the list.
+        val selectedSupermarkets = requestedSupermarkets.filterTo(HashSet()) {
+            when (it) {
+                is SupermarketFilter.Of -> it.supermarketId in usedSupermarketIds
+                SupermarketFilter.NoSupermarket -> hasWithoutSupermarket
+            }
+        }
+        if (selectedSupermarkets != requestedSupermarkets) supermarketFilter.value = selectedSupermarkets
+
         // The search matches the item name or the name of its category.
         val q = query.trim()
         val visible = items
@@ -88,6 +118,8 @@ class ShoppingListDetailViewModel(
                 }
             }
             .filter { selectedCategories.isEmpty() || it.categoryOption() in selectedCategories }
+            // An item in several supermarkets shows if any of them is selected.
+            .filter { selectedSupermarkets.isEmpty() || it.supermarketOptions().any { option -> option in selectedSupermarkets } }
             .sortedWith(if (order == SortOrder.ASCENDING) comparator else comparator.reversed())
 
         // Categories come sorted by name from the DAO; items without category go last.
@@ -115,6 +147,9 @@ class ShoppingListDetailViewModel(
             categoryFilter = selectedCategories,
             filterCategories = filterCategories,
             hasUncategorized = hasUncategorized,
+            supermarketFilter = selectedSupermarkets,
+            filterSupermarkets = filterSupermarkets,
+            hasWithoutSupermarket = hasWithoutSupermarket,
             viewMode = mode,
             totalCount = items.size,
             checkedCount = items.count { it.isChecked }
@@ -147,11 +182,21 @@ class ShoppingListDetailViewModel(
         categoryFilter.value = emptySet()
     }
 
-    /** Clears the search and both filters, so the whole list shows again. */
+    /** Selects [option], or deselects it if it was already selected. */
+    fun toggleSupermarketFilter(option: SupermarketFilter) {
+        supermarketFilter.update { if (option in it) it - option else it + option }
+    }
+
+    fun clearSupermarketFilter() {
+        supermarketFilter.value = emptySet()
+    }
+
+    /** Clears the search and every filter, so the whole list shows again. */
     fun clearFilters() {
         searchQuery.value = ""
         checkedFilter.value = CheckedFilter.ALL
         categoryFilter.value = emptySet()
+        supermarketFilter.value = emptySet()
     }
 
     // The chosen view mode is persisted (DataStore) and shared by all lists.
@@ -189,3 +234,9 @@ class ShoppingListDetailViewModel(
         viewModelScope.launch { removeShoppingItem(listId, id) }
     }
 }
+
+/** Ids of the supermarkets each item is in; items in no supermarket are left out. */
+private fun supermarketsByItem(supermarkets: List<Supermarket>): Map<Long, List<Long>> =
+    supermarkets
+        .flatMap { supermarket -> supermarket.itemIds.map { itemId -> itemId to supermarket.id } }
+        .groupBy({ it.first }, { it.second })

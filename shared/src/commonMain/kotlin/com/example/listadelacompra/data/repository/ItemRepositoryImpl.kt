@@ -13,16 +13,22 @@ class ItemRepositoryImpl(
 ) : ItemRepository {
 
     override fun getItems(): Flow<List<Item>> =
-        combine(dao.getItems(), dao.getListItems()) { items, listItems ->
+        combine(dao.getItems(), dao.getListItems(), dao.getSupermarketItems()) { items, listItems, supermarketItems ->
             val listIdsByItem = listItems.groupBy({ it.itemId }, { it.listId })
-            items.map { it.toDomain(listIdsByItem[it.id].orEmpty().toSet()) }
+            val supermarketIdsByItem = supermarketItems.groupBy({ it.itemId }, { it.supermarketId })
+            items.map {
+                it.toDomain(
+                    listIds = listIdsByItem[it.id].orEmpty().toSet(),
+                    supermarketIds = supermarketIdsByItem[it.id].orEmpty().toSet()
+                )
+            }
         }
 
-    override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) =
-        dao.createItem(name, unit, categoryId, listIds)
+    override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
+        dao.createItem(name, unit, categoryId, listIds, supermarketIds)
 
-    override suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>) =
-        dao.updateItemAndLists(id, name, unit, categoryId, listIds)
+    override suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
+        dao.updateItemAndLists(id, name, unit, categoryId, listIds, supermarketIds)
 
     override suspend fun deleteItem(id: Long) =
         dao.deleteItem(id)

@@ -15,10 +15,11 @@ fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
     categoryId = categoryId
 )
 
-fun ItemEntity.toDomain(listIds: Set<Long>): Item = Item(
+fun ItemEntity.toDomain(listIds: Set<Long>, supermarketIds: Set<Long> = emptySet()): Item = Item(
     id = id,
     name = name,
     unit = unit,
     categoryId = categoryId,
-    listIds = listIds
+    listIds = listIds,
+    supermarketIds = supermarketIds
 )

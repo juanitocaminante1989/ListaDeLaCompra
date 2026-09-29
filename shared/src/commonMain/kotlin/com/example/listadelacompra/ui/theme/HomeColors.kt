@@ -21,6 +21,7 @@ data class HomeColors(
     val lists: TileColors,
     val categories: TileColors,
     val items: TileColors,
+    val supermarkets: TileColors,
     val fabContainer: Color,
     val fabContent: Color
 )
@@ -33,6 +34,7 @@ val LightHomeColors = HomeColors(
     lists = TileColors(Forest, Color.White, ForestContainer),
     categories = TileColors(TerracottaContainer, TerracottaDeep, TerracottaMuted),
     items = TileColors(OliveContainer, OliveDeep, OliveMuted),
+    supermarkets = TileColors(MustardContainer, MustardDeep, MustardMuted),
     fabContainer = Ink,
     fabContent = Paper
 )
@@ -45,6 +47,7 @@ val DarkHomeColors = HomeColors(
     lists = TileColors(Sage, ForestDeep, ForestMuted),
     categories = TileColors(ClayContainer, ClayOnContainer, ClayMuted),
     items = TileColors(MossContainer, OliveContainer, Moss),
+    supermarkets = TileColors(OchreContainer, OchreOnContainer, OchreMuted),
     fabContainer = Mist,
     fabContent = Night
 )

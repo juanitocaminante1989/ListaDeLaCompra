@@ -12,6 +12,7 @@ import com.example.listadelacompra.presentation.home.HomeScreen
 import com.example.listadelacompra.presentation.items.AllItemsScreen
 import com.example.listadelacompra.presentation.lists.ShoppingListsScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
+import com.example.listadelacompra.presentation.supermarkets.SupermarketsScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
@@ -24,6 +25,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 },
                 onCategoriesClick = { navController.navigate(Screen.Categories) },
                 onItemsClick = { navController.navigate(Screen.AllItems) },
+                onSupermarketsClick = { navController.navigate(Screen.Supermarkets) },
                 onSettingsClick = { navController.navigate(Screen.Settings) }
             )
         }
@@ -43,6 +45,10 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
 
         composable<Screen.AllItems> {
             AllItemsScreen(onBackClick = { navController.popBackStack() })
+        }
+
+        composable<Screen.Supermarkets> {
+            SupermarketsScreen(onBackClick = { navController.popBackStack() })
         }
 
         composable<Screen.ShoppingListDetail> { backStackEntry ->

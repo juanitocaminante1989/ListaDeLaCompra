@@ -115,6 +115,7 @@ fun AllItemsScreen(
             categories = uiState.categories,
             showQuantity = false,
             lists = uiState.allLists,
+            supermarkets = uiState.supermarkets,
             onConfirm = { input ->
                 viewModel.create(input)
                 dialogState = EntryDialogState.None
@@ -131,6 +132,8 @@ fun AllItemsScreen(
             showQuantity = false,
             lists = uiState.allLists,
             initialListIds = state.item.listIds,
+            supermarkets = uiState.supermarkets,
+            initialSupermarketIds = state.item.supermarketIds,
             onConfirm = { input ->
                 viewModel.update(state.item.id, input)
                 dialogState = EntryDialogState.None

@@ -3,6 +3,7 @@ package com.example.listadelacompra.presentation.detail
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
 
@@ -18,7 +19,10 @@ data class CategoryGroup(
 )
 
 data class ShoppingListDetailUiState(
-    /** Items already filtered by [searchQuery] (item or category name), [checkedFilter] and [categoryFilter] and sorted by [sortOrder]. */
+    /**
+     * Items already filtered by [searchQuery] (item or category name), [checkedFilter],
+     * [categoryFilter] and [supermarketFilter], and sorted by [sortOrder].
+     */
     val items: List<ShoppingItem> = emptyList(),
     val groups: List<CategoryGroup> = emptyList(),
     val categories: List<Category> = emptyList(),
@@ -31,6 +35,12 @@ data class ShoppingListDetailUiState(
     val filterCategories: List<Category> = emptyList(),
     /** Whether the list has items without category, so that option is offered. */
     val hasUncategorized: Boolean = false,
+    /** Selected supermarket options; empty means all supermarkets. */
+    val supermarketFilter: Set<SupermarketFilter> = emptySet(),
+    /** Supermarkets offered by the supermarket filter: those that have some item of the list. */
+    val filterSupermarkets: List<Supermarket> = emptyList(),
+    /** Whether the list has items in no supermarket, so that option is offered. */
+    val hasWithoutSupermarket: Boolean = false,
     val viewMode: ViewMode = ViewMode.FLAT,
     /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
@@ -40,5 +50,6 @@ data class ShoppingListDetailUiState(
 ) {
     /** Whether the search or any filter may be hiding items. */
     val hasActiveFilters: Boolean
-        get() = searchQuery.isNotBlank() || checkedFilter != CheckedFilter.ALL || categoryFilter.isNotEmpty()
+        get() = searchQuery.isNotBlank() || checkedFilter != CheckedFilter.ALL ||
+            categoryFilter.isNotEmpty() || supermarketFilter.isNotEmpty()
 }
