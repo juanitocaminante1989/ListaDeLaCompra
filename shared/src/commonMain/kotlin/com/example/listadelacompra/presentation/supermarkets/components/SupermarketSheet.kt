@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,11 +43,11 @@ import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SheetButtons
 import com.example.listadelacompra.presentation.detail.components.labelRes
 
-private const val MAX_RESULTS = 8
-
 /**
  * Bottom sheet to create or edit a supermarket: its name and its items. The chosen items show as
- * chips that remove them; below, a search over [items] adds the ones not chosen yet.
+ * chips that remove them; below, a search over [items] adds the ones not chosen yet. A button
+ * next to the header adds every item at once, or removes them all when all were chosen.
+ * The sheet is full height with pinned buttons because it grows while items are added.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -66,16 +67,30 @@ fun SupermarketSheet(
 
     // Items come sorted by name, so both the chips and the results keep that order.
     val selected = items.filter { it.id in itemIds }
-    // Names starting with the text go first, like the suggestions when adding an item to a list.
+    // Every item not added yet, so the whole catalogue can be scrolled through; the search narrows
+    // it down, with names starting with the text first.
     val results = remember(query, items, itemIds) {
         val q = query.trim()
         items
             .filter { it.id !in itemIds && it.name.contains(q, ignoreCase = true) }
             .sortedBy { !it.name.startsWith(q, ignoreCase = true) }
-            .take(MAX_RESULTS)
     }
 
-    AppSheet(title = title, onDismiss = onDismiss) {
+    val allSelected = items.isNotEmpty() && items.all { it.id in itemIds }
+
+    AppSheet(
+        title = title,
+        onDismiss = onDismiss,
+        fullHeight = true,
+        buttons = {
+            SheetButtons(
+                confirmLabel = confirmLabel,
+                onConfirm = { onConfirm(name.trim(), itemIds) },
+                onDismiss = onDismiss,
+                confirmEnabled = name.isNotBlank()
+            )
+        }
+    ) {
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
@@ -90,11 +105,19 @@ fun SupermarketSheet(
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = stringResource(Res.string.supermarket_items_hint),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(Res.string.supermarket_items_hint),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                if (items.isNotEmpty()) {
+                    TextButton(onClick = { itemIds = if (allSelected) emptySet() else items.mapTo(HashSet()) { it.id } }) {
+                        Text(stringResource(if (allSelected) Res.string.remove_all_items else Res.string.add_all_items))
+                    }
+                }
+            }
             if (selected.isEmpty()) {
                 Text(
                     text = stringResource(
@@ -115,7 +138,8 @@ fun SupermarketSheet(
             }
         }
 
-        if (items.isNotEmpty()) {
+        // Nothing left to search once every item was added.
+        if (items.isNotEmpty() && !allSelected) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SearchField(query, { query = it }, placeholder = stringResource(Res.string.search_items_to_add_hint))
                 when {
@@ -129,13 +153,6 @@ fun SupermarketSheet(
                 }
             }
         }
-
-        SheetButtons(
-            confirmLabel = confirmLabel,
-            onConfirm = { onConfirm(name.trim(), itemIds) },
-            onDismiss = onDismiss,
-            confirmEnabled = name.isNotBlank()
-        )
     }
 }
 
@@ -159,7 +176,7 @@ private fun SelectedItemChip(item: Item, onRemove: () -> Unit) {
     )
 }
 
-/** Items matching the search that the supermarket doesn't have yet; tapping one adds it. */
+/** Items the supermarket doesn't have yet that match the search (all of them if empty); tapping one adds it. */
 @Composable
 private fun SearchResults(items: List<Item>, onAdd: (Item) -> Unit) {
     val colors = MaterialTheme.colorScheme

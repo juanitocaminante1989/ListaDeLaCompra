@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -26,12 +27,20 @@ import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.ui.theme.DisplayFontFamily
 
-/** Bottom sheet used for every dialog in the app: serif title, then [content]. */
+/**
+ * Bottom sheet used for every dialog in the app: serif title, then [content].
+ *
+ * [fullHeight] is for sheets whose content grows while open (e.g. adding items): the sheet
+ * takes the whole height from the start, so its size never changes and its end stays on screen.
+ * [buttons], when given, stay pinned below the scrolling content instead of scrolling with it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppSheet(
     title: String,
     onDismiss: () -> Unit,
+    fullHeight: Boolean = false,
+    buttons: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -41,18 +50,27 @@ fun AppSheet(
     ) {
         Column(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
+                .then(if (fullHeight) Modifier.fillMaxHeight() else Modifier)
                 .imePadding()
                 .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Text(
-                text = title,
-                fontFamily = DisplayFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 26.sp
-            )
-            content()
+            // Only this part scrolls; it shrinks to its content unless the sheet is full height.
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = fullHeight)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                Text(
+                    text = title,
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 26.sp
+                )
+                content()
+            }
+            buttons?.invoke()
         }
     }
 }

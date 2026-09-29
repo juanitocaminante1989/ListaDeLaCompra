@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -235,7 +236,19 @@ fun ItemSheet(
         }
 
         if (supermarkets.isNotEmpty()) {
-            Section(stringResource(Res.string.item_supermarkets_hint)) {
+            val allSupermarkets = supermarkets.all { it.id in supermarketIds }
+            Section(
+                label = stringResource(Res.string.item_supermarkets_hint),
+                action = {
+                    TextButton(
+                        onClick = {
+                            supermarketIds = if (allSupermarkets) emptySet() else supermarkets.mapTo(HashSet()) { it.id }
+                        }
+                    ) {
+                        Text(stringResource(if (allSupermarkets) Res.string.deselect_all else Res.string.select_all))
+                    }
+                }
+            ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -264,14 +277,19 @@ fun ItemSheet(
     }
 }
 
+/** Labelled block of the sheet; [action] is an optional button at the end of the label. */
 @Composable
-private fun Section(label: String, content: @Composable () -> Unit) {
+private fun Section(label: String, action: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            action?.invoke()
+        }
         content()
     }
 }

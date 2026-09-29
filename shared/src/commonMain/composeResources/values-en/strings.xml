@@ -153,4 +153,8 @@
     <string name="supermarket_none">No supermarket</string>
     <string name="filter_all_supermarkets">All supermarkets</string>
     <string name="no_supermarket_filtered_items">No items in the selected supermarkets match the filter</string>
+    <string name="add_all_items">Add all</string>
+    <string name="remove_all_items">Remove all</string>
+    <string name="select_all">Select all</string>
+    <string name="deselect_all">Deselect all</string>
 </resources>
