@@ -1,5 +1,5 @@
 // Set your Apple Developer Team ID to run on a real device (Xcode > Signing & Capabilities also works).
-TEAM_ID=
+TEAM_ID=6KK8PP3SY2
 
 PRODUCT_NAME=ListaDeLaCompra
 PRODUCT_BUNDLE_IDENTIFIER=com.example.listadelacompra.ios$(TEAM_ID)
