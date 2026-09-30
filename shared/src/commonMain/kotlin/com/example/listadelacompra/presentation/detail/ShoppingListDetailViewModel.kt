@@ -55,6 +55,7 @@ class ShoppingListDetailViewModel(
     private val checkedFilter = MutableStateFlow(CheckedFilter.ALL)
     private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
     private val supermarketFilter = MutableStateFlow<Set<SupermarketFilter>>(emptySet())
+    private val filtersVisible = MutableStateFlow(false)
 
     private val filters = combine(searchQuery, sortOrder, checkedFilter, categoryFilter, supermarketFilter, ::Filters)
 
@@ -150,6 +151,10 @@ class ShoppingListDetailViewModel(
             supermarketFilter = selectedSupermarkets,
             filterSupermarkets = filterSupermarkets,
             hasWithoutSupermarket = hasWithoutSupermarket,
+            // Supermarkets come sorted by name from the DAO, so the ids keep that order.
+            supermarketNames = supermarkets.associate { it.id to it.name }.let { names ->
+                supermarketsByItem.mapValues { (_, ids) -> ids.mapNotNull(names::get) }
+            },
             viewMode = mode,
             totalCount = items.size,
             checkedCount = items.count { it.isChecked }
@@ -157,9 +162,14 @@ class ShoppingListDetailViewModel(
     }
 
     // Existing items not in this list yet are offered as suggestions when adding one.
-    val uiState: StateFlow<ShoppingListDetailUiState> = combine(listState, getItems()) { state, items ->
-        state.copy(suggestions = items.filter { listId !in it.listIds })
+    val uiState: StateFlow<ShoppingListDetailUiState> = combine(listState, getItems(), filtersVisible) { state, items, visible ->
+        state.copy(suggestions = items.filter { listId !in it.listIds }, filtersVisible = visible)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListDetailUiState())
+
+    /** Shows or hides the filter chips; hiding them keeps the filters applied. */
+    fun toggleFiltersVisible() {
+        filtersVisible.update { !it }
+    }
 
     fun onSearchQueryChange(query: String) {
         searchQuery.value = query

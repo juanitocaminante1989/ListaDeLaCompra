@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
+import com.example.listadelacompra.presentation.common.Tag
 import com.example.listadelacompra.presentation.detail.components.labelRes
 import com.example.listadelacompra.presentation.items.ItemEntry
 
@@ -122,27 +123,6 @@ fun ItemEntryRow(
                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.delete), tint = colors.onSurfaceVariant)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun Tag(text: String, icon: ImageVector, container: Color, content: Color) {
-    Surface(shape = RoundedCornerShape(12.dp), color = container, contentColor = content) {
-        Row(
-            modifier = Modifier
-                .height(24.dp)
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(12.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

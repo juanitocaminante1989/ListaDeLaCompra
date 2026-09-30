@@ -1,5 +1,10 @@
 package com.example.listadelacompra.presentation.detail
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,9 +22,11 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
@@ -27,6 +34,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -55,6 +63,7 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
+import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SortToggleButton
@@ -117,7 +126,8 @@ fun ShoppingListDetailScreen(
                 onToggleAllChecked = viewModel::toggleAllChecked,
                 onClearCategories = viewModel::clearCategoryFilter,
                 onToggleSupermarket = viewModel::toggleSupermarketFilter,
-                onClearSupermarkets = viewModel::clearSupermarketFilter
+                onClearSupermarkets = viewModel::clearSupermarketFilter,
+                onToggleFilters = viewModel::toggleFiltersVisible
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
@@ -139,7 +149,9 @@ fun ShoppingListDetailScreen(
                         // Without group headers, each row names its category.
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, index, uiState.items.size, viewModel, categoryName) { dialogState = it }
+                        ItemRow(item, index, uiState.items.size, viewModel, categoryName, uiState.supermarketNames[item.id]) {
+                            dialogState = it
+                        }
                     }
                 } else {
                     uiState.groups.forEachIndexed { groupIndex, group ->
@@ -147,7 +159,9 @@ fun ShoppingListDetailScreen(
                             GroupHeader(group, isFirst = groupIndex == 0)
                         }
                         itemsIndexed(group.items, key = { _, item -> item.id }) { index, item ->
-                            ItemRow(item, index, group.items.size, viewModel, categoryName = null) { dialogState = it }
+                            ItemRow(item, index, group.items.size, viewModel, null, uiState.supermarketNames[item.id]) {
+                                dialogState = it
+                            }
                         }
                     }
                 }
@@ -209,7 +223,8 @@ private fun DetailHeader(
     onToggleAllChecked: () -> Unit,
     onClearCategories: () -> Unit,
     onToggleSupermarket: (SupermarketFilter) -> Unit,
-    onClearSupermarkets: () -> Unit
+    onClearSupermarkets: () -> Unit,
+    onToggleFilters: () -> Unit
 ) {
     // Padding goes on each child so the chip rows can scroll up to the screen edges.
     Column(
@@ -227,6 +242,9 @@ private fun DetailHeader(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
             ) {
+                if (uiState.totalCount > 0) {
+                    FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
+                }
                 SortToggleButton(uiState.sortOrder, onToggleSort)
                 IconButton(onClick = onToggleView, colors = headerButtonColors()) {
                     Icon(
@@ -263,7 +281,11 @@ private fun DetailHeader(
             modifier = Modifier.padding(horizontal = ScreenPadding),
             placeholder = stringResource(Res.string.search_items_or_categories_hint)
         )
-        if (uiState.totalCount > 0) {
+        AnimatedVisibility(
+            visible = uiState.totalCount > 0 && uiState.filtersVisible,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CheckedFilterRow(uiState, onCheckedFilterChange)
                 // Filtering by category only makes sense when the items span more than one.
@@ -277,6 +299,36 @@ private fun DetailHeader(
                     SupermarketFilterRow(uiState, onToggleSupermarket, onClearSupermarkets)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Shows or hides the filter chips. Filled while they are shown; while hidden, a badge counts the
+ * filters still applied so they are never forgotten.
+ */
+@Composable
+private fun FiltersButton(visible: Boolean, activeCount: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    IconButton(
+        onClick = onClick,
+        colors = if (visible) {
+            IconButtonDefaults.iconButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+        } else {
+            headerButtonColors()
+        }
+    ) {
+        BadgedBox(
+            badge = {
+                if (!visible && activeCount > 0) {
+                    Badge(containerColor = colors.primary, contentColor = colors.onPrimary) { Text(activeCount.toString()) }
+                }
+            }
+        ) {
+            Icon(
+                Icons.Filled.FilterList,
+                contentDescription = stringResource(if (visible) Res.string.hide_filters else Res.string.show_filters)
+            )
         }
     }
 }
@@ -434,45 +486,6 @@ private fun SupermarketFilterRow(
     }
 }
 
-@Composable
-private fun FilterOptionChip(
-    label: String,
-    selected: Boolean,
-    count: Int? = null,
-    showCheck: Boolean = false,
-    onClick: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // No weight here: the chip rows scroll sideways, so a weighted text would get no width.
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (count != null) {
-                    Text(count.toString(), maxLines = 1, modifier = Modifier.alpha(0.72f))
-                }
-            }
-        },
-        leadingIcon = if (showCheck && selected) {
-            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-        } else {
-            null
-        },
-        shape = RoundedCornerShape(20.dp),
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = colors.primary,
-            selectedLabelColor = colors.onPrimary,
-            selectedLeadingIconColor = colors.onPrimary
-        ),
-        modifier = Modifier.height(40.dp)
-    )
-}
-
 /** "Showing X of Y" above the items while the search or a filter hides some of them. */
 @Composable
 private fun FilterSummary(shownCount: Int, totalCount: Int, onClearFilters: () -> Unit) {
@@ -564,6 +577,7 @@ private fun ItemRow(
     count: Int,
     viewModel: ShoppingListDetailViewModel,
     categoryName: String?,
+    supermarketNames: List<String>?,
     setDialog: (ItemDialogState) -> Unit
 ) {
     ShoppingItemRow(
@@ -573,6 +587,7 @@ private fun ItemRow(
         onRemoveClick = { setDialog(ItemDialogState.ConfirmRemove(item)) },
         shape = cardShape(index, count),
         showDivider = index > 0,
-        categoryName = categoryName
+        categoryName = categoryName,
+        supermarketNames = supermarketNames.orEmpty()
     )
 }

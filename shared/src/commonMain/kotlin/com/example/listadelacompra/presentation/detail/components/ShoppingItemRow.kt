@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,12 +39,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.presentation.common.Tag
 
 /**
  * One item inside a rounded card. Consecutive rows form a single card: pass the [shape] matching
  * the row's position and [showDivider] for every row but the first. [categoryName], when given,
- * is shown after the quantity (the flat view, where no group header names it).
+ * is shown after the quantity (the flat view, where no group header names it). [supermarketNames]
+ * show as tags underneath, so the list tells where each item can be bought.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ShoppingItemRow(
     item: ShoppingItem,
@@ -51,7 +57,8 @@ fun ShoppingItemRow(
     shape: Shape,
     showDivider: Boolean,
     modifier: Modifier = Modifier,
-    categoryName: String? = null
+    categoryName: String? = null,
+    supermarketNames: List<String> = emptyList()
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -66,9 +73,9 @@ fun ShoppingItemRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 64.dp)
+                    .heightIn(min = 72.dp)
                     .clickable(onClick = onClick)
-                    .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -101,6 +108,17 @@ fun ShoppingItemRow(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (supermarketNames.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            supermarketNames.forEach { name ->
+                                Tag(name, Icons.Outlined.Storefront, colors.tertiaryContainer, colors.onTertiaryContainer)
+                            }
+                        }
+                    }
                 }
                 IconButton(onClick = onRemoveClick) {
                     Icon(

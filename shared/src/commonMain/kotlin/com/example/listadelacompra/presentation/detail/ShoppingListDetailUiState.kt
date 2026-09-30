@@ -41,6 +41,10 @@ data class ShoppingListDetailUiState(
     val filterSupermarkets: List<Supermarket> = emptyList(),
     /** Whether the list has items in no supermarket, so that option is offered. */
     val hasWithoutSupermarket: Boolean = false,
+    /** Names of the supermarkets of each item of the list, by item id, sorted; missing if it has none. */
+    val supermarketNames: Map<Long, List<String>> = emptyMap(),
+    /** Whether the filter chips are shown; they start hidden to keep the screen light. */
+    val filtersVisible: Boolean = false,
     val viewMode: ViewMode = ViewMode.FLAT,
     /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
@@ -48,6 +52,11 @@ data class ShoppingListDetailUiState(
     /** Existing items not in this list, offered when adding an item. */
     val suggestions: List<Item> = emptyList()
 ) {
+    /** How many of the three filters (bought state, category, supermarket) are narrowing the list. */
+    val activeFilterCount: Int
+        get() = listOf(checkedFilter != CheckedFilter.ALL, categoryFilter.isNotEmpty(), supermarketFilter.isNotEmpty())
+            .count { it }
+
     /** Whether the search or any filter may be hiding items. */
     val hasActiveFilters: Boolean
         get() = searchQuery.isNotBlank() || checkedFilter != CheckedFilter.ALL ||

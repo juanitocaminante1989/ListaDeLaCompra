@@ -142,19 +142,19 @@
     <string name="supermarket_name_hint">Nombre del supermercado</string>
     <string name="delete_supermarket_title">Borrar supermercado</string>
     <string name="delete_supermarket_message">¿Seguro que quieres borrar el supermercado "%1$s"? Sus elementos no se borrarán.</string>
-    <string name="supermarket_items_hint">Elementos</string>
-    <string name="supermarket_no_items_selected">Todavía no tiene elementos. Búscalos abajo para añadirlos.</string>
     <string name="supermarket_no_items_created">Aún no has creado elementos. Puedes crearlos desde Elementos.</string>
-    <string name="search_items_to_add_hint">Buscar elementos para añadir</string>
-    <string name="add_item_to_supermarket">Añadir %1$s</string>
-    <string name="remove_item_from_supermarket">Quitar %1$s</string>
     <string name="no_supermarkets_yet">Aún no tienes supermercados. Crea uno y añádele los elementos que compras allí.</string>
     <string name="item_supermarkets_hint">Supermercados</string>
     <string name="supermarket_none">Sin supermercado</string>
     <string name="filter_all_supermarkets">Todos los supermercados</string>
     <string name="no_supermarket_filtered_items">Ningún elemento de los supermercados elegidos coincide con el filtro</string>
-    <string name="add_all_items">Añadir todos</string>
-    <string name="remove_all_items">Quitar todos</string>
     <string name="select_all">Marcar todos</string>
     <string name="deselect_all">Desmarcar todos</string>
+    <string name="filter_added_items">Añadidos</string>
+    <string name="filter_not_added_items">Sin añadir</string>
+    <string name="supermarket_added_count">%1$d de %2$d añadidos</string>
+    <string name="supermarket_none_added">Todavía no has añadido ningún elemento</string>
+    <string name="supermarket_all_added">Ya están todos los elementos añadidos</string>
+    <string name="show_filters">Mostrar filtros</string>
+    <string name="hide_filters">Ocultar filtros</string>
 </resources>

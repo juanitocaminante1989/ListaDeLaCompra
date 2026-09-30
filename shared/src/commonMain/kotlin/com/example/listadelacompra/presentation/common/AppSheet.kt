@@ -33,6 +33,8 @@ import com.example.listadelacompra.ui.theme.DisplayFontFamily
  * [fullHeight] is for sheets whose content grows while open (e.g. adding items): the sheet
  * takes the whole height from the start, so its size never changes and its end stays on screen.
  * [buttons], when given, stay pinned below the scrolling content instead of scrolling with it.
+ * With [scrollable] false (only for [fullHeight] sheets) the content doesn't scroll as a whole,
+ * so it can give the remaining height to its own lazy list with `Modifier.weight(1f)`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +42,7 @@ fun AppSheet(
     title: String,
     onDismiss: () -> Unit,
     fullHeight: Boolean = false,
+    scrollable: Boolean = true,
     buttons: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -59,7 +62,7 @@ fun AppSheet(
             Column(
                 modifier = Modifier
                     .weight(1f, fill = fullHeight)
-                    .verticalScroll(rememberScrollState()),
+                    .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Text(

@@ -1,24 +1,18 @@
 package com.example.listadelacompra.presentation.supermarkets.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -32,24 +26,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.presentation.common.AppSheet
+import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SheetButtons
+import com.example.listadelacompra.presentation.common.cardShape
+import com.example.listadelacompra.presentation.detail.components.RoundCheck
 import com.example.listadelacompra.presentation.detail.components.labelRes
 
+/** Which items of the catalogue the supermarket sheet shows. */
+private enum class MembershipFilter { ALL, ADDED, NOT_ADDED }
+
 /**
- * Bottom sheet to create or edit a supermarket: its name and its items. The chosen items show as
- * chips that remove them; below, a search over [items] adds the ones not chosen yet. A button
- * next to the header adds every item at once, or removes them all when all were chosen.
- * The sheet is full height with pinned buttons because it grows while items are added.
+ * Bottom sheet to create or edit a supermarket: its name and its items. Every item appears once,
+ * with the same round check as the items of a list: checked means the supermarket has it. The
+ * search and the "all / added / not added" chips narrow that single list, so the sheet scrolls
+ * through one list only however many items there are; name, search and chips stay on top.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SupermarketSheet(
     title: String,
@@ -63,25 +64,28 @@ fun SupermarketSheet(
     var name by remember { mutableStateOf(initialName) }
     var itemIds by remember { mutableStateOf(initialItemIds) }
     var query by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf(MembershipFilter.ALL) }
     val colors = MaterialTheme.colorScheme
 
-    // Items come sorted by name, so both the chips and the results keep that order.
-    val selected = items.filter { it.id in itemIds }
-    // Every item not added yet, so the whole catalogue can be scrolled through; the search narrows
-    // it down, with names starting with the text first.
-    val results = remember(query, items, itemIds) {
+    // Items come sorted by name; a checked item stays where it is instead of jumping to another place.
+    val visible = remember(query, filter, items, itemIds) {
         val q = query.trim()
-        items
-            .filter { it.id !in itemIds && it.name.contains(q, ignoreCase = true) }
-            .sortedBy { !it.name.startsWith(q, ignoreCase = true) }
+        items.filter {
+            it.name.contains(q, ignoreCase = true) && when (filter) {
+                MembershipFilter.ALL -> true
+                MembershipFilter.ADDED -> it.id in itemIds
+                MembershipFilter.NOT_ADDED -> it.id !in itemIds
+            }
+        }
     }
-
-    val allSelected = items.isNotEmpty() && items.all { it.id in itemIds }
+    val addedCount = items.count { it.id in itemIds }
+    val allVisibleAdded = visible.isNotEmpty() && visible.all { it.id in itemIds }
 
     AppSheet(
         title = title,
         onDismiss = onDismiss,
         fullHeight = true,
+        scrollable = false,
         buttons = {
             SheetButtons(
                 confirmLabel = confirmLabel,
@@ -104,117 +108,124 @@ fun SupermarketSheet(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(Res.string.supermarket_items_hint),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                if (items.isNotEmpty()) {
-                    TextButton(onClick = { itemIds = if (allSelected) emptySet() else items.mapTo(HashSet()) { it.id } }) {
-                        Text(stringResource(if (allSelected) Res.string.remove_all_items else Res.string.add_all_items))
-                    }
-                }
-            }
-            if (selected.isEmpty()) {
-                Text(
-                    text = stringResource(
-                        if (items.isEmpty()) Res.string.supermarket_no_items_created else Res.string.supermarket_no_items_selected
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            } else {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    selected.forEach { item ->
-                        SelectedItemChip(item) { itemIds = itemIds - item.id }
-                    }
-                }
-            }
-        }
-
-        // Nothing left to search once every item was added.
-        if (items.isNotEmpty() && !allSelected) {
+        if (items.isEmpty()) {
+            Text(
+                text = stringResource(Res.string.supermarket_no_items_created),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant
+            )
+        } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SearchField(query, { query = it }, placeholder = stringResource(Res.string.search_items_to_add_hint))
-                when {
-                    results.isNotEmpty() -> SearchResults(results) { item -> itemIds = itemIds + item.id }
-                    query.isNotBlank() -> Text(
-                        text = stringResource(Res.string.no_search_results, query.trim()),
-                        style = MaterialTheme.typography.bodyMedium,
+                SearchField(query, { query = it })
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                ) {
+                    MembershipFilter.entries.forEach { option ->
+                        val count = when (option) {
+                            MembershipFilter.ALL -> items.size
+                            MembershipFilter.ADDED -> addedCount
+                            MembershipFilter.NOT_ADDED -> items.size - addedCount
+                        }
+                        FilterOptionChip(stringResource(option.labelRes()), filter == option, count = count) { filter = option }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                // Summary of the whole supermarket, plus the shortcut that acts on what is shown.
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
+                    Text(
+                        text = stringResource(Res.string.supermarket_added_count, addedCount, items.size),
+                        style = MaterialTheme.typography.labelLarge,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                        modifier = Modifier.weight(1f)
                     )
+                    if (visible.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                val visibleIds = visible.mapTo(HashSet()) { it.id }
+                                itemIds = if (allVisibleAdded) itemIds - visibleIds else itemIds + visibleIds
+                            }
+                        ) {
+                            Text(stringResource(if (allVisibleAdded) Res.string.deselect_all else Res.string.select_all))
+                        }
+                    }
+                }
+                if (visible.isEmpty()) {
+                    Text(
+                        text = if (query.isNotBlank()) {
+                            stringResource(Res.string.no_search_results, query.trim())
+                        } else {
+                            stringResource(
+                                if (filter == MembershipFilter.ADDED) Res.string.supermarket_none_added else Res.string.supermarket_all_added
+                            )
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp, horizontal = 8.dp)
+                    )
+                }
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    itemsIndexed(visible, key = { _, item -> item.id }) { index, item ->
+                        MembershipRow(
+                            item = item,
+                            added = item.id in itemIds,
+                            onToggle = { itemIds = if (item.id in itemIds) itemIds - item.id else itemIds + item.id },
+                            index = index,
+                            count = visible.size
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-@Composable
-private fun SelectedItemChip(item: Item, onRemove: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val removeLabel = stringResource(Res.string.remove_item_from_supermarket, item.name)
-    InputChip(
-        selected = true,
-        onClick = onRemove,
-        label = { Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        trailingIcon = {
-            Icon(Icons.Filled.Close, contentDescription = removeLabel, modifier = Modifier.size(InputChipDefaults.IconSize))
-        },
-        shape = RoundedCornerShape(20.dp),
-        colors = InputChipDefaults.inputChipColors(
-            selectedContainerColor = colors.tertiaryContainer,
-            selectedLabelColor = colors.onTertiaryContainer,
-            selectedTrailingIconColor = colors.onTertiaryContainer
-        )
-    )
+private fun MembershipFilter.labelRes() = when (this) {
+    MembershipFilter.ALL -> Res.string.filter_all_items
+    MembershipFilter.ADDED -> Res.string.filter_added_items
+    MembershipFilter.NOT_ADDED -> Res.string.filter_not_added_items
 }
 
-/** Items the supermarket doesn't have yet that match the search (all of them if empty); tapping one adds it. */
+/** One item of the catalogue inside a rounded card, like the rows of a list; the whole row toggles. */
 @Composable
-private fun SearchResults(items: List<Item>, onAdd: (Item) -> Unit) {
+private fun MembershipRow(item: Item, added: Boolean, onToggle: () -> Unit, index: Int, count: Int) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceContainerLowest,
-        border = BorderStroke(1.dp, colors.outlineVariant)
-    ) {
+    Surface(shape = cardShape(index, count), color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
         Column {
-            items.forEachIndexed { index, item ->
-                if (index > 0) {
-                    HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
-                }
-                val addLabel = stringResource(Res.string.add_item_to_supermarket, item.name)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .clickable(onClickLabel = addLabel) { onAdd(item) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = stringResource(item.unit.labelRes()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
-                    Icon(Icons.Filled.Add, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
-                }
+            if (index > 0) {
+                HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clickable(role = Role.Checkbox, onClick = onToggle)
+                    .padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                RoundCheck(checked = added, onCheckedChange = null)
+                Text(
+                    text = item.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = stringResource(item.unit.labelRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
             }
         }
     }
