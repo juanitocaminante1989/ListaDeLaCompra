@@ -7,6 +7,7 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlin.time.Clock
 
 class ShoppingItemRepositoryImpl(
     private val dao: ShoppingItemDao
@@ -25,10 +26,10 @@ class ShoppingItemRepositoryImpl(
         dao.updateInList(listId, itemId, name, quantity, unit, categoryId)
 
     override suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean) =
-        dao.setChecked(listId, itemId, isChecked)
+        dao.setChecked(listId, itemId, isChecked, Clock.System.now().toEpochMilliseconds())
 
     override suspend fun setAllShoppingItemsChecked(listId: Long, isChecked: Boolean) =
-        dao.setAllChecked(listId, isChecked)
+        dao.setAllChecked(listId, isChecked, Clock.System.now().toEpochMilliseconds())
 
     override suspend fun removeShoppingItem(listId: Long, itemId: Long) =
         dao.removeFromList(listId, itemId)

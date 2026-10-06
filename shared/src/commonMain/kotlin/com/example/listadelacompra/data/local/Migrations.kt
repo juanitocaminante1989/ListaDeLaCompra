@@ -86,3 +86,17 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         connection.execSQL("CREATE INDEX IF NOT EXISTS `index_supermarket_items_itemId` ON `supermarket_items` (`itemId`)")
     }
 }
+
+/** v5 -> v6: adds the record of every time an item was bought. Existing items start with no records. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `purchases` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`itemId` INTEGER NOT NULL, `listId` INTEGER, `purchasedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`itemId`) REFERENCES `items`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`listId`) REFERENCES `shopping_lists`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )"
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_purchases_itemId` ON `purchases` (`itemId`)")
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_purchases_listId` ON `purchases` (`listId`)")
+    }
+}

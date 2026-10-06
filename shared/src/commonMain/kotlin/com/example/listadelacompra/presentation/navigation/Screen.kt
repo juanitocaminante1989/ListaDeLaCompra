@@ -23,5 +23,8 @@ sealed interface Screen {
     data class ShoppingListDetail(val listId: Long, val listName: String) : Screen
 
     @Serializable
+    data class ItemDetail(val listId: Long, val itemId: Long) : Screen
+
+    @Serializable
     data object Settings : Screen
 }

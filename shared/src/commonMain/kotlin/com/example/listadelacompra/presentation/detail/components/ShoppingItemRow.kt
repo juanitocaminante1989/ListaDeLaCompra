@@ -16,8 +16,12 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -45,7 +53,8 @@ import com.example.listadelacompra.presentation.common.Tag
  * One item inside a rounded card. Consecutive rows form a single card: pass the [shape] matching
  * the row's position and [showDivider] for every row but the first. [categoryName], when given,
  * is shown after the quantity (the flat view, where no group header names it). [supermarketNames]
- * show as tags underneath, so the list tells where each item can be bought.
+ * show as tags underneath, so the list tells where each item can be bought. Tapping the row calls
+ * [onClick]; the options button opens a menu with [onEditClick] and [onRemoveClick].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,6 +62,7 @@ fun ShoppingItemRow(
     item: ShoppingItem,
     onCheckedChange: (Boolean) -> Unit,
     onClick: () -> Unit,
+    onEditClick: () -> Unit,
     onRemoveClick: () -> Unit,
     shape: Shape,
     showDivider: Boolean,
@@ -120,14 +130,42 @@ fun ShoppingItemRow(
                         }
                     }
                 }
-                IconButton(onClick = onRemoveClick) {
-                    Icon(
-                        Icons.Outlined.RemoveCircleOutline,
-                        contentDescription = stringResource(Res.string.remove_from_list),
-                        tint = colors.onSurfaceVariant
-                    )
-                }
+                ItemOptionsMenu(onEditClick, onRemoveClick)
             }
+        }
+    }
+}
+
+/** Three-dot button opening the "Modify" / "Delete" menu of an item. */
+@Composable
+private fun ItemOptionsMenu(onEditClick: () -> Unit, onRemoveClick: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    // The menu anchors to this box, so it opens next to the button.
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                Icons.Filled.MoreVert,
+                contentDescription = stringResource(Res.string.more_options),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.modify)) },
+                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onEditClick()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.eliminate)) },
+                leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onRemoveClick()
+                }
+            )
         }
     }
 }

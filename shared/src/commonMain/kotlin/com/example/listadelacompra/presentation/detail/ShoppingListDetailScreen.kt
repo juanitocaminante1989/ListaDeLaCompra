@@ -90,6 +90,7 @@ fun ShoppingListDetailScreen(
     listId: Long,
     listName: String,
     onBackClick: () -> Unit,
+    onItemClick: (itemId: Long) -> Unit,
     viewModel: ShoppingListDetailViewModel = koinViewModel(parameters = { parametersOf(listId) })
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -149,7 +150,7 @@ fun ShoppingListDetailScreen(
                         // Without group headers, each row names its category.
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, index, uiState.items.size, viewModel, categoryName, uiState.supermarketNames[item.id]) {
+                        ItemRow(item, index, uiState.items.size, viewModel, categoryName, uiState.supermarketNames[item.id], onItemClick) {
                             dialogState = it
                         }
                     }
@@ -159,7 +160,7 @@ fun ShoppingListDetailScreen(
                             GroupHeader(group, isFirst = groupIndex == 0)
                         }
                         itemsIndexed(group.items, key = { _, item -> item.id }) { index, item ->
-                            ItemRow(item, index, group.items.size, viewModel, null, uiState.supermarketNames[item.id]) {
+                            ItemRow(item, index, group.items.size, viewModel, null, uiState.supermarketNames[item.id], onItemClick) {
                                 dialogState = it
                             }
                         }
@@ -578,12 +579,14 @@ private fun ItemRow(
     viewModel: ShoppingListDetailViewModel,
     categoryName: String?,
     supermarketNames: List<String>?,
+    onItemClick: (itemId: Long) -> Unit,
     setDialog: (ItemDialogState) -> Unit
 ) {
     ShoppingItemRow(
         item = item,
         onCheckedChange = { checked -> viewModel.toggleChecked(item.id, checked) },
-        onClick = { setDialog(ItemDialogState.Edit(item)) },
+        onClick = { onItemClick(item.id) },
+        onEditClick = { setDialog(ItemDialogState.Edit(item)) },
         onRemoveClick = { setDialog(ItemDialogState.ConfirmRemove(item)) },
         shape = cardShape(index, count),
         showDivider = index > 0,

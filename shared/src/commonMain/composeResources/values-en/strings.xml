@@ -125,7 +125,6 @@
     <string name="item_lists_hint">Lists</string>
     <string name="list_none">No list</string>
     <string name="remove">Remove</string>
-    <string name="remove_from_list">Remove from list</string>
     <string name="remove_item_title">Remove from list</string>
     <string name="remove_item_message">Remove "%1$s" from this list? It will still be available in Items.</string>
     <string name="delete_item_in_lists_message">Are you sure you want to delete "%1$s"? It will also be removed from all its lists.</string>
@@ -157,4 +156,20 @@
     <string name="supermarket_all_added">All items are already added</string>
     <string name="show_filters">Show filters</string>
     <string name="hide_filters">Hide filters</string>
+
+    <string name="more_options">More options</string>
+    <string name="modify">Edit</string>
+    <string name="eliminate">Delete</string>
+    <string name="item_detail_units">Units</string>
+    <string name="item_detail_last_purchase">Last bought</string>
+    <string name="item_never_bought">Not bought yet</string>
+    <string name="purchase_in_list">%1$s · %2$s</string>
+    <string name="purchase_list_deleted">Deleted list</string>
+    <string name="see_all_purchases">See all records</string>
+    <string name="purchases_title">Purchase records</string>
+    <plurals name="purchase_count">
+        <item quantity="one">Bought %1$d time</item>
+        <item quantity="other">Bought %1$d times</item>
+    </plurals>
+    <string name="close">Close</string>
 </resources>

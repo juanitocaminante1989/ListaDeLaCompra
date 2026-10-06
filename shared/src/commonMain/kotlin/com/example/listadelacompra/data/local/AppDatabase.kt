@@ -12,6 +12,7 @@ import com.example.listadelacompra.data.local.dao.SupermarketDao
 import com.example.listadelacompra.data.local.entity.CategoryEntity
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
+import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
 import com.example.listadelacompra.data.local.entity.SupermarketEntity
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
@@ -23,9 +24,10 @@ import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
         ListItemEntity::class,
         CategoryEntity::class,
         SupermarketEntity::class,
-        SupermarketItemEntity::class
+        SupermarketItemEntity::class,
+        PurchaseEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

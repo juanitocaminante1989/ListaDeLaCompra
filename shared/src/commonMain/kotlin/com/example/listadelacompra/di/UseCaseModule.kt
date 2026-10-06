@@ -8,6 +8,7 @@ import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.GetItemPurchasesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
@@ -49,6 +50,7 @@ val useCaseModule = module {
     factory { CreateItemUseCase(get()) }
     factory { UpdateItemUseCase(get()) }
     factory { DeleteItemUseCase(get()) }
+    factory { GetItemPurchasesUseCase(get()) }
 
     factory { GetCategoriesUseCase(get()) }
     factory { CreateCategoryUseCase(get()) }

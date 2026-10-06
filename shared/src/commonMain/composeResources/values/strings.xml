@@ -125,7 +125,6 @@
     <string name="item_lists_hint">Listas</string>
     <string name="list_none">Sin lista</string>
     <string name="remove">Quitar</string>
-    <string name="remove_from_list">Quitar de la lista</string>
     <string name="remove_item_title">Quitar de la lista</string>
     <string name="remove_item_message">¿Quitar "%1$s" de esta lista? Seguirá disponible en Elementos.</string>
     <string name="delete_item_in_lists_message">¿Seguro que quieres borrar "%1$s"? También se quitará de todas sus listas.</string>
@@ -157,4 +156,20 @@
     <string name="supermarket_all_added">Ya están todos los elementos añadidos</string>
     <string name="show_filters">Mostrar filtros</string>
     <string name="hide_filters">Ocultar filtros</string>
+
+    <string name="more_options">Más opciones</string>
+    <string name="modify">Modificar</string>
+    <string name="eliminate">Eliminar</string>
+    <string name="item_detail_units">Unidades</string>
+    <string name="item_detail_last_purchase">Última compra</string>
+    <string name="item_never_bought">Todavía no se ha comprado</string>
+    <string name="purchase_in_list">%1$s · %2$s</string>
+    <string name="purchase_list_deleted">Lista borrada</string>
+    <string name="see_all_purchases">Ver todos los registros</string>
+    <string name="purchases_title">Registros de compra</string>
+    <plurals name="purchase_count">
+        <item quantity="one">Comprado %1$d vez</item>
+        <item quantity="other">Comprado %1$d veces</item>
+    </plurals>
+    <string name="close">Cerrar</string>
 </resources>

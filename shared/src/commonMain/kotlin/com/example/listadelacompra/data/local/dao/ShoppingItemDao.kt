@@ -7,14 +7,15 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
+import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.ShoppingItemRow
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 import com.example.listadelacompra.domain.model.ItemUnit
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Items (the `items` table), their membership in lists (the `list_items` table) and the
- * supermarkets they are in (the `supermarket_items` table).
+ * Items (the `items` table), their membership in lists (the `list_items` table), the
+ * supermarkets they are in (the `supermarket_items` table) and when they were bought (the `purchases` table).
  */
 @Dao
 abstract class ShoppingItemDao {
@@ -56,10 +57,41 @@ abstract class ShoppingItemDao {
     abstract suspend fun setQuantity(listId: Long, itemId: Long, quantity: Int)
 
     @Query("UPDATE list_items SET isChecked = :isChecked WHERE listId = :listId AND itemId = :itemId")
-    abstract suspend fun setChecked(listId: Long, itemId: Long, isChecked: Boolean)
+    abstract suspend fun updateChecked(listId: Long, itemId: Long, isChecked: Boolean)
 
     @Query("UPDATE list_items SET isChecked = :isChecked WHERE listId = :listId")
-    abstract suspend fun setAllChecked(listId: Long, isChecked: Boolean)
+    abstract suspend fun updateAllChecked(listId: Long, isChecked: Boolean)
+
+    @Query("SELECT isChecked FROM list_items WHERE listId = :listId AND itemId = :itemId")
+    abstract suspend fun isChecked(listId: Long, itemId: Long): Boolean?
+
+    @Query("SELECT * FROM purchases WHERE itemId = :itemId ORDER BY purchasedAt DESC, id DESC")
+    abstract fun getPurchases(itemId: Long): Flow<List<PurchaseEntity>>
+
+    @Insert
+    abstract suspend fun insertPurchase(purchase: PurchaseEntity)
+
+    @Query(
+        "INSERT INTO purchases (itemId, listId, purchasedAt) " +
+            "SELECT itemId, listId, :purchasedAt FROM list_items WHERE listId = :listId AND isChecked = 0"
+    )
+    abstract suspend fun insertPurchasesForUnchecked(listId: Long, purchasedAt: Long)
+
+    /** Marks the item as bought or not in the list, recording a purchase when it becomes bought. */
+    @Transaction
+    open suspend fun setChecked(listId: Long, itemId: Long, isChecked: Boolean, now: Long) {
+        if (isChecked && isChecked(listId, itemId) == false) {
+            insertPurchase(PurchaseEntity(itemId = itemId, listId = listId, purchasedAt = now))
+        }
+        updateChecked(listId, itemId, isChecked)
+    }
+
+    /** Like [setChecked] for every item of the list; only the items not bought yet get a purchase. */
+    @Transaction
+    open suspend fun setAllChecked(listId: Long, isChecked: Boolean, now: Long) {
+        if (isChecked) insertPurchasesForUnchecked(listId, now)
+        updateAllChecked(listId, isChecked)
+    }
 
     @Query("DELETE FROM list_items WHERE listId = :listId AND itemId = :itemId")
     abstract suspend fun removeFromList(listId: Long, itemId: Long)

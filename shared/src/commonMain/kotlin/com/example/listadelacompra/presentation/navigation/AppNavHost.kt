@@ -9,6 +9,7 @@ import androidx.navigation.toRoute
 import com.example.listadelacompra.presentation.categories.CategoriesScreen
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailScreen
 import com.example.listadelacompra.presentation.home.HomeScreen
+import com.example.listadelacompra.presentation.itemdetail.ItemDetailScreen
 import com.example.listadelacompra.presentation.items.AllItemsScreen
 import com.example.listadelacompra.presentation.lists.ShoppingListsScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
@@ -56,6 +57,18 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             ShoppingListDetailScreen(
                 listId = route.listId,
                 listName = route.listName,
+                onBackClick = { navController.popBackStack() },
+                onItemClick = { itemId ->
+                    navController.navigate(Screen.ItemDetail(route.listId, itemId))
+                }
+            )
+        }
+
+        composable<Screen.ItemDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.ItemDetail>()
+            ItemDetailScreen(
+                listId = route.listId,
+                itemId = route.itemId,
                 onBackClick = { navController.popBackStack() }
             )
         }

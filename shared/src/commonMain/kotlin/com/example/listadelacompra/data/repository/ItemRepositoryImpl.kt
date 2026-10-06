@@ -4,9 +4,11 @@ import com.example.listadelacompra.data.local.dao.ShoppingItemDao
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
+import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.repository.ItemRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 class ItemRepositoryImpl(
     private val dao: ShoppingItemDao
@@ -23,6 +25,9 @@ class ItemRepositoryImpl(
                 )
             }
         }
+
+    override fun getPurchases(itemId: Long): Flow<List<Purchase>> =
+        dao.getPurchases(itemId).map { purchases -> purchases.map { it.toDomain() } }
 
     override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
         dao.createItem(name, unit, categoryId, listIds, supermarketIds)
