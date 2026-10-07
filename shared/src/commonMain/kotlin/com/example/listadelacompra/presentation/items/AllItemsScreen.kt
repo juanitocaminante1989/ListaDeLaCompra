@@ -5,7 +5,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,23 +17,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,14 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.Item
-import com.example.listadelacompra.presentation.common.BackButton
+import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
+import com.example.listadelacompra.presentation.common.FilterChipRow
 import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.FiltersButton
+import com.example.listadelacompra.presentation.common.NoFilteredResults
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.SearchField
@@ -70,8 +65,11 @@ private sealed interface EntryDialogState {
 }
 
 @Composable
-fun AllItemsScreen(
-    onBackClick: () -> Unit,
+fun AllItemsTab(
+    onMenuClick: () -> Unit,
+    creating: Boolean,
+    onCreatingHandled: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: AllItemsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -79,53 +77,46 @@ fun AllItemsScreen(
 
     val colors = MaterialTheme.colorScheme
 
-    Scaffold(
-        containerColor = colors.background,
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { dialogState = EntryDialogState.Create },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(Res.string.add_item_title)) },
-                containerColor = colors.inverseSurface,
-                contentColor = colors.inverseOnSurface
-            )
+    // The create button lives in the screen hosting the tabs; it asks this tab to open its sheet.
+    LaunchedEffect(creating) {
+        if (creating) {
+            dialogState = EntryDialogState.Create
+            onCreatingHandled()
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        ItemsHeader(
+            uiState = uiState,
+            onMenuClick = onMenuClick,
+            onSortChange = viewModel::onSortChange,
+            onSearchQueryChange = viewModel::onSearchQueryChange,
+            onListFilterChange = viewModel::onListFilterChange,
+            onToggleCategory = viewModel::toggleCategoryFilter,
+            onClearCategories = viewModel::clearCategoryFilter,
+            onToggleSupermarket = viewModel::toggleSupermarketFilter,
+            onClearSupermarkets = viewModel::clearSupermarketFilter,
+            onToggleFilters = viewModel::toggleFiltersVisible
+        )
+        LazyColumn(
+            contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
+            modifier = Modifier.fillMaxSize()
         ) {
-            ItemsHeader(
-                uiState = uiState,
-                onBackClick = onBackClick,
-                onSortChange = viewModel::onSortChange,
-                onSearchQueryChange = viewModel::onSearchQueryChange,
-                onListFilterChange = viewModel::onListFilterChange,
-                onToggleCategory = viewModel::toggleCategoryFilter,
-                onClearCategories = viewModel::clearCategoryFilter,
-                onToggleSupermarket = viewModel::toggleSupermarketFilter,
-                onClearSupermarkets = viewModel::clearSupermarketFilter,
-                onToggleFilters = viewModel::toggleFiltersVisible
-            )
-            LazyColumn(
-                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                if (uiState.entries.isEmpty() && uiState.searchQuery.isNotBlank()) {
-                    item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
-                } else if (uiState.entries.isEmpty() && uiState.hasActiveFilters) {
-                    item(key = "no-filtered") { NoFilteredItems(viewModel::clearFilters) }
+            if (uiState.entries.isEmpty() && uiState.searchQuery.isNotBlank()) {
+                item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
+            } else if (uiState.entries.isEmpty() && uiState.hasActiveFilters) {
+                item(key = "no-filtered") {
+                    NoFilteredResults(stringResource(Res.string.no_items_match_filters), viewModel::clearFilters)
                 }
-                itemsIndexed(uiState.entries, key = { _, entry -> entry.item.id }) { index, entry ->
-                    ItemEntryRow(
-                        entry = entry,
-                        onClick = { dialogState = EntryDialogState.Edit(entry.item) },
-                        onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
-                        shape = cardShape(index, uiState.entries.size),
-                        showDivider = index > 0
-                    )
-                }
+            }
+            itemsIndexed(uiState.entries, key = { _, entry -> entry.item.id }) { index, entry ->
+                ItemEntryRow(
+                    entry = entry,
+                    onClick = { dialogState = EntryDialogState.Edit(entry.item) },
+                    onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
+                    shape = cardShape(index, uiState.entries.size),
+                    showDivider = index > 0
+                )
             }
         }
     }
@@ -184,7 +175,7 @@ private val ScreenPadding = 20.dp
 @Composable
 private fun ItemsHeader(
     uiState: AllItemsUiState,
-    onBackClick: () -> Unit,
+    onMenuClick: () -> Unit,
     onSortChange: (ItemSort) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onListFilterChange: (ListFilter) -> Unit,
@@ -211,7 +202,7 @@ private fun ItemsHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            BackButton(onBackClick)
+            MenuButton(onMenuClick)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (hasFilters) {
                     FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
@@ -368,47 +359,6 @@ private fun SupermarketFilterRow(
                 SupermarketFilter.NoSupermarket in uiState.supermarketFilter,
                 showCheck = true
             ) { onToggle(SupermarketFilter.NoSupermarket) }
-        }
-    }
-}
-
-/** Row of chips that scrolls sideways when they don't fit. */
-@Composable
-private fun FilterChipRow(content: @Composable () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = ScreenPadding)
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun NoFilteredItems(onClearFilters: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 32.dp, horizontal = 8.dp)
-    ) {
-        Text(
-            text = stringResource(Res.string.no_items_match_filters),
-            style = MaterialTheme.typography.bodyLarge,
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        FilledTonalButton(
-            onClick = onClearFilters,
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = colors.surfaceContainer,
-                contentColor = colors.onSurface
-            )
-        ) {
-            Text(stringResource(Res.string.clear_filters))
         }
     }
 }

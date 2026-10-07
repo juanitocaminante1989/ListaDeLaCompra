@@ -8,16 +8,46 @@ import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.category.RenameCategoryUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
+import com.example.listadelacompra.presentation.common.SortOrder
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** A category together with how many items use it. */
 data class CategoryEntry(
     val category: Category,
     val itemCount: Int
+)
+
+/** Which categories the categories screen shows, by whether some item uses them. */
+enum class CategoryUsageFilter { ALL, WITH_ITEMS, EMPTY }
+
+data class CategoriesUiState(
+    /** Entries already filtered by [searchQuery] and [usageFilter], and sorted by [sortOrder]. */
+    val entries: List<CategoryEntry> = emptyList(),
+    val searchQuery: String = "",
+    val sortOrder: SortOrder = SortOrder.ASCENDING,
+    val usageFilter: CategoryUsageFilter = CategoryUsageFilter.ALL,
+    /** Whether the filter chips are shown; they start hidden, as in the other screens. */
+    val filtersVisible: Boolean = false,
+    /** Counts over every category, ignoring the search and the filter. */
+    val totalCount: Int = 0,
+    val withItemsCount: Int = 0
+) {
+    /** Whether the search or the filter may be hiding categories. */
+    val hasActiveFilters: Boolean
+        get() = searchQuery.isNotBlank() || usageFilter != CategoryUsageFilter.ALL
+}
+
+private data class Filters(
+    val query: String,
+    val order: SortOrder,
+    val usage: CategoryUsageFilter,
+    val visible: Boolean
 )
 
 class CategoriesViewModel(
@@ -28,13 +58,64 @@ class CategoriesViewModel(
     private val deleteCategory: DeleteCategoryUseCase
 ) : ViewModel() {
 
-    val categories: StateFlow<List<CategoryEntry>> = combine(
+    private val searchQuery = MutableStateFlow("")
+    private val sortOrder = MutableStateFlow(SortOrder.ASCENDING)
+    private val usageFilter = MutableStateFlow(CategoryUsageFilter.ALL)
+    private val filtersVisible = MutableStateFlow(false)
+
+    private val filters = combine(searchQuery, sortOrder, usageFilter, filtersVisible, ::Filters)
+
+    val uiState: StateFlow<CategoriesUiState> = combine(
         getCategories(),
-        getItems()
-    ) { categories, items ->
+        getItems(),
+        filters
+    ) { categories, items, (query, order, usage, visible) ->
         val counts = items.groupingBy { it.categoryId }.eachCount()
-        categories.map { CategoryEntry(it, counts[it.id] ?: 0) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        val all = categories.map { CategoryEntry(it, counts[it.id] ?: 0) }
+        val comparator = compareBy<CategoryEntry, String>(String.CASE_INSENSITIVE_ORDER) { it.category.name }
+        val entries = all
+            .filter { it.category.name.contains(query.trim(), ignoreCase = true) }
+            .filter {
+                when (usage) {
+                    CategoryUsageFilter.ALL -> true
+                    CategoryUsageFilter.WITH_ITEMS -> it.itemCount > 0
+                    CategoryUsageFilter.EMPTY -> it.itemCount == 0
+                }
+            }
+            .sortedWith(if (order == SortOrder.ASCENDING) comparator else comparator.reversed())
+        CategoriesUiState(
+            entries = entries,
+            searchQuery = query,
+            sortOrder = order,
+            usageFilter = usage,
+            filtersVisible = visible,
+            totalCount = all.size,
+            withItemsCount = all.count { it.itemCount > 0 }
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesUiState())
+
+    fun onSearchQueryChange(query: String) {
+        searchQuery.value = query
+    }
+
+    fun toggleSortOrder() {
+        sortOrder.update { if (it == SortOrder.ASCENDING) SortOrder.DESCENDING else SortOrder.ASCENDING }
+    }
+
+    fun onUsageFilterChange(filter: CategoryUsageFilter) {
+        usageFilter.value = filter
+    }
+
+    /** Shows or hides the filter chips; hiding them keeps the filter applied. */
+    fun toggleFiltersVisible() {
+        filtersVisible.update { !it }
+    }
+
+    /** Clears the search and the filter, so every category shows again. */
+    fun clearFilters() {
+        searchQuery.value = ""
+        usageFilter.value = CategoryUsageFilter.ALL
+    }
 
     fun create(name: String) {
         viewModelScope.launch { createCategory(name) }

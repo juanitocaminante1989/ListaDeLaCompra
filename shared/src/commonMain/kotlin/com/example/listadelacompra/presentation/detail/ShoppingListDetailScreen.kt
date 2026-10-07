@@ -1,14 +1,13 @@
 package com.example.listadelacompra.presentation.detail
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,14 +23,18 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.UnfoldLess
+import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.ShoppingBasket
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -48,14 +51,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.StrokeCap
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,14 +66,17 @@ import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.FiltersButton
+import com.example.listadelacompra.presentation.common.GroupHeader
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SortToggleButton
+import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.detail.components.RoundCheck
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow
+import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
 import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -83,6 +84,8 @@ import org.koin.core.parameter.parametersOf
 private sealed interface ItemDialogState {
     data object None : ItemDialogState
     data object Create : ItemDialogState
+    data object CreateCategory : ItemDialogState
+    data object CreateSupermarket : ItemDialogState
     data class Edit(val item: ShoppingItem) : ItemDialogState
     data class ConfirmRemove(val item: ShoppingItem) : ItemDialogState
 }
@@ -104,15 +107,7 @@ fun ShoppingListDetailScreen(
 
     Scaffold(
         containerColor = colors.background,
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { dialogState = ItemDialogState.Create },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(Res.string.add_item_title)) },
-                containerColor = colors.inverseSurface,
-                contentColor = colors.inverseOnSurface
-            )
-        }
+        floatingActionButton = { CreateMenuButton { dialogState = it } }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -132,7 +127,8 @@ fun ShoppingListDetailScreen(
                 onClearCategories = viewModel::clearCategoryFilter,
                 onToggleSupermarket = viewModel::toggleSupermarketFilter,
                 onClearSupermarkets = viewModel::clearSupermarketFilter,
-                onToggleFilters = viewModel::toggleFiltersVisible
+                onToggleFilters = viewModel::toggleFiltersVisible,
+                onToggleAllCategories = viewModel::toggleAllCategoriesExpanded
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
@@ -161,10 +157,11 @@ fun ShoppingListDetailScreen(
                 } else {
                     uiState.groups.forEachIndexed { groupIndex, group ->
                         val categoryId = group.category?.id
-                        val expanded = categoryId !in uiState.collapsedCategoryIds
+                        val expanded = categoryId in uiState.expandedCategoryIds
                         item(key = "header-$categoryId") {
                             GroupHeader(
-                                group,
+                                title = group.category?.name ?: stringResource(Res.string.category_none),
+                                progress = stringResource(Res.string.list_progress, group.checkedCount, group.totalCount),
                                 isFirst = groupIndex == 0,
                                 expanded = expanded,
                                 onToggle = { viewModel.toggleCategoryExpanded(categoryId) },
@@ -201,6 +198,29 @@ fun ShoppingListDetailScreen(
             onDismiss = { dialogState = ItemDialogState.None }
         )
 
+        is ItemDialogState.CreateCategory -> TextFieldSheet(
+            title = stringResource(Res.string.create_category_title),
+            label = stringResource(Res.string.category_name_hint),
+            confirmLabel = stringResource(Res.string.create),
+            onConfirm = { name ->
+                viewModel.addCategory(name)
+                dialogState = ItemDialogState.None
+            },
+            onDismiss = { dialogState = ItemDialogState.None }
+        )
+
+        is ItemDialogState.CreateSupermarket -> SupermarketEditor(
+            title = stringResource(Res.string.create_supermarket_title),
+            confirmLabel = stringResource(Res.string.create),
+            items = uiState.catalogItems,
+            categories = uiState.categories,
+            onConfirm = { name, itemIds ->
+                viewModel.addSupermarket(name, itemIds)
+                dialogState = ItemDialogState.None
+            },
+            onDismiss = { dialogState = ItemDialogState.None }
+        )
+
         is ItemDialogState.Edit -> ItemSheet(
             title = stringResource(Res.string.edit_item_title),
             initialName = state.item.name,
@@ -228,6 +248,42 @@ fun ShoppingListDetailScreen(
     }
 }
 
+/**
+ * The create button of the list: everything but another list can be created from here, so it opens
+ * a menu to add an item to this list or create a category or a supermarket.
+ */
+@Composable
+private fun CreateMenuButton(onPick: (ItemDialogState) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    // The menu anchors to this box, so it opens over the button.
+    Box {
+        ExtendedFloatingActionButton(
+            onClick = { expanded = true },
+            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            text = { Text(stringResource(Res.string.create)) },
+            containerColor = colors.inverseSurface,
+            contentColor = colors.inverseOnSurface
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf(
+                Triple(Res.string.add_item_title, Icons.Outlined.ShoppingBasket, ItemDialogState.Create),
+                Triple(Res.string.create_category_title, Icons.Outlined.Sell, ItemDialogState.CreateCategory),
+                Triple(Res.string.create_supermarket_title, Icons.Outlined.Storefront, ItemDialogState.CreateSupermarket)
+            ).forEach { (label, icon, state) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        onPick(state)
+                    }
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DetailHeader(
     listName: String,
@@ -242,7 +298,8 @@ private fun DetailHeader(
     onClearCategories: () -> Unit,
     onToggleSupermarket: (SupermarketFilter) -> Unit,
     onClearSupermarkets: () -> Unit,
-    onToggleFilters: () -> Unit
+    onToggleFilters: () -> Unit,
+    onToggleAllCategories: () -> Unit
 ) {
     // Padding goes on each child so the chip rows can scroll up to the screen edges.
     Column(
@@ -299,6 +356,23 @@ private fun DetailHeader(
             modifier = Modifier.padding(horizontal = ScreenPadding),
             placeholder = stringResource(Res.string.search_items_or_categories_hint)
         )
+        if (uiState.viewMode == ViewMode.BY_CATEGORY && uiState.groups.isNotEmpty()) {
+            TextButton(
+                onClick = onToggleAllCategories,
+                // The button's own padding lines its icon up with the search field's edge.
+                modifier = Modifier.padding(start = ScreenPadding - 12.dp)
+            ) {
+                Icon(
+                    if (uiState.allGroupsExpanded) Icons.Filled.UnfoldLess else Icons.Filled.UnfoldMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    stringResource(if (uiState.allGroupsExpanded) Res.string.collapse_all_categories else Res.string.expand_all_categories),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        }
         AnimatedVisibility(
             visible = uiState.totalCount > 0 && uiState.filtersVisible,
             enter = expandVertically() + fadeIn(),
@@ -528,56 +602,6 @@ private fun NoFilteredItems(uiState: ShoppingListDetailUiState, onClearFilters: 
         ) {
             Text(stringResource(Res.string.clear_filters))
         }
-    }
-}
-
-/**
- * Category name with how many of its items are bought, counting the whole list.
- * Tapping it collapses the group, hiding its items, or expands it again.
- */
-@Composable
-private fun GroupHeader(
-    group: CategoryGroup,
-    isFirst: Boolean,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val chevronRotation by animateFloatAsState(if (expanded) 0f else -90f)
-    val stateLabel = stringResource(if (expanded) Res.string.category_expanded else Res.string.category_collapsed)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = if (isFirst) 0.dp else 14.dp, bottom = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onToggle)
-            .semantics { stateDescription = stateLabel }
-            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = group.category?.name ?: stringResource(Res.string.category_none),
-            fontFamily = DisplayFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 19.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = stringResource(Res.string.list_progress, group.checkedCount, group.totalCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Icon(
-            Icons.Filled.ExpandMore,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .size(20.dp)
-                .rotate(chevronRotation)
-        )
     }
 }
 

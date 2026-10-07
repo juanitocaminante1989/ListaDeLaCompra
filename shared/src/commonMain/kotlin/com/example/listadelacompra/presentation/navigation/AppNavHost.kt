@@ -6,50 +6,24 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.listadelacompra.presentation.categories.CategoriesScreen
+import com.example.listadelacompra.presentation.catalog.CatalogScreen
+import com.example.listadelacompra.presentation.catalog.CatalogTab
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailScreen
-import com.example.listadelacompra.presentation.home.HomeScreen
 import com.example.listadelacompra.presentation.itemdetail.ItemDetailScreen
-import com.example.listadelacompra.presentation.items.AllItemsScreen
-import com.example.listadelacompra.presentation.lists.ShoppingListsScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
-import com.example.listadelacompra.presentation.supermarkets.SupermarketsScreen
 
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = Screen.Home) {
-        composable<Screen.Home> {
-            HomeScreen(
-                onListsClick = { navController.navigate(Screen.ShoppingLists) },
+    NavHost(navController = navController, startDestination = Screen.Catalog()) {
+        composable<Screen.Catalog> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.Catalog>()
+            CatalogScreen(
+                initialTab = CatalogTab.entries.firstOrNull { it.name == route.tab } ?: CatalogTab.LISTS,
                 onListClick = { listId, listName ->
                     navController.navigate(Screen.ShoppingListDetail(listId, listName))
                 },
-                onCategoriesClick = { navController.navigate(Screen.Categories) },
-                onItemsClick = { navController.navigate(Screen.AllItems) },
-                onSupermarketsClick = { navController.navigate(Screen.Supermarkets) },
                 onSettingsClick = { navController.navigate(Screen.Settings) }
             )
-        }
-
-        composable<Screen.ShoppingLists> {
-            ShoppingListsScreen(
-                onBackClick = { navController.popBackStack() },
-                onListClick = { listId, listName ->
-                    navController.navigate(Screen.ShoppingListDetail(listId, listName))
-                }
-            )
-        }
-
-        composable<Screen.Categories> {
-            CategoriesScreen(onBackClick = { navController.popBackStack() })
-        }
-
-        composable<Screen.AllItems> {
-            AllItemsScreen(onBackClick = { navController.popBackStack() })
-        }
-
-        composable<Screen.Supermarkets> {
-            SupermarketsScreen(onBackClick = { navController.popBackStack() })
         }
 
         composable<Screen.ShoppingListDetail> { backStackEntry ->

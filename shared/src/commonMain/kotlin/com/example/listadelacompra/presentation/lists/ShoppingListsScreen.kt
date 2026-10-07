@@ -7,14 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingList
-import com.example.listadelacompra.presentation.common.BackButton
+import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.TextFieldSheet
@@ -42,8 +37,11 @@ private sealed interface ListDialogState {
 }
 
 @Composable
-fun ShoppingListsScreen(
-    onBackClick: () -> Unit,
+fun ShoppingListsTab(
+    onMenuClick: () -> Unit,
+    creating: Boolean,
+    onCreatingHandled: () -> Unit,
+    modifier: Modifier = Modifier,
     onListClick: (Long, String) -> Unit,
     viewModel: ShoppingListsViewModel = koinViewModel()
 ) {
@@ -52,48 +50,39 @@ fun ShoppingListsScreen(
     val colors = MaterialTheme.colorScheme
     val lists = uiState.shoppingLists
 
-    Scaffold(
-        containerColor = colors.background,
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { dialogState = ListDialogState.Create },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(Res.string.create_list_title)) },
-                containerColor = colors.inverseSurface,
-                contentColor = colors.inverseOnSurface
+    // The create button lives in the screen hosting the tabs; it asks this tab to open its sheet.
+    LaunchedEffect(creating) {
+        if (creating) {
+            dialogState = ListDialogState.Create
+            onCreatingHandled()
+        }
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            MenuButton(onMenuClick)
+            ScreenTitle(
+                title = stringResource(Res.string.shopping_lists_title),
+                subtitle = pluralStringResource(Res.plurals.home_list_count, lists.size, lists.size)
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+        LazyColumn(
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
+            modifier = Modifier.fillMaxSize()
         ) {
-            Column(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                BackButton(onBackClick)
-                ScreenTitle(
-                    title = stringResource(Res.string.shopping_lists_title),
-                    subtitle = pluralStringResource(Res.plurals.home_list_count, lists.size, lists.size)
+            itemsIndexed(lists, key = { _, entry -> entry.shoppingList.id }) { index, entry ->
+                val shoppingList = entry.shoppingList
+                ShoppingListRow(
+                    entry = entry,
+                    onClick = { onListClick(shoppingList.id, shoppingList.name) },
+                    onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
+                    onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) },
+                    shape = cardShape(index, lists.size),
+                    showDivider = index > 0
                 )
-            }
-            LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                itemsIndexed(lists, key = { _, entry -> entry.shoppingList.id }) { index, entry ->
-                    val shoppingList = entry.shoppingList
-                    ShoppingListRow(
-                        entry = entry,
-                        onClick = { onListClick(shoppingList.id, shoppingList.name) },
-                        onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
-                        onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) },
-                        shape = cardShape(index, lists.size),
-                        showDivider = index > 0
-                    )
-                }
             }
         }
     }
