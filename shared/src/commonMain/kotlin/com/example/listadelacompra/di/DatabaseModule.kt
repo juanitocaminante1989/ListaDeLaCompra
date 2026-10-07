@@ -26,5 +26,6 @@ val databaseModule = module {
     single { get<AppDatabase>().shoppingItemDao() }
     single { get<AppDatabase>().categoryDao() }
     single { get<AppDatabase>().supermarketDao() }
+    single { get<AppDatabase>().backupDao() }
     single { SettingsDataStore(get()) }
 }
