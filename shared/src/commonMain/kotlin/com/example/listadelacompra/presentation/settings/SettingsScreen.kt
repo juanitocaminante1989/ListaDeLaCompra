@@ -17,6 +17,8 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,6 +51,8 @@ import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.cardShape
+import com.example.listadelacompra.presentation.common.rememberDatabaseFileOpener
+import com.example.listadelacompra.presentation.common.rememberDatabaseFileSaver
 import com.example.listadelacompra.presentation.common.rememberJsonFileOpener
 import com.example.listadelacompra.presentation.common.rememberJsonFileSaver
 import com.example.listadelacompra.ui.theme.DisplayFontFamily
@@ -71,12 +75,23 @@ fun SettingsScreen(
 
     val saveFile = rememberJsonFileSaver(viewModel::onExportResult)
     val openFile = rememberJsonFileOpener(viewModel::onImportFileRead)
+    val saveDatabaseFile = rememberDatabaseFileSaver(viewModel::onDatabaseExportResult)
+    val openDatabaseFile = rememberDatabaseFileOpener(viewModel::onImportDatabaseFilePicked)
+    var confirmImportDatabase by remember { mutableStateOf(false) }
 
     val pendingExport = backupState.pendingExport
     LaunchedEffect(pendingExport) {
         if (pendingExport != null) {
             viewModel.onExportLaunched()
             saveFile(pendingExport.fileName, pendingExport.content)
+        }
+    }
+
+    val pendingDatabaseExport = backupState.pendingDatabaseExport
+    LaunchedEffect(pendingDatabaseExport) {
+        if (pendingDatabaseExport != null) {
+            viewModel.onDatabaseExportLaunched()
+            saveDatabaseFile(pendingDatabaseExport.fileName, pendingDatabaseExport.path)
         }
     }
 
@@ -143,7 +158,18 @@ fun SettingsScreen(
                         stringResource(Res.string.import_data),
                         stringResource(Res.string.import_data_description),
                         Icons.Outlined.FileDownload
-                    ) { confirmImport = true }
+                    ) { confirmImport = true },
+                    Action(
+                        stringResource(Res.string.export_database),
+                        stringResource(Res.string.export_database_description),
+                        Icons.Outlined.Storage,
+                        viewModel::onExportDatabaseClick
+                    ),
+                    Action(
+                        stringResource(Res.string.import_database),
+                        stringResource(Res.string.import_database_description),
+                        Icons.Outlined.SettingsBackupRestore
+                    ) { confirmImportDatabase = true }
                 )
             )
         }
@@ -161,6 +187,19 @@ fun SettingsScreen(
             onDismiss = { confirmImport = false }
         )
     }
+
+    if (confirmImportDatabase) {
+        ConfirmSheet(
+            title = stringResource(Res.string.import_database),
+            message = stringResource(Res.string.import_database_message),
+            confirmLabel = stringResource(Res.string.import_data_confirm),
+            onConfirm = {
+                confirmImportDatabase = false
+                openDatabaseFile()
+            },
+            onDismiss = { confirmImportDatabase = false }
+        )
+    }
 }
 
 private fun BackupMessage.textRes() = when (this) {
@@ -168,6 +207,10 @@ private fun BackupMessage.textRes() = when (this) {
     BackupMessage.EXPORT_FAILED -> Res.string.export_data_failed
     BackupMessage.IMPORTED -> Res.string.import_data_done
     BackupMessage.IMPORT_FAILED -> Res.string.import_data_failed
+    BackupMessage.DATABASE_EXPORTED -> Res.string.export_database_done
+    BackupMessage.DATABASE_EXPORT_FAILED -> Res.string.export_database_failed
+    BackupMessage.DATABASE_IMPORTED -> Res.string.import_database_done
+    BackupMessage.DATABASE_IMPORT_FAILED -> Res.string.import_database_failed
 }
 
 @Composable

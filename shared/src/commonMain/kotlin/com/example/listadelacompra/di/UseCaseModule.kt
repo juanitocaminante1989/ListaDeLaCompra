@@ -1,7 +1,9 @@
 package com.example.listadelacompra.di
 
 import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
+import com.example.listadelacompra.domain.usecase.backup.ExportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
+import com.example.listadelacompra.domain.usecase.backup.ImportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -75,4 +77,6 @@ val useCaseModule = module {
 
     factory { ExportDataUseCase(get()) }
     factory { ImportDataUseCase(get()) }
+    factory { ExportDatabaseUseCase(get()) }
+    factory { ImportDatabaseUseCase(get()) }
 }

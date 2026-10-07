@@ -195,4 +195,13 @@
     <string name="export_data_failed">No se han podido exportar los datos</string>
     <string name="import_data_done">Datos importados</string>
     <string name="import_data_failed">No se han podido importar los datos. Comprueba que el archivo es una exportación de la app.</string>
+    <string name="export_database">Exportar base de datos</string>
+    <string name="export_database_description">Guarda una copia de la base de datos SQLite para abrirla en un programa como DB Browser for SQLite</string>
+    <string name="import_database">Importar base de datos</string>
+    <string name="import_database_description">Recupera los datos de una base de datos exportada, aunque la hayas modificado</string>
+    <string name="import_database_message">Los datos actuales (listas, elementos, categorías, supermercados y registros de compra) se sustituirán por los de la base de datos. No se puede deshacer.</string>
+    <string name="export_database_done">Base de datos exportada</string>
+    <string name="export_database_failed">No se ha podido exportar la base de datos</string>
+    <string name="import_database_done">Base de datos importada</string>
+    <string name="import_database_failed">No se ha podido importar la base de datos. Comprueba que es una base de datos exportada desde esta versión de la app y que sus datos son válidos.</string>
 </resources>
