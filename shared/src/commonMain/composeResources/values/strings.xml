@@ -18,6 +18,10 @@
     <string name="language_spanish">Español</string>
     <string name="language_english">Inglés</string>
 
+    <string name="tab_lists">Listas</string>
+    <string name="tab_categories">Categorías</string>
+    <string name="tab_supermarkets">Supermercados</string>
+    <string name="tab_items">Elementos</string>
     <string name="create_list_title">Nueva lista</string>
     <string name="edit_list_title">Editar lista</string>
     <string name="list_name_hint">Nombre de la lista</string>
@@ -32,22 +36,10 @@
     <string name="delete_item_title">Borrar elemento</string>
     <string name="delete_item_message">¿Seguro que quieres borrar "%1$s"?</string>
 
-    <string name="home_lists">Listas</string>
-    <string name="home_categories">Categorías</string>
-    <string name="home_items">Elementos</string>
-    <string name="home_headline">¿Qué hace falta hoy?</string>
-    <string name="home_no_lists">Aún no tienes listas</string>
-    <string name="home_lists_summary">%1$s · %2$s</string>
     <plurals name="home_list_count">
         <item quantity="one">%1$d lista</item>
         <item quantity="other">%1$d listas</item>
     </plurals>
-    <plurals name="home_pending_count">
-        <item quantity="one">%1$d elemento pendiente</item>
-        <item quantity="other">%1$d elementos pendientes</item>
-    </plurals>
-    <string name="home_categories_subtitle">Organiza por tipo</string>
-    <string name="home_items_subtitle">Todo en un sitio</string>
     <string name="categories_title">Categorías</string>
     <string name="items_title">Elementos</string>
     <string name="edit_category_title">Editar categoría</string>
@@ -65,6 +57,8 @@
     <string name="view_by_category">Ver por categorías</string>
     <string name="view_flat">Ver como listado</string>
     <string name="list_progress">%1$d de %2$d</string>
+    <string name="expand_all_categories">Abrir todas las categorías</string>
+    <string name="collapse_all_categories">Cerrar todas las categorías</string>
     <string name="category_expanded">Desplegada</string>
     <string name="category_collapsed">Plegada</string>
     <string name="check_all_items">Marcar todos como comprados</string>
@@ -86,6 +80,10 @@
     <string name="sort_short_newest">Recientes</string>
     <string name="sort_short_oldest">Antiguos</string>
     <string name="no_items_match_filters">Ningún elemento coincide con los filtros</string>
+    <string name="search_categories_hint">Buscar categorías</string>
+    <string name="filter_categories_with_items">Con elementos</string>
+    <string name="filter_empty_categories">Vacías</string>
+    <string name="no_categories_match_filters">Ninguna categoría coincide con los filtros</string>
     <string name="decrease_quantity">Restar uno</string>
     <string name="increase_quantity">Sumar uno</string>
     <string name="all_lists_filter">Todas</string>
@@ -139,8 +137,6 @@
     <string name="remove_item_message">¿Quitar "%1$s" de esta lista? Seguirá disponible en Elementos.</string>
     <string name="delete_item_in_lists_message">¿Seguro que quieres borrar "%1$s"? También se quitará de todas sus listas.</string>
 
-    <string name="home_supermarkets">Supermercados</string>
-    <string name="home_supermarkets_subtitle">Dónde comprar cada cosa</string>
     <string name="supermarkets_title">Supermercados</string>
     <plurals name="supermarket_count">
         <item quantity="one">%1$d supermercado</item>
@@ -161,7 +157,7 @@
     <string name="deselect_all">Desmarcar todos</string>
     <string name="filter_added_items">Añadidos</string>
     <string name="filter_not_added_items">Sin añadir</string>
-    <string name="supermarket_added_count">%1$d de %2$d añadidos</string>
+    <string name="supermarket_items_sold">Elementos que vende</string>
     <string name="supermarket_none_added">Todavía no has añadido ningún elemento</string>
     <string name="supermarket_all_added">Ya están todos los elementos añadidos</string>
     <string name="show_filters">Mostrar filtros</string>

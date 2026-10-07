@@ -2,8 +2,10 @@ package com.example.listadelacompra.presentation.supermarkets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.DeleteSupermarketUseCase
@@ -19,12 +21,15 @@ data class SupermarketsUiState(
     /** Every supermarket, sorted by name. */
     val supermarkets: List<Supermarket> = emptyList(),
     /** Every item, sorted by name, to search and add to a supermarket. */
-    val items: List<Item> = emptyList()
+    val items: List<Item> = emptyList(),
+    /** Every category, sorted by name, to group the items in the supermarket editor. */
+    val categories: List<Category> = emptyList()
 )
 
 class SupermarketsViewModel(
     getSupermarkets: GetSupermarketsUseCase,
     getItems: GetItemsUseCase,
+    getCategories: GetCategoriesUseCase,
     private val createSupermarket: CreateSupermarketUseCase,
     private val updateSupermarket: UpdateSupermarketUseCase,
     private val deleteSupermarket: DeleteSupermarketUseCase
@@ -32,11 +37,13 @@ class SupermarketsViewModel(
 
     val uiState: StateFlow<SupermarketsUiState> = combine(
         getSupermarkets(),
-        getItems()
-    ) { supermarkets, items ->
+        getItems(),
+        getCategories()
+    ) { supermarkets, items, categories ->
         SupermarketsUiState(
             supermarkets = supermarkets,
-            items = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+            items = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
+            categories = categories
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SupermarketsUiState())
 

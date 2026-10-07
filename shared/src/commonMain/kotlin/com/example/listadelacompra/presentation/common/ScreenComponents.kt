@@ -11,10 +11,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
@@ -50,6 +53,14 @@ fun headerButtonColors(): IconButtonColors = IconButtonDefaults.iconButtonColors
 fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick, colors = headerButtonColors()) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+    }
+}
+
+/** Opens the side menu (settings) from the main screen, where there is nowhere to go back to. */
+@Composable
+fun MenuButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick, colors = headerButtonColors()) {
+        Icon(Icons.Filled.Menu, contentDescription = stringResource(Res.string.open_menu))
     }
 }
 
@@ -146,6 +157,35 @@ fun NoSearchResults(query: String) {
             .fillMaxWidth()
             .padding(vertical = 32.dp, horizontal = 8.dp)
     )
+}
+
+/** Shown instead of the rows when the filters leave none, with the button that clears them. */
+@Composable
+fun NoFilteredResults(message: String, onClearFilters: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp, horizontal = 8.dp)
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        FilledTonalButton(
+            onClick = onClearFilters,
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = colors.surfaceContainer,
+                contentColor = colors.onSurface
+            )
+        ) {
+            Text(stringResource(Res.string.clear_filters))
+        }
+    }
 }
 
 /** Rounds only the outer corners so consecutive rows read as one card. */

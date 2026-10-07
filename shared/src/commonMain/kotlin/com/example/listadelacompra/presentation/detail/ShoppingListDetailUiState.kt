@@ -46,18 +46,27 @@ data class ShoppingListDetailUiState(
     /** Whether the filter chips are shown; they start hidden to keep the screen light. */
     val filtersVisible: Boolean = false,
     val viewMode: ViewMode = ViewMode.FLAT,
-    /** Category ids whose group is collapsed in [ViewMode.BY_CATEGORY]; null stands for the uncategorized group. */
-    val collapsedCategoryIds: Set<Long?> = emptySet(),
+    /**
+     * Category ids whose group is expanded in [ViewMode.BY_CATEGORY]; null stands for the
+     * uncategorized group. Groups start collapsed.
+     */
+    val expandedCategoryIds: Set<Long?> = emptySet(),
     /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
     val checkedCount: Int = 0,
     /** Existing items not in this list, offered when adding an item. */
-    val suggestions: List<Item> = emptyList()
+    val suggestions: List<Item> = emptyList(),
+    /** Every item, sorted by name, offered when creating a supermarket. */
+    val catalogItems: List<Item> = emptyList()
 ) {
     /** How many of the three filters (bought state, category, supermarket) are narrowing the list. */
     val activeFilterCount: Int
         get() = listOf(checkedFilter != CheckedFilter.ALL, categoryFilter.isNotEmpty(), supermarketFilter.isNotEmpty())
             .count { it }
+
+    /** Whether every group shown is expanded, so the shortcut collapses them instead. */
+    val allGroupsExpanded: Boolean
+        get() = groups.isNotEmpty() && groups.all { it.category?.id in expandedCategoryIds }
 
     /** Whether the search or any filter may be hiding items. */
     val hasActiveFilters: Boolean

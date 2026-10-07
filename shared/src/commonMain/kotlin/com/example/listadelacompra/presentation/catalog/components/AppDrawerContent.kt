@@ -1,4 +1,4 @@
-package com.example.listadelacompra.presentation.home.components
+package com.example.listadelacompra.presentation.catalog.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

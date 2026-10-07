@@ -1,10 +1,12 @@
 package com.example.listadelacompra.presentation.common
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -21,6 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Small read-only label with an icon, e.g. the lists, category or supermarkets of an item. */
@@ -83,4 +86,17 @@ fun FilterOptionChip(
         ),
         modifier = Modifier.height(40.dp)
     )
+}
+
+/** Row of filter chips that scrolls sideways when they don't fit, up to the screen edges. */
+@Composable
+fun FilterChipRow(horizontalPadding: Dp = 20.dp, content: @Composable () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = horizontalPadding)
+    ) {
+        content()
+    }
 }

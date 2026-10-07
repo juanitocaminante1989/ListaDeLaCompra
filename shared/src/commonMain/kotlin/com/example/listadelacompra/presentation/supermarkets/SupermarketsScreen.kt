@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,12 +24,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.Supermarket
-import com.example.listadelacompra.presentation.common.BackButton
+import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.supermarkets.components.SupermarketRow
-import com.example.listadelacompra.presentation.supermarkets.components.SupermarketSheet
+import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
 import org.koin.compose.viewmodel.koinViewModel
 
 private sealed interface SupermarketDialogState {
@@ -44,8 +40,11 @@ private sealed interface SupermarketDialogState {
 }
 
 @Composable
-fun SupermarketsScreen(
-    onBackClick: () -> Unit,
+fun SupermarketsTab(
+    onMenuClick: () -> Unit,
+    creating: Boolean,
+    onCreatingHandled: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: SupermarketsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -53,59 +52,50 @@ fun SupermarketsScreen(
     var dialogState by remember { mutableStateOf<SupermarketDialogState>(SupermarketDialogState.None) }
     val colors = MaterialTheme.colorScheme
 
-    Scaffold(
-        containerColor = colors.background,
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { dialogState = SupermarketDialogState.Create },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(Res.string.create_supermarket_title)) },
-                containerColor = colors.inverseSurface,
-                contentColor = colors.inverseOnSurface
+    // The create button lives in the screen hosting the tabs; it asks this tab to open its sheet.
+    LaunchedEffect(creating) {
+        if (creating) {
+            dialogState = SupermarketDialogState.Create
+            onCreatingHandled()
+        }
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            MenuButton(onMenuClick)
+            ScreenTitle(
+                title = stringResource(Res.string.supermarkets_title),
+                subtitle = pluralStringResource(Res.plurals.supermarket_count, supermarkets.size, supermarkets.size)
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+        LazyColumn(
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
+            modifier = Modifier.fillMaxSize()
         ) {
-            Column(
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                BackButton(onBackClick)
-                ScreenTitle(
-                    title = stringResource(Res.string.supermarkets_title),
-                    subtitle = pluralStringResource(Res.plurals.supermarket_count, supermarkets.size, supermarkets.size)
-                )
-            }
-            LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                if (supermarkets.isEmpty()) {
-                    item(key = "empty") {
-                        Text(
-                            text = stringResource(Res.string.no_supermarkets_yet),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 32.dp, horizontal = 8.dp)
-                        )
-                    }
-                }
-                itemsIndexed(supermarkets, key = { _, supermarket -> supermarket.id }) { index, supermarket ->
-                    SupermarketRow(
-                        supermarket = supermarket,
-                        onEditClick = { dialogState = SupermarketDialogState.Edit(supermarket) },
-                        onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(supermarket) },
-                        shape = cardShape(index, supermarkets.size),
-                        showDivider = index > 0
+            if (supermarkets.isEmpty()) {
+                item(key = "empty") {
+                    Text(
+                        text = stringResource(Res.string.no_supermarkets_yet),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp, horizontal = 8.dp)
                     )
                 }
+            }
+            itemsIndexed(supermarkets, key = { _, supermarket -> supermarket.id }) { index, supermarket ->
+                SupermarketRow(
+                    supermarket = supermarket,
+                    onEditClick = { dialogState = SupermarketDialogState.Edit(supermarket) },
+                    onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(supermarket) },
+                    shape = cardShape(index, supermarkets.size),
+                    showDivider = index > 0
+                )
             }
         }
     }
@@ -113,10 +103,11 @@ fun SupermarketsScreen(
     when (val state = dialogState) {
         is SupermarketDialogState.None -> Unit
 
-        is SupermarketDialogState.Create -> SupermarketSheet(
+        is SupermarketDialogState.Create -> SupermarketEditor(
             title = stringResource(Res.string.create_supermarket_title),
             confirmLabel = stringResource(Res.string.create),
             items = uiState.items,
+            categories = uiState.categories,
             onConfirm = { name, itemIds ->
                 viewModel.create(name, itemIds)
                 dialogState = SupermarketDialogState.None
@@ -124,10 +115,11 @@ fun SupermarketsScreen(
             onDismiss = { dialogState = SupermarketDialogState.None }
         )
 
-        is SupermarketDialogState.Edit -> SupermarketSheet(
+        is SupermarketDialogState.Edit -> SupermarketEditor(
             title = stringResource(Res.string.edit_supermarket_title),
             confirmLabel = stringResource(Res.string.accept),
             items = uiState.items,
+            categories = uiState.categories,
             initialName = state.supermarket.name,
             initialItemIds = state.supermarket.itemIds,
             onConfirm = { name, itemIds ->

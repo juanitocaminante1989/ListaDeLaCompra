@@ -7,6 +7,7 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.SortOrder
+import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
@@ -17,6 +18,7 @@ import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemChecked
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
+import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,7 +49,9 @@ class ShoppingListDetailViewModel(
     private val updateShoppingItem: UpdateShoppingItemUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
     private val setAllShoppingItemsChecked: SetAllShoppingItemsCheckedUseCase,
-    private val removeShoppingItem: RemoveShoppingItemUseCase
+    private val removeShoppingItem: RemoveShoppingItemUseCase,
+    private val createCategory: CreateCategoryUseCase,
+    private val createSupermarket: CreateSupermarketUseCase
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -56,7 +60,13 @@ class ShoppingListDetailViewModel(
     private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
     private val supermarketFilter = MutableStateFlow<Set<SupermarketFilter>>(emptySet())
     private val filtersVisible = MutableStateFlow(false)
-    private val collapsedCategoryIds = MutableStateFlow<Set<Long?>>(emptySet())
+    // Groups start collapsed; these are the ones the user opened.
+    private val expandedCategoryIds = MutableStateFlow<Set<Long?>>(emptySet())
+    // The search the groups were last opened for, so a group closed by hand while searching stays
+    // closed until the search text changes.
+    private var autoExpandedQuery = ""
+    // The groups that were open when the search started, restored when it is cleared.
+    private var expandedBeforeSearch: Set<Long?> = emptySet()
 
     private val filters = combine(searchQuery, sortOrder, checkedFilter, categoryFilter, supermarketFilter, ::Filters)
 
@@ -138,6 +148,19 @@ class ShoppingListDetailViewModel(
         } else {
             emptyList()
         }
+        // Searching opens the groups that have results, so matches never hide in a collapsed group;
+        // clearing the search closes them again, back to how they were before searching.
+        // Only tracked in the by-category view, so switching to it in the middle of a search opens them too.
+        if (mode == ViewMode.BY_CATEGORY && q != autoExpandedQuery) {
+            val wasSearching = autoExpandedQuery.isNotEmpty()
+            autoExpandedQuery = q
+            if (q.isNotEmpty()) {
+                if (!wasSearching) expandedBeforeSearch = expandedCategoryIds.value
+                expandedCategoryIds.update { expanded -> expanded + groups.map { it.category?.id } }
+            } else {
+                expandedCategoryIds.value = expandedBeforeSearch
+            }
+        }
 
         ShoppingListDetailUiState(
             items = visible,
@@ -162,17 +185,19 @@ class ShoppingListDetailViewModel(
         )
     }
 
-    // Existing items not in this list yet are offered as suggestions when adding one.
+    // Existing items not in this list yet are offered as suggestions when adding one; the whole
+    // catalogue is offered when creating a supermarket from here.
     val uiState: StateFlow<ShoppingListDetailUiState> = combine(
         listState,
         getItems(),
         filtersVisible,
-        collapsedCategoryIds
-    ) { state, items, visible, collapsed ->
+        expandedCategoryIds
+    ) { state, items, visible, expanded ->
         state.copy(
             suggestions = items.filter { listId !in it.listIds },
+            catalogItems = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
             filtersVisible = visible,
-            collapsedCategoryIds = collapsed
+            expandedCategoryIds = expanded
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListDetailUiState())
 
@@ -181,9 +206,15 @@ class ShoppingListDetailViewModel(
         filtersVisible.update { !it }
     }
 
-    /** Collapses the group of [categoryId] (null for uncategorized) in the by-category view, or expands it again. */
+    /** Expands the group of [categoryId] (null for uncategorized) in the by-category view, or collapses it again. */
     fun toggleCategoryExpanded(categoryId: Long?) {
-        collapsedCategoryIds.update { if (categoryId in it) it - categoryId else it + categoryId }
+        expandedCategoryIds.update { if (categoryId in it) it - categoryId else it + categoryId }
+    }
+
+    /** Expands every group shown, or collapses them all if they already were. */
+    fun toggleAllCategoriesExpanded() {
+        val shown = uiState.value.groups.mapTo(HashSet()) { it.category?.id }
+        expandedCategoryIds.update { if (it.containsAll(shown)) it - shown else it + shown }
     }
 
     fun onSearchQueryChange(query: String) {
@@ -252,6 +283,14 @@ class ShoppingListDetailViewModel(
         val state = uiState.value
         val allChecked = state.totalCount > 0 && state.checkedCount == state.totalCount
         viewModelScope.launch { setAllShoppingItemsChecked(listId, !allChecked) }
+    }
+
+    fun addCategory(name: String) {
+        viewModelScope.launch { createCategory(name) }
+    }
+
+    fun addSupermarket(name: String, itemIds: Set<Long>) {
+        viewModelScope.launch { createSupermarket(name, itemIds) }
     }
 
     /** Takes the item out of this list; it stays available in the items screen. */
