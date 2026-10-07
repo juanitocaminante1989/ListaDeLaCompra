@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
+import com.example.listadelacompra.domain.usecase.backup.ExportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
+import com.example.listadelacompra.domain.usecase.backup.ImportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
@@ -27,7 +29,9 @@ class SettingsViewModel(
     private val getLanguage: GetLanguageUseCase,
     private val setLanguage: SetLanguageUseCase,
     private val exportData: ExportDataUseCase,
-    private val importData: ImportDataUseCase
+    private val importData: ImportDataUseCase,
+    private val exportDatabase: ExportDatabaseUseCase,
+    private val importDatabase: ImportDatabaseUseCase
 ) : ViewModel() {
 
     private val _backupState = MutableStateFlow(BackupUiState())
@@ -94,12 +98,64 @@ class SettingsViewModel(
         }
     }
 
+    /** Copies the database; the screen then asks where to save it through [BackupUiState.pendingDatabaseExport]. */
+    fun onExportDatabaseClick() {
+        if (_backupState.value.isWorking) return
+        _backupState.update { it.copy(isWorking = true) }
+        viewModelScope.launch {
+            val fileName = exportFileName("db")
+            val path = runCatching { exportDatabase(fileName) }.getOrNull()
+            _backupState.update {
+                if (path != null) {
+                    it.copy(isWorking = false, pendingDatabaseExport = PendingDatabaseExport(fileName, path))
+                } else {
+                    it.copy(isWorking = false, message = BackupMessage.DATABASE_EXPORT_FAILED)
+                }
+            }
+        }
+    }
+
+    /** The save dialog was opened with the pending database export. */
+    fun onDatabaseExportLaunched() {
+        _backupState.update { it.copy(pendingDatabaseExport = null) }
+    }
+
+    /** [result] is true once saved and false if the user cancelled. */
+    fun onDatabaseExportResult(result: Result<Boolean>) {
+        val message = when {
+            result.isFailure -> BackupMessage.DATABASE_EXPORT_FAILED
+            result.getOrThrow() -> BackupMessage.DATABASE_EXPORTED
+            else -> return
+        }
+        _backupState.update { it.copy(message = message) }
+    }
+
+    /** [result] holds the path of a copy of the picked file, or null if the user cancelled. */
+    fun onImportDatabaseFilePicked(result: Result<String?>) {
+        if (result.isFailure) {
+            _backupState.update { it.copy(message = BackupMessage.DATABASE_IMPORT_FAILED) }
+            return
+        }
+        val path = result.getOrThrow() ?: return
+        if (_backupState.value.isWorking) return
+        _backupState.update { it.copy(isWorking = true) }
+        viewModelScope.launch {
+            val imported = runCatching { importDatabase(path) }.isSuccess
+            _backupState.update {
+                it.copy(
+                    isWorking = false,
+                    message = if (imported) BackupMessage.DATABASE_IMPORTED else BackupMessage.DATABASE_IMPORT_FAILED
+                )
+            }
+        }
+    }
+
     fun onBackupMessageShown() {
         _backupState.update { it.copy(message = null) }
     }
 
-    private fun exportFileName(): String {
+    private fun exportFileName(extension: String = "json"): String {
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-        return "lista-de-la-compra-$today.json"
+        return "lista-de-la-compra-$today.$extension"
     }
 }

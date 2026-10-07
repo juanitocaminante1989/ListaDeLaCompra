@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.example.listadelacompra.data.local.deleteFile
+import com.example.listadelacompra.data.local.temporaryFilePath
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -17,6 +20,7 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIViewController
+import platform.UniformTypeIdentifiers.UTTypeData
 import platform.UniformTypeIdentifiers.UTTypeJSON
 import platform.darwin.NSObject
 
@@ -62,6 +66,53 @@ actual fun rememberJsonFileOpener(onResult: (Result<String?>) -> Unit): () -> Un
             }
             delegate.onCancelled = { currentOnResult(Result.success(null)) }
             present(UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeJSON), asCopy = true), delegate)
+        }
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+actual fun rememberDatabaseFileSaver(onResult: (Result<Boolean>) -> Unit): (fileName: String, path: String) -> Unit {
+    val currentOnResult by rememberUpdatedState(onResult)
+    val delegate = remember { DocumentPickerDelegate() }
+    return remember {
+        { fileName, path ->
+            // The export picker names the copy after the file, so it is moved to one called fileName.
+            val target = temporaryFilePath(fileName)
+            if (target != path) {
+                deleteFile(target)
+                NSFileManager.defaultManager.moveItemAtPath(path, toPath = target, error = null)
+            }
+            delegate.onPicked = {
+                deleteFile(target)
+                currentOnResult(Result.success(true))
+            }
+            delegate.onCancelled = {
+                deleteFile(target)
+                currentOnResult(Result.success(false))
+            }
+            present(UIDocumentPickerViewController(forExportingURLs = listOf(NSURL.fileURLWithPath(target)), asCopy = true), delegate)
+        }
+    }
+}
+
+@Composable
+actual fun rememberDatabaseFileOpener(onResult: (Result<String?>) -> Unit): () -> Unit {
+    val currentOnResult by rememberUpdatedState(onResult)
+    val delegate = remember { DocumentPickerDelegate() }
+    return remember {
+        {
+            delegate.onPicked = { urls ->
+                // As a copy, the file is already a temporary one inside the app's sandbox.
+                val path = urls.firstOrNull()?.path
+                currentOnResult(
+                    if (path != null) Result.success(path)
+                    else Result.failure(IllegalStateException("Cannot read the picked file"))
+                )
+            }
+            delegate.onCancelled = { currentOnResult(Result.success(null)) }
+            // Any file can be picked, as .db files aren't always typed as databases; the import checks it.
+            present(UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeData), asCopy = true), delegate)
         }
     }
 }

@@ -15,3 +15,18 @@ expect fun rememberJsonFileSaver(onResult: (Result<Boolean>) -> Unit): (fileName
  */
 @Composable
 expect fun rememberJsonFileOpener(onResult: (Result<String?>) -> Unit): () -> Unit
+
+/**
+ * Returns a function that opens the system dialog to save the SQLite database file at `path` as
+ * `fileName`, deleting `path` afterwards. [onResult] gets `true` once saved, `false` if the user
+ * cancelled, or the failure.
+ */
+@Composable
+expect fun rememberDatabaseFileSaver(onResult: (Result<Boolean>) -> Unit): (fileName: String, path: String) -> Unit
+
+/**
+ * Returns a function that opens the system dialog to pick a SQLite database file. [onResult] gets
+ * the path of a temporary copy of it, `null` if the user cancelled, or the failure copying it.
+ */
+@Composable
+expect fun rememberDatabaseFileOpener(onResult: (Result<String?>) -> Unit): () -> Unit

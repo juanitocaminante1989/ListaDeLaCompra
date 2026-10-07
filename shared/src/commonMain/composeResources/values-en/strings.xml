@@ -195,4 +195,13 @@
     <string name="export_data_failed">The data couldn't be exported</string>
     <string name="import_data_done">Data imported</string>
     <string name="import_data_failed">The data couldn't be imported. Check that the file is an export from the app.</string>
+    <string name="export_database">Export database</string>
+    <string name="export_database_description">Save a copy of the SQLite database to open it in a tool like DB Browser for SQLite</string>
+    <string name="import_database">Import database</string>
+    <string name="import_database_description">Restore the data from an exported database, even if you've edited it</string>
+    <string name="import_database_message">The current data (lists, items, categories, supermarkets and purchase records) will be replaced with the database's. This can't be undone.</string>
+    <string name="export_database_done">Database exported</string>
+    <string name="export_database_failed">The database couldn't be exported</string>
+    <string name="import_database_done">Database imported</string>
+    <string name="import_database_failed">The database couldn't be imported. Check that it was exported from this version of the app and that its data is valid.</string>
 </resources>
