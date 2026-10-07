@@ -4,21 +4,34 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
+import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetThemeModeUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 class SettingsViewModel(
     getThemeMode: GetThemeModeUseCase,
     private val setThemeMode: SetThemeModeUseCase,
     private val getLanguage: GetLanguageUseCase,
-    private val setLanguage: SetLanguageUseCase
+    private val setLanguage: SetLanguageUseCase,
+    private val exportData: ExportDataUseCase,
+    private val importData: ImportDataUseCase
 ) : ViewModel() {
+
+    private val _backupState = MutableStateFlow(BackupUiState())
+    val backupState: StateFlow<BackupUiState> = _backupState.asStateFlow()
 
     val themeMode: StateFlow<ThemeMode> = getThemeMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.LIGHT)
@@ -31,5 +44,62 @@ class SettingsViewModel(
 
     fun onLanguageSelected(language: AppLanguage) {
         setLanguage(language)
+    }
+
+    /** Reads all the data; the screen then asks where to save it through [BackupUiState.pendingExport]. */
+    fun onExportClick() {
+        if (_backupState.value.isWorking) return
+        _backupState.update { it.copy(isWorking = true) }
+        viewModelScope.launch {
+            val content = runCatching { exportData() }.getOrNull()
+            _backupState.update {
+                if (content != null) {
+                    it.copy(isWorking = false, pendingExport = PendingExport(exportFileName(), content))
+                } else {
+                    it.copy(isWorking = false, message = BackupMessage.EXPORT_FAILED)
+                }
+            }
+        }
+    }
+
+    /** The save dialog was opened with the pending export. */
+    fun onExportLaunched() {
+        _backupState.update { it.copy(pendingExport = null) }
+    }
+
+    /** [result] is true once saved and false if the user cancelled. */
+    fun onExportResult(result: Result<Boolean>) {
+        val message = when {
+            result.isFailure -> BackupMessage.EXPORT_FAILED
+            result.getOrThrow() -> BackupMessage.EXPORTED
+            else -> return
+        }
+        _backupState.update { it.copy(message = message) }
+    }
+
+    /** [result] holds the picked file's contents, or null if the user cancelled. */
+    fun onImportFileRead(result: Result<String?>) {
+        if (result.isFailure) {
+            _backupState.update { it.copy(message = BackupMessage.IMPORT_FAILED) }
+            return
+        }
+        val content = result.getOrThrow() ?: return
+        if (_backupState.value.isWorking) return
+        _backupState.update { it.copy(isWorking = true) }
+        viewModelScope.launch {
+            val imported = runCatching { importData(content) }.isSuccess
+            _backupState.update {
+                it.copy(isWorking = false, message = if (imported) BackupMessage.IMPORTED else BackupMessage.IMPORT_FAILED)
+            }
+        }
+    }
+
+    fun onBackupMessageShown() {
+        _backupState.update { it.copy(message = null) }
+    }
+
+    private fun exportFileName(): String {
+        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        return "lista-de-la-compra-$today.json"
     }
 }

@@ -29,6 +29,9 @@ class ItemRepositoryImpl(
     override fun getPurchases(itemId: Long): Flow<List<Purchase>> =
         dao.getPurchases(itemId).map { purchases -> purchases.map { it.toDomain() } }
 
+    override suspend fun deletePurchase(id: Long) =
+        dao.deletePurchase(id)
+
     override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
         dao.createItem(name, unit, categoryId, listIds, supermarketIds)
 

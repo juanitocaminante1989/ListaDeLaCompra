@@ -15,9 +15,9 @@ val viewModelModule = module {
     viewModel { HomeViewModel(get(), get(), get()) }
     viewModel { ShoppingListsViewModel(get(), get(), get(), get(), get()) }
     viewModel { (listId: Long) -> ShoppingListDetailViewModel(listId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { (listId: Long, itemId: Long) -> ItemDetailViewModel(listId, itemId, get(), get(), get(), get(), get()) }
+    viewModel { (listId: Long, itemId: Long) -> ItemDetailViewModel(listId, itemId, get(), get(), get(), get(), get(), get()) }
     viewModel { CategoriesViewModel(get(), get(), get(), get(), get()) }
     viewModel { AllItemsViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SupermarketsViewModel(get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
 }

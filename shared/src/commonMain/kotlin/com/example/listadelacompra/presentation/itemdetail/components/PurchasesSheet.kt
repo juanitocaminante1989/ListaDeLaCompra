@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -29,9 +31,12 @@ import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Every time the item was bought, the most recent first, with the list it was bought in. */
+/**
+ * Every time the item was bought, the most recent first, with the list it was bought in.
+ * Each record has a button to delete it through [onDeleteClick].
+ */
 @Composable
-fun PurchasesSheet(purchases: List<PurchaseRecord>, onDismiss: () -> Unit) {
+fun PurchasesSheet(purchases: List<PurchaseRecord>, onDeleteClick: (PurchaseRecord) -> Unit, onDismiss: () -> Unit) {
     AppSheet(
         title = stringResource(Res.string.purchases_title),
         onDismiss = onDismiss,
@@ -51,14 +56,14 @@ fun PurchasesSheet(purchases: List<PurchaseRecord>, onDismiss: () -> Unit) {
         )
         Column {
             purchases.forEachIndexed { index, purchase ->
-                PurchaseRow(purchase, index, purchases.size)
+                PurchaseRow(purchase, index, purchases.size, onDeleteClick = { onDeleteClick(purchase) })
             }
         }
     }
 }
 
 @Composable
-private fun PurchaseRow(purchase: PurchaseRecord, index: Int, count: Int) {
+private fun PurchaseRow(purchase: PurchaseRecord, index: Int, count: Int, onDeleteClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = cardShape(index, count),
@@ -70,7 +75,7 @@ private fun PurchaseRow(purchase: PurchaseRecord, index: Int, count: Int) {
                 HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
             }
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -92,6 +97,13 @@ private fun PurchaseRow(purchase: PurchaseRecord, index: Int, count: Int) {
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
+                    )
+                }
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        contentDescription = stringResource(Res.string.delete_purchase),
+                        tint = colors.onSurfaceVariant
                     )
                 }
             }

@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
+import com.example.listadelacompra.data.local.dao.BackupDao
 import com.example.listadelacompra.data.local.dao.CategoryDao
 import com.example.listadelacompra.data.local.dao.ShoppingItemDao
 import com.example.listadelacompra.data.local.dao.ShoppingListDao
@@ -37,6 +38,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun shoppingItemDao(): ShoppingItemDao
     abstract fun categoryDao(): CategoryDao
     abstract fun supermarketDao(): SupermarketDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val DATABASE_NAME = "lista_de_la_compra.db"

@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.presentation.common.BackButton
+import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.Tag
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
@@ -63,6 +64,8 @@ fun ItemDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showPurchases by remember { mutableStateOf(false) }
+    // While a record is being confirmed for deletion, it replaces the purchases sheet.
+    var purchaseToDelete by remember { mutableStateOf<PurchaseRecord?>(null) }
 
     val itemGone = uiState.isLoaded && uiState.item == null
     LaunchedEffect(itemGone) {
@@ -99,8 +102,25 @@ fun ItemDetailScreen(
         }
     }
 
-    if (showPurchases) {
-        PurchasesSheet(uiState.purchases, onDismiss = { showPurchases = false })
+    val pendingDelete = purchaseToDelete
+    if (pendingDelete != null) {
+        ConfirmSheet(
+            title = stringResource(Res.string.delete_purchase_title),
+            message = stringResource(Res.string.delete_purchase_message, formatPurchaseDate(pendingDelete.purchasedAt)),
+            onConfirm = {
+                viewModel.onDeletePurchase(pendingDelete.id)
+                purchaseToDelete = null
+                // Nothing left to show once the last record is gone.
+                if (uiState.purchases.size <= 1) showPurchases = false
+            },
+            onDismiss = { purchaseToDelete = null }
+        )
+    } else if (showPurchases && uiState.purchases.isNotEmpty()) {
+        PurchasesSheet(
+            purchases = uiState.purchases,
+            onDeleteClick = { purchaseToDelete = it },
+            onDismiss = { showPurchases = false }
+        )
     }
 }
 

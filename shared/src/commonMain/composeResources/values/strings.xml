@@ -172,4 +172,20 @@
         <item quantity="other">Comprado %1$d veces</item>
     </plurals>
     <string name="close">Cerrar</string>
+
+    <string name="delete_purchase">Borrar registro</string>
+    <string name="delete_purchase_title">Borrar registro</string>
+    <string name="delete_purchase_message">¿Seguro que quieres borrar el registro de compra del %1$s?</string>
+
+    <string name="data">Datos</string>
+    <string name="export_data">Exportar datos</string>
+    <string name="export_data_description">Guarda tus listas, elementos y registros en un archivo</string>
+    <string name="import_data">Importar datos</string>
+    <string name="import_data_description">Recupera los datos de un archivo exportado, por ejemplo en otro dispositivo</string>
+    <string name="import_data_message">Los datos actuales (listas, elementos, categorías, supermercados y registros de compra) se sustituirán por los del archivo. No se puede deshacer.</string>
+    <string name="import_data_confirm">Elegir archivo</string>
+    <string name="export_data_done">Datos exportados</string>
+    <string name="export_data_failed">No se han podido exportar los datos</string>
+    <string name="import_data_done">Datos importados</string>
+    <string name="import_data_failed">No se han podido importar los datos. Comprueba que el archivo es una exportación de la app.</string>
 </resources>

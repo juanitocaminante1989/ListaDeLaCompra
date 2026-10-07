@@ -1,5 +1,7 @@
 package com.example.listadelacompra.di
 
+import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
+import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -7,6 +9,7 @@ import com.example.listadelacompra.domain.usecase.category.RenameCategoryUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
+import com.example.listadelacompra.domain.usecase.item.DeletePurchaseUseCase
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemPurchasesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
@@ -51,6 +54,7 @@ val useCaseModule = module {
     factory { UpdateItemUseCase(get()) }
     factory { DeleteItemUseCase(get()) }
     factory { GetItemPurchasesUseCase(get()) }
+    factory { DeletePurchaseUseCase(get()) }
 
     factory { GetCategoriesUseCase(get()) }
     factory { CreateCategoryUseCase(get()) }
@@ -68,4 +72,7 @@ val useCaseModule = module {
     factory { SetItemsViewModeUseCase(get()) }
     factory { GetLanguageUseCase(get()) }
     factory { SetLanguageUseCase(get()) }
+
+    factory { ExportDataUseCase(get()) }
+    factory { ImportDataUseCase(get()) }
 }

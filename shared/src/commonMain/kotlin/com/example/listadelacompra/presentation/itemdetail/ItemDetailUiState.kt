@@ -4,6 +4,7 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 
 /** A time the item was bought; [listName] is null when that list was deleted. */
 data class PurchaseRecord(
+    val id: Long,
     val purchasedAt: Long,
     val listName: String?
 )

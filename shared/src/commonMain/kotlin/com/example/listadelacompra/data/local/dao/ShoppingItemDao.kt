@@ -71,6 +71,9 @@ abstract class ShoppingItemDao {
     @Insert
     abstract suspend fun insertPurchase(purchase: PurchaseEntity)
 
+    @Query("DELETE FROM purchases WHERE id = :id")
+    abstract suspend fun deletePurchase(id: Long)
+
     @Query(
         "INSERT INTO purchases (itemId, listId, purchasedAt) " +
             "SELECT itemId, listId, :purchasedAt FROM list_items WHERE listId = :listId AND isChecked = 0"

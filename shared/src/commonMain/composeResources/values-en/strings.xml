@@ -172,4 +172,20 @@
         <item quantity="other">Bought %1$d times</item>
     </plurals>
     <string name="close">Close</string>
+
+    <string name="delete_purchase">Delete record</string>
+    <string name="delete_purchase_title">Delete record</string>
+    <string name="delete_purchase_message">Are you sure you want to delete the purchase record from %1$s?</string>
+
+    <string name="data">Data</string>
+    <string name="export_data">Export data</string>
+    <string name="export_data_description">Save your lists, items and records to a file</string>
+    <string name="import_data">Import data</string>
+    <string name="import_data_description">Restore the data from an exported file, for example on another device</string>
+    <string name="import_data_message">The current data (lists, items, categories, supermarkets and purchase records) will be replaced with the file's. This can't be undone.</string>
+    <string name="import_data_confirm">Choose file</string>
+    <string name="export_data_done">Data exported</string>
+    <string name="export_data_failed">The data couldn't be exported</string>
+    <string name="import_data_done">Data imported</string>
+    <string name="import_data_failed">The data couldn't be imported. Check that the file is an export from the app.</string>
 </resources>
