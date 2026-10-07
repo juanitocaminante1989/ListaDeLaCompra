@@ -65,6 +65,8 @@
     <string name="view_by_category">Ver por categorías</string>
     <string name="view_flat">Ver como listado</string>
     <string name="list_progress">%1$d de %2$d</string>
+    <string name="category_expanded">Desplegada</string>
+    <string name="category_collapsed">Plegada</string>
     <string name="check_all_items">Marcar todos como comprados</string>
     <string name="uncheck_all_items">Marcar todos como no comprados</string>
     <string name="check_all_items_action">Marcar toda la lista</string>
@@ -76,6 +78,14 @@
     <string name="no_search_results">Ningún elemento coincide con «%1$s»</string>
     <string name="sort_short_ascending">A–Z</string>
     <string name="sort_short_descending">Z–A</string>
+    <string name="sort_by">Ordenar</string>
+    <string name="sort_name_ascending">Nombre (A–Z)</string>
+    <string name="sort_name_descending">Nombre (Z–A)</string>
+    <string name="sort_newest_first">Más recientes primero</string>
+    <string name="sort_oldest_first">Más antiguos primero</string>
+    <string name="sort_short_newest">Recientes</string>
+    <string name="sort_short_oldest">Antiguos</string>
+    <string name="no_items_match_filters">Ningún elemento coincide con los filtros</string>
     <string name="decrease_quantity">Restar uno</string>
     <string name="increase_quantity">Sumar uno</string>
     <string name="all_lists_filter">Todas</string>
@@ -161,6 +171,7 @@
     <string name="modify">Modificar</string>
     <string name="eliminate">Eliminar</string>
     <string name="item_detail_units">Unidades</string>
+    <string name="item_detail_created">Creado</string>
     <string name="item_detail_last_purchase">Última compra</string>
     <string name="item_never_bought">Todavía no se ha comprado</string>
     <string name="purchase_in_list">%1$s · %2$s</string>

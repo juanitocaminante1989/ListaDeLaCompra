@@ -24,5 +24,7 @@ data class ItemEntity(
     val id: Long = 0,
     val name: String,
     val unit: ItemUnit = ItemUnit.UNITS,
-    val categoryId: Long? = null
+    val categoryId: Long? = null,
+    /** When the item was created, in epoch milliseconds. */
+    val createdAt: Long
 )

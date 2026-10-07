@@ -46,6 +46,8 @@ data class ShoppingListDetailUiState(
     /** Whether the filter chips are shown; they start hidden to keep the screen light. */
     val filtersVisible: Boolean = false,
     val viewMode: ViewMode = ViewMode.FLAT,
+    /** Category ids whose group is collapsed in [ViewMode.BY_CATEGORY]; null stands for the uncategorized group. */
+    val collapsedCategoryIds: Set<Long?> = emptySet(),
     /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
     val checkedCount: Int = 0,

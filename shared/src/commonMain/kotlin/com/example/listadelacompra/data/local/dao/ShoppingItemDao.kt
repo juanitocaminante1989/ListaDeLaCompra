@@ -21,13 +21,13 @@ import kotlinx.coroutines.flow.Flow
 abstract class ShoppingItemDao {
 
     @Query(
-        "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId " +
+        "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId, i.createdAt " +
             "FROM list_items li INNER JOIN items i ON i.id = li.itemId WHERE li.listId = :listId ORDER BY i.id ASC"
     )
     abstract fun getForList(listId: Long): Flow<List<ShoppingItemRow>>
 
     @Query(
-        "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId " +
+        "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId, i.createdAt " +
             "FROM list_items li INNER JOIN items i ON i.id = li.itemId ORDER BY i.id ASC"
     )
     abstract fun getAllInLists(): Flow<List<ShoppingItemRow>>
@@ -120,16 +120,25 @@ abstract class ShoppingItemDao {
     /**
      * Adds an item to a list. [itemId] is the existing item the user picked; without it, an
      * existing item with the same name that isn't in the list yet is reused, so typing the name
-     * instead of picking the suggestion doesn't create a duplicate. Otherwise a new item is created.
+     * instead of picking the suggestion doesn't create a duplicate. Otherwise a new item is created
+     * at [now].
      */
     @Transaction
-    open suspend fun addToList(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
+    open suspend fun addToList(
+        listId: Long,
+        itemId: Long?,
+        name: String,
+        quantity: Int,
+        unit: ItemUnit,
+        categoryId: Long?,
+        now: Long
+    ) {
         val existingId = itemId ?: findIdByNameNotInList(name, listId)
         val id = if (existingId != null) {
             updateItem(existingId, name, unit, categoryId)
             existingId
         } else {
-            insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId))
+            insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId, createdAt = now))
         }
         insertListItem(ListItemEntity(listId = listId, itemId = id, quantity = quantity))
     }
@@ -141,12 +150,19 @@ abstract class ShoppingItemDao {
     }
 
     /**
-     * Creates an item, adding it with quantity 1 to each of [listIds] and to each of
+     * Creates an item at [now], adding it with quantity 1 to each of [listIds] and to each of
      * [supermarketIds] (none is fine for both).
      */
     @Transaction
-    open suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) {
-        val id = insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId))
+    open suspend fun createItem(
+        name: String,
+        unit: ItemUnit,
+        categoryId: Long?,
+        listIds: Set<Long>,
+        supermarketIds: Set<Long>,
+        now: Long
+    ) {
+        val id = insertItem(ItemEntity(name = name, unit = unit, categoryId = categoryId, createdAt = now))
         listIds.forEach { insertListItem(ListItemEntity(listId = it, itemId = id, quantity = 1)) }
         supermarketIds.forEach { insertSupermarketItem(SupermarketItemEntity(supermarketId = it, itemId = id)) }
     }

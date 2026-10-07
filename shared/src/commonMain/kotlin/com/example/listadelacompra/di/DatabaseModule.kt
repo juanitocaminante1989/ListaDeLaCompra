@@ -8,6 +8,7 @@ import com.example.listadelacompra.data.local.MIGRATION_2_3
 import com.example.listadelacompra.data.local.MIGRATION_3_4
 import com.example.listadelacompra.data.local.MIGRATION_4_5
 import com.example.listadelacompra.data.local.MIGRATION_5_6
+import com.example.listadelacompra.data.local.MIGRATION_6_7
 import com.example.listadelacompra.data.local.SettingsDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -17,7 +18,7 @@ import org.koin.dsl.module
 val databaseModule = module {
     single {
         get<RoomDatabase.Builder<AppDatabase>>()
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()

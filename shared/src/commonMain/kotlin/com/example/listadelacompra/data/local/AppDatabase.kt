@@ -28,7 +28,7 @@ import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
         SupermarketItemEntity::class,
         PurchaseEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

@@ -22,9 +22,13 @@ fun BackupList.toEntity() = ShoppingListEntity(id, name, createdAt)
 fun CategoryEntity.toBackup() = BackupCategory(id, name)
 fun BackupCategory.toEntity() = CategoryEntity(id, name)
 
-fun ItemEntity.toBackup() = BackupItem(id, name, unit.name, categoryId)
-/** Throws [IllegalArgumentException] if [BackupItem.unit] isn't a known unit. */
-fun BackupItem.toEntity() = ItemEntity(id, name, ItemUnit.valueOf(unit), categoryId)
+fun ItemEntity.toBackup() = BackupItem(id, name, unit.name, categoryId, createdAt)
+/**
+ * Items from files without creation date get [fallbackCreatedAt].
+ * Throws [IllegalArgumentException] if [BackupItem.unit] isn't a known unit.
+ */
+fun BackupItem.toEntity(fallbackCreatedAt: Long) =
+    ItemEntity(id, name, ItemUnit.valueOf(unit), categoryId, createdAt ?: fallbackCreatedAt)
 
 fun ListItemEntity.toBackup() = BackupListItem(listId, itemId, quantity, isChecked)
 fun BackupListItem.toEntity() = ListItemEntity(listId, itemId, quantity, isChecked)

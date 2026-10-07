@@ -12,7 +12,8 @@ fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
     quantity = quantity,
     unit = unit,
     isChecked = isChecked,
-    categoryId = categoryId
+    categoryId = categoryId,
+    createdAt = createdAt
 )
 
 fun ItemEntity.toDomain(listIds: Set<Long>, supermarketIds: Set<Long> = emptySet()): Item = Item(
@@ -21,5 +22,6 @@ fun ItemEntity.toDomain(listIds: Set<Long>, supermarketIds: Set<Long> = emptySet
     unit = unit,
     categoryId = categoryId,
     listIds = listIds,
-    supermarketIds = supermarketIds
+    supermarketIds = supermarketIds,
+    createdAt = createdAt
 )
