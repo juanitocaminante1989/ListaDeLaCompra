@@ -20,7 +20,7 @@ class SupermarketMapperTest {
 
     @Test
     fun `item entity toDomain keeps its supermarkets`() {
-        val entity = ItemEntity(id = 2, name = "Pan")
+        val entity = ItemEntity(id = 2, name = "Pan", createdAt = 0L)
 
         val domain = entity.toDomain(listIds = emptySet(), supermarketIds = setOf(4L))
 

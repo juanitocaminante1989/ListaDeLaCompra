@@ -56,6 +56,7 @@ class ShoppingListDetailViewModel(
     private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
     private val supermarketFilter = MutableStateFlow<Set<SupermarketFilter>>(emptySet())
     private val filtersVisible = MutableStateFlow(false)
+    private val collapsedCategoryIds = MutableStateFlow<Set<Long?>>(emptySet())
 
     private val filters = combine(searchQuery, sortOrder, checkedFilter, categoryFilter, supermarketFilter, ::Filters)
 
@@ -162,13 +163,27 @@ class ShoppingListDetailViewModel(
     }
 
     // Existing items not in this list yet are offered as suggestions when adding one.
-    val uiState: StateFlow<ShoppingListDetailUiState> = combine(listState, getItems(), filtersVisible) { state, items, visible ->
-        state.copy(suggestions = items.filter { listId !in it.listIds }, filtersVisible = visible)
+    val uiState: StateFlow<ShoppingListDetailUiState> = combine(
+        listState,
+        getItems(),
+        filtersVisible,
+        collapsedCategoryIds
+    ) { state, items, visible, collapsed ->
+        state.copy(
+            suggestions = items.filter { listId !in it.listIds },
+            filtersVisible = visible,
+            collapsedCategoryIds = collapsed
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListDetailUiState())
 
     /** Shows or hides the filter chips; hiding them keeps the filters applied. */
     fun toggleFiltersVisible() {
         filtersVisible.update { !it }
+    }
+
+    /** Collapses the group of [categoryId] (null for uncategorized) in the by-category view, or expands it again. */
+    fun toggleCategoryExpanded(categoryId: Long?) {
+        collapsedCategoryIds.update { if (categoryId in it) it - categoryId else it + categoryId }
     }
 
     fun onSearchQueryChange(query: String) {

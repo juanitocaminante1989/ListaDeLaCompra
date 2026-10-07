@@ -20,7 +20,7 @@ class ShoppingItemRepositoryImpl(
         dao.getAllInLists().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
-        dao.addToList(listId, itemId, name, quantity, unit, categoryId)
+        dao.addToList(listId, itemId, name, quantity, unit, categoryId, Clock.System.now().toEpochMilliseconds())
 
     override suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
         dao.updateInList(listId, itemId, name, quantity, unit, categoryId)

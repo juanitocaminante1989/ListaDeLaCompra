@@ -13,7 +13,8 @@ import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
-import com.example.listadelacompra.presentation.common.SortOrder
+import com.example.listadelacompra.presentation.detail.CategoryFilter
+import com.example.listadelacompra.presentation.detail.SupermarketFilter
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,7 +42,10 @@ sealed interface ListFilter {
 }
 
 data class AllItemsUiState(
-    /** Entries already filtered by [listFilter] and [searchQuery], and sorted by [sortOrder]. */
+    /**
+     * Entries already filtered by [listFilter], [categoryFilter], [supermarketFilter] and
+     * [searchQuery], and sorted by [sort].
+     */
     val entries: List<ItemEntry> = emptyList(),
     val categories: List<Category> = emptyList(),
     /** Every list, offered when choosing the lists of an item. */
@@ -53,14 +57,44 @@ data class AllItemsUiState(
     /** Whether some item is in no list, so that filter is offered. */
     val hasItemsWithoutList: Boolean = false,
     val listFilter: ListFilter = ListFilter.All,
+    /** Selected category options; empty means all categories. */
+    val categoryFilter: Set<CategoryFilter> = emptySet(),
+    /** Categories offered by the category filter: those used by some item. */
+    val filterCategories: List<Category> = emptyList(),
+    /** Whether some item has no category, so that option is offered. */
+    val hasUncategorized: Boolean = false,
+    /** Selected supermarket options; empty means all supermarkets. */
+    val supermarketFilter: Set<SupermarketFilter> = emptySet(),
+    /** Supermarkets offered by the supermarket filter: those that have some item. */
+    val filterSupermarkets: List<Supermarket> = emptyList(),
+    /** Whether some item is in no supermarket, so that option is offered. */
+    val hasWithoutSupermarket: Boolean = false,
+    /** Whether the filter chips are shown; they start hidden to keep the screen light. */
+    val filtersVisible: Boolean = false,
     val searchQuery: String = "",
-    val sortOrder: SortOrder = SortOrder.ASCENDING,
+    val sort: ItemSort = ItemSort.NAME_ASCENDING,
     /** Counts over every item, ignoring filters. */
     val totalCount: Int = 0,
     val listCount: Int = 0
-)
+) {
+    /** How many of the three filters (list, category, supermarket) are narrowing the items. */
+    val activeFilterCount: Int
+        get() = listOf(listFilter != ListFilter.All, categoryFilter.isNotEmpty(), supermarketFilter.isNotEmpty())
+            .count { it }
 
-private data class Filters(val query: String, val order: SortOrder, val list: ListFilter)
+    /** Whether the search or any filter may be hiding items. */
+    val hasActiveFilters: Boolean
+        get() = searchQuery.isNotBlank() || listFilter != ListFilter.All ||
+            categoryFilter.isNotEmpty() || supermarketFilter.isNotEmpty()
+}
+
+private data class Filters(
+    val query: String,
+    val sort: ItemSort,
+    val list: ListFilter,
+    val categories: Set<CategoryFilter>,
+    val supermarkets: Set<SupermarketFilter>
+)
 
 class AllItemsViewModel(
     getItems: GetItemsUseCase,
@@ -73,18 +107,21 @@ class AllItemsViewModel(
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
-    private val sortOrder = MutableStateFlow(SortOrder.ASCENDING)
+    private val sort = MutableStateFlow(ItemSort.NAME_ASCENDING)
     private val listFilter = MutableStateFlow<ListFilter>(ListFilter.All)
+    private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
+    private val supermarketFilter = MutableStateFlow<Set<SupermarketFilter>>(emptySet())
+    private val filtersVisible = MutableStateFlow(false)
 
-    private val filters = combine(searchQuery, sortOrder, listFilter, ::Filters)
+    private val filters = combine(searchQuery, sort, listFilter, categoryFilter, supermarketFilter, ::Filters)
 
-    val uiState: StateFlow<AllItemsUiState> = combine(
+    private val listState = combine(
         getItems(),
         getShoppingLists(),
         getCategories(),
         getSupermarkets(),
         filters
-    ) { items, lists, categories, supermarkets, (query, order, requestedFilter) ->
+    ) { items, lists, categories, supermarkets, (query, order, requestedFilter, requestedCategories, requestedSupermarkets) ->
         val listNames = lists.associate { it.id to it.name }
         val listsWithItems = lists.filter { list -> items.any { list.id in it.listIds } }
         val hasItemsWithoutList = items.any { it.listIds.isEmpty() }
@@ -94,8 +131,48 @@ class AllItemsViewModel(
             ListFilter.NoList -> requestedFilter.takeIf { hasItemsWithoutList }
             is ListFilter.Of -> requestedFilter.takeIf { listsWithItems.any { it.id == requestedFilter.listId } }
         } ?: ListFilter.All
+
         val categoryNames = categories.associate { it.id to it.name }
-        val comparator = compareBy<ItemEntry, String>(String.CASE_INSENSITIVE_ORDER) { it.item.name }
+        // Items pointing to a category that no longer exists count as uncategorized.
+        fun Item.validCategoryId() = categoryId?.takeIf { it in categoryNames }
+        fun Item.categoryOption() = validCategoryId()?.let { CategoryFilter.Of(it) } ?: CategoryFilter.Uncategorized
+        val usedCategoryIds = items.mapNotNullTo(HashSet()) { it.validCategoryId() }
+        val filterCategories = categories.filter { it.id in usedCategoryIds }
+        val hasUncategorized = items.any { it.validCategoryId() == null }
+        // Drop selected options that no longer have items, as the list detail does.
+        val selectedCategories = requestedCategories.filterTo(HashSet()) {
+            when (it) {
+                is CategoryFilter.Of -> it.categoryId in usedCategoryIds
+                CategoryFilter.Uncategorized -> hasUncategorized
+            }
+        }
+        if (selectedCategories != requestedCategories) categoryFilter.value = selectedCategories
+
+        val supermarketIds = supermarkets.mapTo(HashSet()) { it.id }
+        fun Item.validSupermarketIds() = supermarketIds.intersect(this.supermarketIds)
+        fun Item.supermarketOptions(): Set<SupermarketFilter> =
+            validSupermarketIds().map { SupermarketFilter.Of(it) }.toSet().ifEmpty { setOf(SupermarketFilter.NoSupermarket) }
+        val usedSupermarketIds = items.flatMapTo(HashSet()) { it.validSupermarketIds() }
+        val filterSupermarkets = supermarkets.filter { it.id in usedSupermarketIds }
+        val hasWithoutSupermarket = items.any { it.validSupermarketIds().isEmpty() }
+        val selectedSupermarkets = requestedSupermarkets.filterTo(HashSet()) {
+            when (it) {
+                is SupermarketFilter.Of -> it.supermarketId in usedSupermarketIds
+                SupermarketFilter.NoSupermarket -> hasWithoutSupermarket
+            }
+        }
+        if (selectedSupermarkets != requestedSupermarkets) supermarketFilter.value = selectedSupermarkets
+
+        val byName = compareBy<ItemEntry, String>(String.CASE_INSENSITIVE_ORDER) { it.item.name }
+        // Items created at the same time (e.g. all those that existed before items had a date) keep
+        // the order of their ids, which grow as items are created.
+        val byDate = compareBy<ItemEntry>({ it.item.createdAt }, { it.item.id })
+        val comparator = when (order) {
+            ItemSort.NAME_ASCENDING -> byName
+            ItemSort.NAME_DESCENDING -> byName.reversed()
+            ItemSort.OLDEST_FIRST -> byDate
+            ItemSort.NEWEST_FIRST -> byDate.reversed()
+        }
         val entries = items
             .filter {
                 when (filter) {
@@ -104,6 +181,9 @@ class AllItemsViewModel(
                     is ListFilter.Of -> filter.listId in it.listIds
                 }
             }
+            .filter { selectedCategories.isEmpty() || it.categoryOption() in selectedCategories }
+            // An item in several supermarkets shows if any of them is selected.
+            .filter { selectedSupermarkets.isEmpty() || it.supermarketOptions().any { option -> option in selectedSupermarkets } }
             .filter { it.name.contains(query.trim(), ignoreCase = true) }
             .map { item ->
                 ItemEntry(
@@ -113,7 +193,7 @@ class AllItemsViewModel(
                     supermarketNames = supermarkets.filter { it.id in item.supermarketIds }.map { it.name }
                 )
             }
-            .sortedWith(if (order == SortOrder.ASCENDING) comparator else comparator.reversed())
+            .sortedWith(comparator)
         AllItemsUiState(
             entries = entries,
             categories = categories,
@@ -122,12 +202,27 @@ class AllItemsViewModel(
             lists = listsWithItems,
             hasItemsWithoutList = hasItemsWithoutList,
             listFilter = filter,
+            categoryFilter = selectedCategories,
+            filterCategories = filterCategories,
+            hasUncategorized = hasUncategorized,
+            supermarketFilter = selectedSupermarkets,
+            filterSupermarkets = filterSupermarkets,
+            hasWithoutSupermarket = hasWithoutSupermarket,
             searchQuery = query,
-            sortOrder = order,
+            sort = order,
             totalCount = items.size,
             listCount = listsWithItems.size
         )
+    }
+
+    val uiState: StateFlow<AllItemsUiState> = combine(listState, filtersVisible) { state, visible ->
+        state.copy(filtersVisible = visible)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AllItemsUiState())
+
+    /** Shows or hides the filter chips; hiding them keeps the filters applied. */
+    fun toggleFiltersVisible() {
+        filtersVisible.update { !it }
+    }
 
     fun onSearchQueryChange(query: String) {
         searchQuery.value = query
@@ -137,8 +232,34 @@ class AllItemsViewModel(
         listFilter.value = filter
     }
 
-    fun toggleSortOrder() {
-        sortOrder.update { if (it == SortOrder.ASCENDING) SortOrder.DESCENDING else SortOrder.ASCENDING }
+    /** Selects [option], or deselects it if it was already selected. */
+    fun toggleCategoryFilter(option: CategoryFilter) {
+        categoryFilter.update { if (option in it) it - option else it + option }
+    }
+
+    fun clearCategoryFilter() {
+        categoryFilter.value = emptySet()
+    }
+
+    /** Selects [option], or deselects it if it was already selected. */
+    fun toggleSupermarketFilter(option: SupermarketFilter) {
+        supermarketFilter.update { if (option in it) it - option else it + option }
+    }
+
+    fun clearSupermarketFilter() {
+        supermarketFilter.value = emptySet()
+    }
+
+    /** Clears the search and every filter, so every item shows again. */
+    fun clearFilters() {
+        searchQuery.value = ""
+        listFilter.value = ListFilter.All
+        categoryFilter.value = emptySet()
+        supermarketFilter.value = emptySet()
+    }
+
+    fun onSortChange(sort: ItemSort) {
+        this.sort.value = sort
     }
 
     fun create(input: ItemInput) {

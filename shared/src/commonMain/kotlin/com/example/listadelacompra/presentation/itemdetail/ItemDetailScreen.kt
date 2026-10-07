@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Scale
 import androidx.compose.material.icons.outlined.Storefront
@@ -172,6 +173,9 @@ private fun DetailsCard(uiState: ItemDetailUiState) {
                         color = colors.onSurfaceVariant
                     )
                 }
+            }
+            DetailRow(Icons.Outlined.Event, stringResource(Res.string.item_detail_created)) {
+                DetailValue(formatPurchaseDate(item.createdAt))
             }
         }
     }

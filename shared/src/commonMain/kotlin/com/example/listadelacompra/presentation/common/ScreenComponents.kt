@@ -10,8 +10,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
@@ -150,4 +153,34 @@ fun cardShape(index: Int, count: Int): Shape {
     val top = if (index == 0) CardCorner else 0.dp
     val bottom = if (index == count - 1) CardCorner else 0.dp
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+/**
+ * Shows or hides the filter chips. Filled while they are shown; while hidden, a badge counts the
+ * filters still applied so they are never forgotten.
+ */
+@Composable
+fun FiltersButton(visible: Boolean, activeCount: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    IconButton(
+        onClick = onClick,
+        colors = if (visible) {
+            IconButtonDefaults.iconButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+        } else {
+            headerButtonColors()
+        }
+    ) {
+        BadgedBox(
+            badge = {
+                if (!visible && activeCount > 0) {
+                    Badge(containerColor = colors.primary, contentColor = colors.onPrimary) { Text(activeCount.toString()) }
+                }
+            }
+        ) {
+            Icon(
+                Icons.Filled.FilterList,
+                contentDescription = stringResource(if (visible) Res.string.hide_filters else Res.string.show_filters)
+            )
+        }
+    }
 }

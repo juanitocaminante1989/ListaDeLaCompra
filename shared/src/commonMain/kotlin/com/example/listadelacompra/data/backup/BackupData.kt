@@ -30,9 +30,18 @@ data class BackupList(val id: Long, val name: String, val createdAt: Long)
 @Serializable
 data class BackupCategory(val id: Long, val name: String)
 
-/** [unit] is the name of an [com.example.listadelacompra.domain.model.ItemUnit]. */
+/**
+ * [unit] is the name of an [com.example.listadelacompra.domain.model.ItemUnit]. [createdAt] is
+ * missing in files exported before items had a creation date.
+ */
 @Serializable
-data class BackupItem(val id: Long, val name: String, val unit: String, val categoryId: Long? = null)
+data class BackupItem(
+    val id: Long,
+    val name: String,
+    val unit: String,
+    val categoryId: Long? = null,
+    val createdAt: Long? = null
+)
 
 @Serializable
 data class BackupListItem(val listId: Long, val itemId: Long, val quantity: Int, val isChecked: Boolean)

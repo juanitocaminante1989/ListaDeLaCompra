@@ -10,5 +10,6 @@ data class ShoppingItemRow(
     val quantity: Int,
     val unit: ItemUnit,
     val isChecked: Boolean,
-    val categoryId: Long?
+    val categoryId: Long?,
+    val createdAt: Long
 )

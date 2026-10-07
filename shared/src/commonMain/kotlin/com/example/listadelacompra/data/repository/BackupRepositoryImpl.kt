@@ -37,7 +37,8 @@ class BackupRepositoryImpl(
         dao.replaceAll(
             lists = data.lists.map { it.toEntity() },
             categories = data.categories.map { it.toEntity() },
-            items = data.items.map { it.toEntity() },
+            // Older files have no creation date for items; they existed at least when the file was exported.
+            items = data.items.map { it.toEntity(fallbackCreatedAt = data.exportedAt) },
             listItems = data.listItems.map { it.toEntity() },
             supermarkets = data.supermarkets.map { it.toEntity() },
             supermarketItems = data.supermarketItems.map { it.toEntity() },

@@ -100,3 +100,14 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         connection.execSQL("CREATE INDEX IF NOT EXISTS `index_purchases_listId` ON `purchases` (`listId`)")
     }
 }
+
+/**
+ * v6 -> v7: items get their creation date. When existing items were created isn't known, so they
+ * all get the migration time; their ids still keep the order in which they were created.
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `items` ADD COLUMN `createdAt` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("UPDATE `items` SET `createdAt` = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
+    }
+}
