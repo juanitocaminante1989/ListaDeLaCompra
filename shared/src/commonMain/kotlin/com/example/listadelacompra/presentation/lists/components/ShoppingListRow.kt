@@ -1,5 +1,6 @@
 package com.example.listadelacompra.presentation.lists.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,12 +24,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
+import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.lists.ShoppingListEntry
 
 @Composable
@@ -94,6 +99,81 @@ fun ShoppingListRow(
                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.delete), tint = colors.onSurfaceVariant)
                 }
             }
+            // An empty list has nothing to summarise; its subtitle already says so.
+            if (entry.itemCount > 0) {
+                PendingSummary(entry)
+            }
         }
     }
+}
+
+/** The first few items of the list that are still to buy, and how many more there are. */
+@Composable
+private fun PendingSummary(entry: ShoppingListEntry) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.surfaceContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            if (entry.pendingCount == 0) {
+                SummaryNote(stringResource(Res.string.no_pending_items))
+            } else {
+                Text(
+                    text = stringResource(Res.string.list_pending_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurfaceVariant
+                )
+                entry.pendingPreview.forEach { PendingItemLine(it) }
+                val remaining = entry.pendingCount - entry.pendingPreview.size
+                if (remaining > 0) {
+                    SummaryNote(pluralStringResource(Res.plurals.list_pending_more, remaining, remaining))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingItemLine(item: ShoppingItem) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(colors.primary)
+        )
+        Text(
+            text = item.name,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun SummaryNote(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

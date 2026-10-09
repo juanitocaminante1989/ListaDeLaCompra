@@ -29,7 +29,12 @@ class ShoppingListsViewModel(
         ShoppingListsUiState(
             shoppingLists = lists.map { list ->
                 val listItems = itemsByList[list.id].orEmpty()
-                ShoppingListEntry(list, listItems.size, listItems.count { it.isChecked })
+                ShoppingListEntry(
+                    shoppingList = list,
+                    itemCount = listItems.size,
+                    checkedCount = listItems.count { it.isChecked },
+                    pendingPreview = listItems.asSequence().filterNot { it.isChecked }.take(MAX_PENDING_PREVIEW).toList()
+                )
             }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListsUiState())
