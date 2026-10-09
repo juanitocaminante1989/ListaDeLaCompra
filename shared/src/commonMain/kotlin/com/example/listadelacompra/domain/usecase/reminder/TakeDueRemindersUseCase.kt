@@ -1,0 +1,40 @@
+package com.example.listadelacompra.domain.usecase.reminder
+
+import com.example.listadelacompra.domain.model.PurchaseReminder
+import com.example.listadelacompra.domain.reminder.purchaseReminders
+import com.example.listadelacompra.domain.repository.ItemRepository
+import com.example.listadelacompra.domain.repository.SettingsRepository
+import kotlinx.coroutines.flow.first
+import kotlin.time.Clock
+
+/**
+ * The reminders that are due and weren't notified yet, recorded as notified so each is shown once.
+ * An item bought again before its reminder is due gets a later due date, so it isn't notified;
+ * after being notified, the next reminder comes only once it's bought again and that one is due.
+ */
+class TakeDueRemindersUseCase(
+    private val itemRepository: ItemRepository,
+    private val settingsRepository: SettingsRepository,
+    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() }
+) {
+    suspend operator fun invoke(): List<PurchaseReminder> {
+        val settings = settingsRepository.getNotificationSettings().first()
+        if (!settings.enabled) return emptyList()
+
+        val reminders = purchaseReminders(
+            items = itemRepository.getItems().first(),
+            purchases = itemRepository.getAllPurchases(),
+            purchaseCount = settings.purchaseCount
+        )
+        val notified = settingsRepository.getNotifiedReminders()
+        val currentTime = now()
+        val due = reminders.filter { it.dueAt <= currentTime && it.key !in notified }
+
+        // Keys of older purchases can't come back, so only the current ones are kept.
+        val currentKeys = reminders.mapTo(mutableSetOf()) { it.key }
+        settingsRepository.setNotifiedReminders((notified intersect currentKeys) + due.map { it.key })
+        return due
+    }
+
+    private val PurchaseReminder.key get() = "$itemId:$lastPurchaseAt"
+}

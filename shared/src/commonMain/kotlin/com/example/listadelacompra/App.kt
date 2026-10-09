@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.usecase.backup.LoadInitialDataUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SyncReminderScheduleUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import com.example.listadelacompra.presentation.navigation.AppNavHost
@@ -25,6 +26,7 @@ fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {
     val getThemeMode = koinInject<GetThemeModeUseCase>()
     val getLanguage = koinInject<GetLanguageUseCase>()
     val loadInitialData = koinInject<LoadInitialDataUseCase>()
+    val syncReminderSchedule = koinInject<SyncReminderScheduleUseCase>()
     val themeMode by remember { getThemeMode() }.collectAsStateWithLifecycle(initialValue = ThemeMode.LIGHT)
     val language by remember { getLanguage() }.collectAsStateWithLifecycle()
     val darkTheme = themeMode == ThemeMode.DARK
@@ -32,6 +34,7 @@ fun App(onDarkThemeChange: (Boolean) -> Unit = {}) {
     LaunchedEffect(darkTheme) { onDarkThemeChange(darkTheme) }
     // The screens observe the database, so they show the data as soon as it's inserted.
     LaunchedEffect(Unit) { loadInitialData() }
+    LaunchedEffect(Unit) { syncReminderSchedule() }
 
     ListaDelaCompraTheme(darkTheme = darkTheme) {
         val navController = rememberNavController()

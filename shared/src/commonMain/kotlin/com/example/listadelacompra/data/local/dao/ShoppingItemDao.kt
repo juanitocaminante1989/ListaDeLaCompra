@@ -68,6 +68,9 @@ abstract class ShoppingItemDao {
     @Query("SELECT * FROM purchases WHERE itemId = :itemId ORDER BY purchasedAt DESC, id DESC")
     abstract fun getPurchases(itemId: Long): Flow<List<PurchaseEntity>>
 
+    @Query("SELECT * FROM purchases")
+    abstract suspend fun getAllPurchases(): List<PurchaseEntity>
+
     @Insert
     abstract suspend fun insertPurchase(purchase: PurchaseEntity)
 

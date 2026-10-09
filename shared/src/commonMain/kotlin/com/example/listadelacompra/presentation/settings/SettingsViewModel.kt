@@ -3,11 +3,15 @@ package com.example.listadelacompra.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.AppLanguage
+import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
 import com.example.listadelacompra.domain.usecase.backup.ExportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDatabaseUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurchaseCountUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
@@ -31,7 +35,10 @@ class SettingsViewModel(
     private val exportData: ExportDataUseCase,
     private val importData: ImportDataUseCase,
     private val exportDatabase: ExportDatabaseUseCase,
-    private val importDatabase: ImportDatabaseUseCase
+    private val importDatabase: ImportDatabaseUseCase,
+    getNotificationSettings: GetNotificationSettingsUseCase,
+    private val setNotificationsEnabled: SetNotificationsEnabledUseCase,
+    private val setNotificationPurchaseCount: SetNotificationPurchaseCountUseCase
 ) : ViewModel() {
 
     private val _backupState = MutableStateFlow(BackupUiState())
@@ -42,12 +49,26 @@ class SettingsViewModel(
 
     val currentLanguage: StateFlow<AppLanguage> get() = getLanguage()
 
+    val notificationSettings: StateFlow<NotificationSettings> = getNotificationSettings()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotificationSettings())
+
     fun onThemeModeSelected(themeMode: ThemeMode) {
         viewModelScope.launch { setThemeMode(themeMode) }
     }
 
     fun onLanguageSelected(language: AppLanguage) {
         setLanguage(language)
+    }
+
+    /** Turning them on needs the notification permission, so the screen asks for it first. */
+    fun onNotificationsEnabledChange(enabled: Boolean) {
+        viewModelScope.launch { setNotificationsEnabled(enabled) }
+    }
+
+    /** Only counts within the allowed range are saved; the screen flags the others. */
+    fun onNotificationPurchaseCountChange(count: Int) {
+        if (count !in NotificationSettings.MIN_PURCHASE_COUNT..NotificationSettings.MAX_PURCHASE_COUNT) return
+        viewModelScope.launch { setNotificationPurchaseCount(count) }
     }
 
     /** Reads all the data; the screen then asks where to save it through [BackupUiState.pendingExport]. */
