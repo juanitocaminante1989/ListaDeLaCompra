@@ -209,4 +209,19 @@
     <string name="export_database_failed">No se ha podido exportar la base de datos</string>
     <string name="import_database_done">Base de datos importada</string>
     <string name="import_database_failed">No se ha podido importar la base de datos. Comprueba que es una base de datos exportada desde esta versión de la app y que sus datos son válidos.</string>
+
+    <string name="notifications">Notificaciones</string>
+    <string name="purchase_reminders">Recordatorios de compra</string>
+    <string name="purchase_reminders_description">Te avisa cuando toca volver a comprar un elemento, según cada cuánto lo compras</string>
+    <string name="reminder_purchase_count">Compras para el cálculo</string>
+    <string name="reminder_purchase_count_description">Número de compras más recientes de cada elemento con las que se calcula cada cuánto lo compras</string>
+    <string name="reminder_purchase_count_invalid">Entre %1$d y %2$d</string>
+    <string name="notifications_permission_denied">Sin permiso para mostrar notificaciones. Puedes darlo desde los ajustes del sistema.</string>
+    <string name="reminder_channel_name">Recordatorios de compra</string>
+    <string name="reminder_channel_description">Avisos de los elementos que toca volver a comprar</string>
+    <string name="reminder_notification_title">Toca comprar %1$s</string>
+    <plurals name="reminder_notification_text">
+        <item quantity="one">Sueles comprarlo cada %1$d día</item>
+        <item quantity="other">Sueles comprarlo cada %1$d días</item>
+    </plurals>
 </resources>

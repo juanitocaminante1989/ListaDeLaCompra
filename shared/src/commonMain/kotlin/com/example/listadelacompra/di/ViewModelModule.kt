@@ -17,5 +17,5 @@ val viewModelModule = module {
     viewModel { CategoriesViewModel(get(), get(), get(), get(), get()) }
     viewModel { AllItemsViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SupermarketsViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

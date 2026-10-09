@@ -6,6 +6,8 @@ import com.example.listadelacompra.data.local.AppLocaleStore
 import com.example.listadelacompra.data.local.IosAppLocaleStore
 import com.example.listadelacompra.data.local.SETTINGS_DATASTORE_FILE
 import com.example.listadelacompra.data.local.createSettingsDataStore
+import com.example.listadelacompra.data.reminder.NoOpReminderScheduler
+import com.example.listadelacompra.domain.reminder.ReminderScheduler
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.dsl.module
 import platform.Foundation.NSDocumentDirectory
@@ -16,6 +18,7 @@ actual val platformModule = module {
     single { Room.databaseBuilder<AppDatabase>(name = "${documentDirectory()}/${AppDatabase.DATABASE_NAME}") }
     single { createSettingsDataStore { "${documentDirectory()}/$SETTINGS_DATASTORE_FILE" } }
     single<AppLocaleStore> { IosAppLocaleStore() }
+    single<ReminderScheduler> { NoOpReminderScheduler() }
 }
 
 @OptIn(ExperimentalForeignApi::class)

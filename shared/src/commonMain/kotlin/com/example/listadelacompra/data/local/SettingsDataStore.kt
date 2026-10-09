@@ -5,7 +5,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -53,6 +55,41 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setInitialDataLoaded() {
         dataStore.edit { preferences ->
             preferences[initialDataLoadedKey] = true
+        }
+    }
+
+    private val notificationsEnabledKey = booleanPreferencesKey("notifications_enabled")
+    private val notificationPurchaseCountKey = intPreferencesKey("notification_purchase_count")
+    private val notifiedRemindersKey = stringSetPreferencesKey("notified_reminders")
+
+    val notificationsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[notificationsEnabledKey] ?: false
+    }
+
+    /** How many of the latest purchases reminders are computed from, or null if never chosen. */
+    val notificationPurchaseCount: Flow<Int?> = dataStore.data.map { preferences ->
+        preferences[notificationPurchaseCountKey]
+    }
+
+    suspend fun setNotificationsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[notificationsEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setNotificationPurchaseCount(count: Int) {
+        dataStore.edit { preferences ->
+            preferences[notificationPurchaseCountKey] = count
+        }
+    }
+
+    /** Keys of the reminders already notified; see [com.example.listadelacompra.domain.repository.SettingsRepository.getNotifiedReminders]. */
+    suspend fun getNotifiedReminders(): Set<String> =
+        dataStore.data.first()[notifiedRemindersKey] ?: emptySet()
+
+    suspend fun setNotifiedReminders(keys: Set<String>) {
+        dataStore.edit { preferences ->
+            preferences[notifiedRemindersKey] = keys
         }
     }
 }

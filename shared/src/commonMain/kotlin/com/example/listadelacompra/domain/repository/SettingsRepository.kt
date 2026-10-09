@@ -1,6 +1,7 @@
 package com.example.listadelacompra.domain.repository
 
 import com.example.listadelacompra.domain.model.AppLanguage
+import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.model.ViewMode
 import kotlinx.coroutines.flow.Flow
@@ -19,4 +20,15 @@ interface SettingsRepository {
     /** True once the initial data was loaded, or skipped because the user already had data. */
     suspend fun isInitialDataLoaded(): Boolean
     suspend fun setInitialDataLoaded()
+
+    fun getNotificationSettings(): Flow<NotificationSettings>
+    suspend fun setNotificationsEnabled(enabled: Boolean)
+    suspend fun setNotificationPurchaseCount(count: Int)
+
+    /**
+     * Reminders already notified, as `itemId:lastPurchaseAt` keys: each is notified once per
+     * purchase, and a new purchase starts a new key.
+     */
+    suspend fun getNotifiedReminders(): Set<String>
+    suspend fun setNotifiedReminders(keys: Set<String>)
 }

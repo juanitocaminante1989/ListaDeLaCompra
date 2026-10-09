@@ -7,27 +7,36 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,20 +52,26 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.AppLanguage
+import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
+import com.example.listadelacompra.presentation.common.areRemindersSupported
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.rememberDatabaseFileOpener
 import com.example.listadelacompra.presentation.common.rememberDatabaseFileSaver
 import com.example.listadelacompra.presentation.common.rememberJsonFileOpener
 import com.example.listadelacompra.presentation.common.rememberJsonFileSaver
+import com.example.listadelacompra.presentation.common.rememberNotificationPermissionRequester
 import com.example.listadelacompra.ui.theme.DisplayFontFamily
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 private class Option(val label: String, val icon: ImageVector, val selected: Boolean, val onClick: () -> Unit)
@@ -70,6 +86,7 @@ fun SettingsScreen(
     val themeMode by viewModel.themeMode.collectAsState()
     val currentLanguage by viewModel.currentLanguage.collectAsState()
     val backupState by viewModel.backupState.collectAsState()
+    val notificationSettings by viewModel.notificationSettings.collectAsState()
     var confirmImport by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -78,6 +95,16 @@ fun SettingsScreen(
     val saveDatabaseFile = rememberDatabaseFileSaver(viewModel::onDatabaseExportResult)
     val openDatabaseFile = rememberDatabaseFileOpener(viewModel::onImportDatabaseFilePicked)
     var confirmImportDatabase by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
+    val permissionDeniedText = stringResource(Res.string.notifications_permission_denied)
+    val requestNotificationPermission = rememberNotificationPermissionRequester { granted ->
+        if (granted) {
+            viewModel.onNotificationsEnabledChange(true)
+        } else {
+            scope.launch { snackbarHostState.showSnackbar(permissionDeniedText) }
+        }
+    }
 
     val pendingExport = backupState.pendingExport
     LaunchedEffect(pendingExport) {
@@ -144,6 +171,15 @@ fun SettingsScreen(
                     ) { viewModel.onLanguageSelected(AppLanguage.ENGLISH) }
                 )
             )
+            if (areRemindersSupported) {
+                NotificationGroup(
+                    settings = notificationSettings,
+                    onEnabledChange = { enabled ->
+                        if (enabled) requestNotificationPermission() else viewModel.onNotificationsEnabledChange(false)
+                    },
+                    onPurchaseCountChange = viewModel::onNotificationPurchaseCountChange
+                )
+            }
             ActionGroup(
                 title = stringResource(Res.string.data),
                 enabled = !backupState.isWorking,
@@ -222,6 +258,120 @@ private fun GroupTitle(title: String) {
         fontSize = 19.sp,
         modifier = Modifier.padding(start = 4.dp, top = 8.dp)
     )
+}
+
+/** Purchase reminders on or off and how many purchases they are computed from. */
+@Composable
+private fun NotificationGroup(
+    settings: NotificationSettings,
+    onEnabledChange: (Boolean) -> Unit,
+    onPurchaseCountChange: (Int) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GroupTitle(stringResource(Res.string.notifications))
+        Column {
+            Surface(
+                shape = cardShape(0, 2),
+                color = colors.surfaceContainerLowest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 60.dp)
+                        .toggleable(
+                            value = settings.enabled,
+                            role = Role.Switch,
+                            onValueChange = onEnabledChange
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = colors.onSurfaceVariant)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = stringResource(Res.string.purchase_reminders), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            text = stringResource(Res.string.purchase_reminders_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                    // The whole row is the toggleable target, so the switch itself takes no clicks.
+                    Switch(checked = settings.enabled, onCheckedChange = null)
+                }
+            }
+            Surface(
+                shape = cardShape(1, 2),
+                color = colors.surfaceContainerLowest,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column {
+                    HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
+                    PurchaseCountRow(
+                        count = settings.purchaseCount,
+                        enabled = settings.enabled,
+                        onCountChange = onPurchaseCountChange
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Numeric field for the purchase count; only valid counts reach [onCountChange]. */
+@Composable
+private fun PurchaseCountRow(count: Int, enabled: Boolean, onCountChange: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    // Restarts from the saved count whenever it changes, e.g. once it's first loaded.
+    var text by remember(count) { mutableStateOf(count.toString()) }
+    val isValid = text.toIntOrNull() in NotificationSettings.MIN_PURCHASE_COUNT..NotificationSettings.MAX_PURCHASE_COUNT
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Icon(Icons.Outlined.History, contentDescription = null, tint = colors.onSurfaceVariant)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(Res.string.reminder_purchase_count), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = if (isValid) {
+                    stringResource(Res.string.reminder_purchase_count_description)
+                } else {
+                    stringResource(
+                        Res.string.reminder_purchase_count_invalid,
+                        NotificationSettings.MIN_PURCHASE_COUNT,
+                        NotificationSettings.MAX_PURCHASE_COUNT
+                    )
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isValid) colors.onSurfaceVariant else colors.error
+            )
+        }
+        OutlinedTextField(
+            value = text,
+            onValueChange = { value ->
+                val digits = value.filter(Char::isDigit).take(2)
+                text = digits
+                digits.toIntOrNull()?.let(onCountChange)
+            },
+            enabled = enabled,
+            isError = !isValid,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = colors.surfaceContainerLowest,
+                unfocusedContainerColor = colors.surfaceContainerLowest
+            ),
+            modifier = Modifier.width(72.dp)
+        )
+    }
 }
 
 /** A titled card of actions, each with a short description below its label. */

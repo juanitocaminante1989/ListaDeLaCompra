@@ -9,6 +9,8 @@ interface ItemRepository {
     fun getItems(): Flow<List<Item>>
     /** Every time the item was bought, the most recent first. */
     fun getPurchases(itemId: Long): Flow<List<Purchase>>
+    /** Every purchase of every item, in no particular order. */
+    suspend fun getAllPurchases(): List<Purchase>
     /** Deletes one purchase record; the item and its lists are left as they are. */
     suspend fun deletePurchase(id: Long)
     suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>)

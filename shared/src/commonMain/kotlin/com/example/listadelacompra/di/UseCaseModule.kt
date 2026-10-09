@@ -26,6 +26,11 @@ import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurchaseCountUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SyncReminderScheduleUseCase
+import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
@@ -76,6 +81,12 @@ val useCaseModule = module {
     factory { SetItemsViewModeUseCase(get()) }
     factory { GetLanguageUseCase(get()) }
     factory { SetLanguageUseCase(get()) }
+
+    factory { GetNotificationSettingsUseCase(get()) }
+    factory { SetNotificationsEnabledUseCase(get(), get()) }
+    factory { SetNotificationPurchaseCountUseCase(get()) }
+    factory { SyncReminderScheduleUseCase(get(), get()) }
+    factory { TakeDueRemindersUseCase(get(), get()) }
 
     factory { ExportDataUseCase(get()) }
     factory { ImportDataUseCase(get()) }

@@ -1,6 +1,7 @@
 package com.example.listadelacompra.domain.usecase
 
 import com.example.listadelacompra.domain.model.AppLanguage
+import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.repository.BackupRepository
@@ -43,6 +44,11 @@ private class FakeSettingsRepository(var initialDataLoaded: Boolean = false) : S
     override suspend fun setItemsViewMode(viewMode: ViewMode) = Unit
     override fun getLanguage(): StateFlow<AppLanguage> = MutableStateFlow(AppLanguage.SPANISH)
     override fun setLanguage(language: AppLanguage) = Unit
+    override fun getNotificationSettings(): Flow<NotificationSettings> = emptyFlow()
+    override suspend fun setNotificationsEnabled(enabled: Boolean) = Unit
+    override suspend fun setNotificationPurchaseCount(count: Int) = Unit
+    override suspend fun getNotifiedReminders(): Set<String> = emptySet()
+    override suspend fun setNotifiedReminders(keys: Set<String>) = Unit
 }
 
 class LoadInitialDataUseCaseTest {
