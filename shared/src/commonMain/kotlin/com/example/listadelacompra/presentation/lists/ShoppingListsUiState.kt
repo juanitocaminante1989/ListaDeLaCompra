@@ -19,8 +19,8 @@ data class ShoppingListEntry(
     val pendingCount: Int get() = itemCount - checkedCount
     val pendingPreview: List<ShoppingItem> get() = pendingItems.take(MAX_PENDING_PREVIEW)
 
-    /** The summary opens the sheet of pending items only when there are some, and no more than [MAX_PENDING_PREVIEW]. */
-    val canOpenPendingSheet: Boolean get() = pendingCount in 1..MAX_PENDING_PREVIEW
+    /** The summary opens the sheet of pending items only when it can't show them all, i.e. more than [MAX_PENDING_PREVIEW]. */
+    val canOpenPendingSheet: Boolean get() = pendingCount > MAX_PENDING_PREVIEW
 }
 
 data class ShoppingListsUiState(

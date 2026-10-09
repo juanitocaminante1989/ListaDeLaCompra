@@ -17,15 +17,16 @@ class ShoppingListEntryTest {
     )
 
     @Test
-    fun `pending sheet opens with up to the preview maximum of pending items`() {
-        assertTrue(entry(pending = 1).canOpenPendingSheet)
-        assertTrue(entry(pending = MAX_PENDING_PREVIEW, checked = 3).canOpenPendingSheet)
+    fun `pending sheet opens with more pending items than the preview maximum`() {
+        assertTrue(entry(pending = MAX_PENDING_PREVIEW + 1).canOpenPendingSheet)
+        assertTrue(entry(pending = 12, checked = 3).canOpenPendingSheet)
     }
 
     @Test
-    fun `pending sheet does not open with nothing pending or more than the maximum`() {
+    fun `pending sheet does not open when the summary already shows every pending item`() {
         assertFalse(entry(pending = 0, checked = 2).canOpenPendingSheet)
-        assertFalse(entry(pending = MAX_PENDING_PREVIEW + 1).canOpenPendingSheet)
+        assertFalse(entry(pending = 1).canOpenPendingSheet)
+        assertFalse(entry(pending = MAX_PENDING_PREVIEW, checked = 3).canOpenPendingSheet)
     }
 
     @Test
