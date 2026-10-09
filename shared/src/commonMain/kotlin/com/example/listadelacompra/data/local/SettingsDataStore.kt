@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import okio.Path.Companion.toPath
 
@@ -40,6 +41,18 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setDarkTheme(isDarkTheme: Boolean) {
         dataStore.edit { preferences ->
             preferences[isDarkThemeKey] = isDarkTheme
+        }
+    }
+
+    private val initialDataLoadedKey = booleanPreferencesKey("initial_data_loaded")
+
+    /** Whether the app already decided, once, if the initial data had to be loaded. */
+    suspend fun isInitialDataLoaded(): Boolean =
+        dataStore.data.first()[initialDataLoadedKey] ?: false
+
+    suspend fun setInitialDataLoaded() {
+        dataStore.edit { preferences ->
+            preferences[initialDataLoadedKey] = true
         }
     }
 }

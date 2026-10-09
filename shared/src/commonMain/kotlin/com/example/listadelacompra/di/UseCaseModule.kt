@@ -4,6 +4,7 @@ import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
 import com.example.listadelacompra.domain.usecase.backup.ExportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDatabaseUseCase
+import com.example.listadelacompra.domain.usecase.backup.LoadInitialDataUseCase
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -35,6 +36,7 @@ import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketU
 import com.example.listadelacompra.domain.usecase.supermarket.DeleteSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.UpdateSupermarketUseCase
+import com.example.listadelacompra.resources.Res
 import org.koin.dsl.module
 
 val useCaseModule = module {
@@ -79,4 +81,10 @@ val useCaseModule = module {
     factory { ImportDataUseCase(get()) }
     factory { ExportDatabaseUseCase(get()) }
     factory { ImportDatabaseUseCase(get()) }
+    factory {
+        LoadInitialDataUseCase(get(), get()) { Res.readBytes(INITIAL_DATA_FILE).decodeToString() }
+    }
 }
+
+/** Starter data for fresh installs, in the export format; see [LoadInitialDataUseCase]. */
+private const val INITIAL_DATA_FILE = "files/initial_data.json"

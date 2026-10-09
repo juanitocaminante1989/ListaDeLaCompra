@@ -58,6 +58,13 @@ abstract class BackupDao {
     @Insert
     abstract suspend fun insertPurchases(purchases: List<PurchaseEntity>)
 
+    /** Purchases and the cross tables can't exist without the rows these point to. */
+    @Query(
+        "SELECT NOT EXISTS (SELECT 1 FROM shopping_lists) AND NOT EXISTS (SELECT 1 FROM categories) " +
+            "AND NOT EXISTS (SELECT 1 FROM items) AND NOT EXISTS (SELECT 1 FROM supermarkets)"
+    )
+    abstract suspend fun isEmpty(): Boolean
+
     @Query("DELETE FROM purchases")
     abstract suspend fun deletePurchases()
 
@@ -101,6 +108,37 @@ abstract class BackupDao {
         deleteCategories()
         deleteLists()
 
+        insertAll(lists, categories, items, listItems, supermarkets, supermarketItems, purchases)
+    }
+
+    /**
+     * Inserts the given rows, as [replaceAll], only if there is no data yet; checked in the same
+     * transaction so nothing written meanwhile is mixed with them. Returns whether they were inserted.
+     */
+    @Transaction
+    open suspend fun insertAllIfEmpty(
+        lists: List<ShoppingListEntity>,
+        categories: List<CategoryEntity>,
+        items: List<ItemEntity>,
+        listItems: List<ListItemEntity>,
+        supermarkets: List<SupermarketEntity>,
+        supermarketItems: List<SupermarketItemEntity>,
+        purchases: List<PurchaseEntity>
+    ): Boolean {
+        if (!isEmpty()) return false
+        insertAll(lists, categories, items, listItems, supermarkets, supermarketItems, purchases)
+        return true
+    }
+
+    private suspend fun insertAll(
+        lists: List<ShoppingListEntity>,
+        categories: List<CategoryEntity>,
+        items: List<ItemEntity>,
+        listItems: List<ListItemEntity>,
+        supermarkets: List<SupermarketEntity>,
+        supermarketItems: List<SupermarketItemEntity>,
+        purchases: List<PurchaseEntity>
+    ) {
         insertLists(lists)
         insertCategories(categories)
         insertItems(items)

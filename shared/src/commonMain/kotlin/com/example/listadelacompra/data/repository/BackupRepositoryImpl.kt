@@ -40,8 +40,7 @@ class BackupRepositoryImpl(
     }
 
     override suspend fun importData(content: String) {
-        val data = json.decodeFromString(BackupData.serializer(), content)
-        require(data.version <= BackupData.CURRENT_VERSION) { "Unsupported backup version ${data.version}" }
+        val data = parse(content)
         dao.replaceAll(
             lists = data.lists.map { it.toEntity() },
             categories = data.categories.map { it.toEntity() },
@@ -52,6 +51,25 @@ class BackupRepositoryImpl(
             supermarketItems = data.supermarketItems.map { it.toEntity() },
             purchases = data.purchases.map { it.toEntity() }
         )
+    }
+
+    override suspend fun importDataIfEmpty(content: String): Boolean {
+        val data = parse(content)
+        return dao.insertAllIfEmpty(
+            lists = data.lists.map { it.toEntity() },
+            categories = data.categories.map { it.toEntity() },
+            items = data.items.map { it.toEntity(fallbackCreatedAt = data.exportedAt) },
+            listItems = data.listItems.map { it.toEntity() },
+            supermarkets = data.supermarkets.map { it.toEntity() },
+            supermarketItems = data.supermarketItems.map { it.toEntity() },
+            purchases = data.purchases.map { it.toEntity() }
+        )
+    }
+
+    private fun parse(content: String): BackupData {
+        val data = json.decodeFromString(BackupData.serializer(), content)
+        require(data.version <= BackupData.CURRENT_VERSION) { "Unsupported backup version ${data.version}" }
+        return data
     }
 
     override suspend fun exportDatabase(fileName: String): String {
