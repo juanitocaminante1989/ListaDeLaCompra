@@ -99,6 +99,11 @@
     <string name="category_no_items">Sin elementos</string>
     <string name="delete_category_hint">Al borrar una categoría, sus elementos pasan a «Sin categoría».</string>
     <string name="list_no_items">Sin elementos</string>
+    <string name="list_pending_title">Pendiente de comprar</string>
+    <plurals name="list_pending_more">
+        <item quantity="one">y %1$d más</item>
+        <item quantity="other">y %1$d más</item>
+    </plurals>
 
     <string name="unit_units_label">Unidades</string>
     <string name="unit_grams_label">Gramos</string>
