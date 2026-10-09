@@ -15,4 +15,8 @@ interface SettingsRepository {
 
     fun getLanguage(): StateFlow<AppLanguage>
     fun setLanguage(language: AppLanguage)
+
+    /** True once the initial data was loaded, or skipped because the user already had data. */
+    suspend fun isInitialDataLoaded(): Boolean
+    suspend fun setInitialDataLoaded()
 }

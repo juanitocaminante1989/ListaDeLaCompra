@@ -35,6 +35,12 @@ class SettingsRepositoryImpl(
         settingsDataStore.setItemsViewMode(viewMode.name)
     }
 
+    override suspend fun isInitialDataLoaded(): Boolean = settingsDataStore.isInitialDataLoaded()
+
+    override suspend fun setInitialDataLoaded() {
+        settingsDataStore.setInitialDataLoaded()
+    }
+
     /**
      * The platform stays the source of truth: it's re-read on every call because the language can
      * also be changed outside the app (system settings), and the flow only mirrors it so the UI can

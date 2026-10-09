@@ -12,6 +12,12 @@ interface BackupRepository {
     suspend fun importData(content: String)
 
     /**
+     * Like [importData], but only if there is no data at all, so nothing the user created is lost.
+     * Returns whether it was imported.
+     */
+    suspend fun importDataIfEmpty(content: String): Boolean
+
+    /**
      * Copies the whole SQLite database to a temporary file called [fileName] and returns its path,
      * so it can be opened as is in any SQLite tool.
      */

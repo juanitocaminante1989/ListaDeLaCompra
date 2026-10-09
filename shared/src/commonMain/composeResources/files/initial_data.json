@@ -1,0 +1,1838 @@
+{
+    "exportedAt": 1791552978639,
+    "lists": [
+        {
+            "id": 1,
+            "name": "Lista de la compra",
+            "createdAt": 1791309639458
+        }
+    ],
+    "categories": [
+        {
+            "id": 1,
+            "name": "Verduras"
+        },
+        {
+            "id": 2,
+            "name": "Frutas"
+        },
+        {
+            "id": 3,
+            "name": "Lácteos"
+        },
+        {
+            "id": 4,
+            "name": "Higiene personal"
+        },
+        {
+            "id": 5,
+            "name": "Productos de limpieza"
+        },
+        {
+            "id": 6,
+            "name": "Carne"
+        },
+        {
+            "id": 7,
+            "name": "Otros"
+        },
+        {
+            "id": 8,
+            "name": "Congelados"
+        },
+        {
+            "id": 9,
+            "name": "Frutos secos"
+        },
+        {
+            "id": 10,
+            "name": "Salsas y Especias"
+        },
+        {
+            "id": 11,
+            "name": "Legumbres"
+        },
+        {
+            "id": 12,
+            "name": "Panadería"
+        },
+        {
+            "id": 13,
+            "name": "Pasta"
+        },
+        {
+            "id": 14,
+            "name": "Pescado"
+        },
+        {
+            "id": 15,
+            "name": "Cereales"
+        },
+        {
+            "id": 16,
+            "name": "Conservas y procesados"
+        },
+        {
+            "id": 17,
+            "name": "Dulces"
+        }
+    ],
+    "items": [
+        {
+            "id": 1,
+            "name": "Pollo",
+            "unit": "UNITS",
+            "categoryId": 6,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 2,
+            "name": "Salmón",
+            "unit": "UNITS",
+            "categoryId": 14,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 3,
+            "name": "Emperador",
+            "unit": "UNITS",
+            "categoryId": 14,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 4,
+            "name": "Carne picada",
+            "unit": "UNITS",
+            "categoryId": 6,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 5,
+            "name": "Pavo",
+            "unit": "UNITS",
+            "categoryId": 6,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 6,
+            "name": "Lonchas de pavo",
+            "unit": "UNITS",
+            "categoryId": 6,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 7,
+            "name": "Avena",
+            "unit": "UNITS",
+            "categoryId": 15,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 8,
+            "name": "Chia",
+            "unit": "UNITS",
+            "categoryId": 15,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 9,
+            "name": "Espirales",
+            "unit": "UNITS",
+            "categoryId": 13,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 10,
+            "name": "Alubias",
+            "unit": "UNITS",
+            "categoryId": 11,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 11,
+            "name": "Lentejas",
+            "unit": "UNITS",
+            "categoryId": 11,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 12,
+            "name": "Garbanzos",
+            "unit": "UNITS",
+            "categoryId": 11,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 13,
+            "name": "Yogures",
+            "unit": "UNITS",
+            "categoryId": 3,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 14,
+            "name": "Bebida de avena",
+            "unit": "UNITS",
+            "categoryId": 3,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 15,
+            "name": "Leche semidesnatada",
+            "unit": "UNITS",
+            "categoryId": 3,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 16,
+            "name": "Tomate cherry",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 17,
+            "name": "Calabacín",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 18,
+            "name": "Cebolla dulce",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 19,
+            "name": "Cebolla roja",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 20,
+            "name": "Zanahorias",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 21,
+            "name": "Ajo",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 22,
+            "name": "Pizza",
+            "unit": "UNITS",
+            "categoryId": 8,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 23,
+            "name": "Salteado de verduras italiano",
+            "unit": "UNITS",
+            "categoryId": 8,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 24,
+            "name": "Helados",
+            "unit": "UNITS",
+            "categoryId": 8,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 25,
+            "name": "Canela",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 26,
+            "name": "Ajo y perejil",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 27,
+            "name": "Jengibre",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 28,
+            "name": "Orégano",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 29,
+            "name": "Huevos",
+            "unit": "UNITS",
+            "categoryId": 7,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 30,
+            "name": "Friegasuelos",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 31,
+            "name": "Manzanas",
+            "unit": "PACKS",
+            "categoryId": 2,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 32,
+            "name": "Plátanos",
+            "unit": "UNITS",
+            "categoryId": 2,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 33,
+            "name": "Fresas",
+            "unit": "UNITS",
+            "categoryId": 2,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 34,
+            "name": "Arándanos",
+            "unit": "UNITS",
+            "categoryId": 2,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 35,
+            "name": "Dátiles",
+            "unit": "UNITS",
+            "categoryId": 2,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 36,
+            "name": "Surtido frutos secos",
+            "unit": "UNITS",
+            "categoryId": 9,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 37,
+            "name": "Pistachos",
+            "unit": "UNITS",
+            "categoryId": 9,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 38,
+            "name": "Mantequilla de cacahuete",
+            "unit": "UNITS",
+            "categoryId": 16,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 39,
+            "name": "Papel de horno",
+            "unit": "UNITS",
+            "categoryId": 7,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 40,
+            "name": "Pan",
+            "unit": "UNITS",
+            "categoryId": 12,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 41,
+            "name": "Pasta de dientes",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 42,
+            "name": "Limpiacristales",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 43,
+            "name": "Limpiador vitrocerámica",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 44,
+            "name": "Jabón de manos/gel de baño",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 45,
+            "name": "Leche de soja",
+            "unit": "UNITS",
+            "categoryId": 3,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 46,
+            "name": "Guantes de nitrilo",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 47,
+            "name": "Hierbas provenzales",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 48,
+            "name": "Tomate triturado",
+            "unit": "UNITS",
+            "categoryId": 16,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 49,
+            "name": "Salsa de soja",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 50,
+            "name": "Gazpacho",
+            "unit": "UNITS",
+            "categoryId": 16,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 51,
+            "name": "Gel íntimo",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 52,
+            "name": "Esponjas",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 53,
+            "name": "Estropajo",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 54,
+            "name": "Fairy",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 56,
+            "name": "Desatascador tuberías",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 59,
+            "name": "Chocolate",
+            "unit": "UNITS",
+            "categoryId": 17,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 61,
+            "name": "Colutorio",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 62,
+            "name": "Crema corporal",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 63,
+            "name": "Crema de soja",
+            "unit": "UNITS",
+            "categoryId": 10,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 64,
+            "name": "Bolsas de basura de plástico",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 65,
+            "name": "Bolsas de basura orgánica",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 66,
+            "name": "Bolsa de jabón",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 67,
+            "name": "Balletas",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 68,
+            "name": "Ariel",
+            "unit": "UNITS",
+            "categoryId": 5,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 69,
+            "name": "Atún claro",
+            "unit": "UNITS",
+            "categoryId": 16,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 70,
+            "name": "Hamburguesa",
+            "unit": "UNITS",
+            "categoryId": 8,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 71,
+            "name": "Gnocchi",
+            "unit": "UNITS",
+            "categoryId": 13,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 72,
+            "name": "Pimiento verde",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 73,
+            "name": "Pimiento rojo",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 74,
+            "name": "Puerro",
+            "unit": "UNITS",
+            "categoryId": 1,
+            "createdAt": 1791386408000
+        },
+        {
+            "id": 75,
+            "name": "Sésamo",
+            "unit": "UNITS",
+            "categoryId": 15,
+            "createdAt": 1791393839056
+        },
+        {
+            "id": 76,
+            "name": "Galletas",
+            "unit": "UNITS",
+            "categoryId": 15,
+            "createdAt": 1791393860786
+        },
+        {
+            "id": 77,
+            "name": "Protege slip",
+            "unit": "UNITS",
+            "categoryId": 4,
+            "createdAt": 1791440801847
+        },
+        {
+            "id": 78,
+            "name": "Requesón",
+            "unit": "UNITS",
+            "categoryId": 3,
+            "createdAt": 1791448772003
+        }
+    ],
+    "listItems": [
+        {
+            "listId": 1,
+            "itemId": 1,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 2,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 3,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 4,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 5,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 6,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 7,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 8,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 9,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 10,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 11,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 12,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 13,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 14,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 15,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 16,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 17,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 18,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 19,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 20,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 21,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 22,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 23,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 24,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 25,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 26,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 27,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 28,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 29,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 30,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 31,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 32,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 33,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 34,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 35,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 36,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 37,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 38,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 39,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 40,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 41,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 42,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 43,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 44,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 45,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 46,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 47,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 48,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 49,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 50,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 51,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 52,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 53,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 54,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 56,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 59,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 61,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 62,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 63,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 64,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 65,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 66,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 67,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 68,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 69,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 70,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 71,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 72,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 73,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 74,
+            "quantity": 1,
+            "isChecked": false
+        },
+        {
+            "listId": 1,
+            "itemId": 75,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 76,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 77,
+            "quantity": 1,
+            "isChecked": true
+        },
+        {
+            "listId": 1,
+            "itemId": 78,
+            "quantity": 1,
+            "isChecked": true
+        }
+    ],
+    "supermarkets": [
+        {
+            "id": 1,
+            "name": "Lidl"
+        },
+        {
+            "id": 2,
+            "name": "Mercadona"
+        },
+        {
+            "id": 3,
+            "name": "Día"
+        },
+        {
+            "id": 4,
+            "name": "Ahorramás"
+        }
+    ],
+    "supermarketItems": [
+        {
+            "supermarketId": 4,
+            "itemId": 1
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 1
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 1
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 1
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 21
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 21
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 21
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 21
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 26
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 26
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 26
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 26
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 10
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 10
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 10
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 10
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 68
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 68
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 68
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 68
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 34
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 34
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 34
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 34
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 69
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 69
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 69
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 69
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 7
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 7
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 67
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 67
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 67
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 67
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 14
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 66
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 64
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 64
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 64
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 64
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 65
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 65
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 65
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 65
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 17
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 17
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 17
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 17
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 25
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 25
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 25
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 25
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 4
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 4
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 4
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 4
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 18
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 18
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 18
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 8
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 8
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 59
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 20
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 20
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 20
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 20
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 13
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 13
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 13
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 13
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 48
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 48
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 48
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 48
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 16
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 16
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 16
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 16
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 36
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 36
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 23
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 49
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 49
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 49
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 2
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 2
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 32
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 32
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 32
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 32
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 37
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 37
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 39
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 39
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 39
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 40
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 40
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 28
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 28
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 28
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 28
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 31
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 31
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 38
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 38
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 6
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 43
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 42
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 42
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 42
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 42
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 11
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 11
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 11
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 11
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 15
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 15
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 15
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 15
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 45
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 45
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 27
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 27
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 27
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 27
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 44
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 44
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 29
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 29
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 29
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 29
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 47
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 47
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 47
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 47
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 50
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 12
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 12
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 12
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 12
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 33
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 33
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 33
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 54
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 54
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 54
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 54
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 53
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 53
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 53
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 53
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 9
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 9
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 9
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 9
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 3
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 3
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 35
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 56
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 63
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 62
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 70
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 71
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 73
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 73
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 73
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 73
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 72
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 72
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 72
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 72
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 74
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 74
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 74
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 74
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 22
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 5
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 5
+        },
+        {
+            "supermarketId": 3,
+            "itemId": 5
+        },
+        {
+            "supermarketId": 4,
+            "itemId": 5
+        },
+        {
+            "supermarketId": 2,
+            "itemId": 77
+        },
+        {
+            "supermarketId": 1,
+            "itemId": 78
+        }
+    ],
+    "purchases": [
+        {
+            "id": 70,
+            "itemId": 32,
+            "listId": 1,
+            "purchasedAt": 1791391285844
+        },
+        {
+            "id": 71,
+            "itemId": 71,
+            "listId": 1,
+            "purchasedAt": 1791449496294
+        },
+        {
+            "id": 72,
+            "itemId": 78,
+            "listId": 1,
+            "purchasedAt": 1791449497290
+        },
+        {
+            "id": 73,
+            "itemId": 7,
+            "listId": 1,
+            "purchasedAt": 1791449498542
+        },
+        {
+            "id": 74,
+            "itemId": 77,
+            "listId": 1,
+            "purchasedAt": 1791480237595
+        },
+        {
+            "id": 75,
+            "itemId": 50,
+            "listId": 1,
+            "purchasedAt": 1791480238371
+        },
+        {
+            "id": 77,
+            "itemId": 75,
+            "listId": 1,
+            "purchasedAt": 1791491450717
+        }
+    ]
+}
