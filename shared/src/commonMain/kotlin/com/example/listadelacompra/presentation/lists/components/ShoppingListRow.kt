@@ -40,6 +40,7 @@ import com.example.listadelacompra.presentation.lists.ShoppingListEntry
 fun ShoppingListRow(
     entry: ShoppingListEntry,
     onClick: () -> Unit,
+    onPendingClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     shape: Shape,
@@ -101,15 +102,18 @@ fun ShoppingListRow(
             }
             // An empty list has nothing to summarise; its subtitle already says so.
             if (entry.itemCount > 0) {
-                PendingSummary(entry)
+                PendingSummary(entry, onClick = onPendingClick)
             }
         }
     }
 }
 
-/** The first few items of the list that are still to buy, and how many more there are. */
+/**
+ * The first few items of the list that are still to buy, and how many more there are.
+ * Tapping it calls [onClick] only when [ShoppingListEntry.canOpenPendingSheet] allows it.
+ */
 @Composable
-private fun PendingSummary(entry: ShoppingListEntry) {
+private fun PendingSummary(entry: ShoppingListEntry, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -117,6 +121,8 @@ private fun PendingSummary(entry: ShoppingListEntry) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(enabled = entry.canOpenPendingSheet, onClick = onClick)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -142,7 +148,7 @@ private fun PendingSummary(entry: ShoppingListEntry) {
 }
 
 @Composable
-private fun PendingItemLine(item: ShoppingItem) {
+fun PendingItemLine(item: ShoppingItem) {
     val colors = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,

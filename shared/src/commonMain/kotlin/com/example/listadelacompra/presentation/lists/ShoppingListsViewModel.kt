@@ -33,7 +33,7 @@ class ShoppingListsViewModel(
                     shoppingList = list,
                     itemCount = listItems.size,
                     checkedCount = listItems.count { it.isChecked },
-                    pendingPreview = listItems.asSequence().filterNot { it.isChecked }.take(MAX_PENDING_PREVIEW).toList()
+                    pendingItems = listItems.filterNot { it.isChecked }
                 )
             }
         )

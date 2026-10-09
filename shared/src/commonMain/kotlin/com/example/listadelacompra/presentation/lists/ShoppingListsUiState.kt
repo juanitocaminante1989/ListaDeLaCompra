@@ -8,15 +8,19 @@ const val MAX_PENDING_PREVIEW = 5
 
 /**
  * A list together with how many of its items there are and how many are already bought.
- * [pendingPreview] holds the first [MAX_PENDING_PREVIEW] items still to buy.
+ * [pendingItems] holds every item still to buy; the summary shows the first [MAX_PENDING_PREVIEW].
  */
 data class ShoppingListEntry(
     val shoppingList: ShoppingList,
     val itemCount: Int,
     val checkedCount: Int,
-    val pendingPreview: List<ShoppingItem> = emptyList()
+    val pendingItems: List<ShoppingItem> = emptyList()
 ) {
     val pendingCount: Int get() = itemCount - checkedCount
+    val pendingPreview: List<ShoppingItem> get() = pendingItems.take(MAX_PENDING_PREVIEW)
+
+    /** The summary opens the sheet of pending items only when there are some, and no more than [MAX_PENDING_PREVIEW]. */
+    val canOpenPendingSheet: Boolean get() = pendingCount in 1..MAX_PENDING_PREVIEW
 }
 
 data class ShoppingListsUiState(
