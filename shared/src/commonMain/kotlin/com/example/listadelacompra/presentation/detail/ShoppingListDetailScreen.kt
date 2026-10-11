@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.listadelacompra.presentation.common.CategoryFilter
+import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode

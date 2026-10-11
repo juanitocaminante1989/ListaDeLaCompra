@@ -6,6 +6,8 @@ import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.presentation.common.CategoryFilter
+import com.example.listadelacompra.presentation.common.ItemFilterOptions
 import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -20,11 +22,13 @@ import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCa
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
+import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -81,39 +85,15 @@ class ShoppingListDetailViewModel(
             String.CASE_INSENSITIVE_ORDER
         ) { it.name }
         val categoriesById = categories.associateBy { it.id }
-        // Items pointing to a deleted category count as uncategorized.
-        fun ShoppingItem.validCategoryId() = categoryId?.takeIf { it in categoriesById }
-        fun ShoppingItem.categoryOption() =
-            validCategoryId()?.let { CategoryFilter.Of(it) } ?: CategoryFilter.Uncategorized
-
-        val usedCategoryIds = items.mapNotNullTo(HashSet()) { it.validCategoryId() }
-        val filterCategories = categories.filter { it.id in usedCategoryIds }
-        val hasUncategorized = items.any { it.validCategoryId() == null }
-        // Drop selected options that no longer have items (last one deleted, category removed),
-        // so they don't silently come back when an item of that category is added again.
-        val selectedCategories = requestedCategories.filterTo(HashSet()) {
-            when (it) {
-                is CategoryFilter.Of -> it.categoryId in usedCategoryIds
-                CategoryFilter.Uncategorized -> hasUncategorized
-            }
-        }
-        if (selectedCategories != requestedCategories) categoryFilter.value = selectedCategories
-
         val supermarketsByItem = supermarketsByItem(supermarkets)
-        fun ShoppingItem.supermarketOptions(): Set<SupermarketFilter> =
-            supermarketsByItem[id]?.mapTo(HashSet()) { SupermarketFilter.Of(it) } ?: setOf(SupermarketFilter.NoSupermarket)
-
-        val usedSupermarketIds = items.flatMapTo(HashSet()) { supermarketsByItem[it.id].orEmpty() }
-        val filterSupermarkets = supermarkets.filter { it.id in usedSupermarketIds }
-        val hasWithoutSupermarket = items.any { it.id !in supermarketsByItem }
-        // Same as with categories: forget selected options that no longer have items in the list.
-        val selectedSupermarkets = requestedSupermarkets.filterTo(HashSet()) {
-            when (it) {
-                is SupermarketFilter.Of -> it.supermarketId in usedSupermarketIds
-                SupermarketFilter.NoSupermarket -> hasWithoutSupermarket
-            }
-        }
-        if (selectedSupermarkets != requestedSupermarkets) supermarketFilter.value = selectedSupermarkets
+        val options = ItemFilterOptions(
+            items, categories, supermarkets,
+            categoryIdOf = { it.categoryId },
+            supermarketIdsOf = { supermarketsByItem[it.id].orEmpty() }
+        )
+        fun ShoppingItem.validCategoryId() = options.validCategoryId(this)
+        val selectedCategories = options.availableCategories(requestedCategories)
+        val selectedSupermarkets = options.availableSupermarkets(requestedSupermarkets)
 
         // The search matches the item name or the name of its category.
         val q = query.trim()
@@ -129,9 +109,7 @@ class ShoppingListDetailViewModel(
                     CheckedFilter.CHECKED -> it.isChecked
                 }
             }
-            .filter { selectedCategories.isEmpty() || it.categoryOption() in selectedCategories }
-            // An item in several supermarkets shows if any of them is selected.
-            .filter { selectedSupermarkets.isEmpty() || it.supermarketOptions().any { option -> option in selectedSupermarkets } }
+            .filter { options.matches(it, selectedCategories, selectedSupermarkets) }
             .sortedWith(if (order == SortOrder.ASCENDING) comparator else comparator.reversed())
 
         // Categories come sorted by name from the DAO; items without category go last.
@@ -170,11 +148,11 @@ class ShoppingListDetailViewModel(
             sortOrder = order,
             checkedFilter = filter,
             categoryFilter = selectedCategories,
-            filterCategories = filterCategories,
-            hasUncategorized = hasUncategorized,
+            filterCategories = options.filterCategories,
+            hasUncategorized = options.hasUncategorized,
             supermarketFilter = selectedSupermarkets,
-            filterSupermarkets = filterSupermarkets,
-            hasWithoutSupermarket = hasWithoutSupermarket,
+            filterSupermarkets = options.filterSupermarkets,
+            hasWithoutSupermarket = options.hasWithoutSupermarket,
             // Supermarkets come sorted by name from the DAO, so the ids keep that order.
             supermarketNames = supermarkets.associate { it.id to it.name }.let { names ->
                 supermarketsByItem.mapValues { (_, ids) -> ids.mapNotNull(names::get) }
@@ -183,6 +161,10 @@ class ShoppingListDetailViewModel(
             totalCount = items.size,
             checkedCount = items.count { it.isChecked }
         )
+    }.onEach { state ->
+        // Selected options that no longer have items are forgotten, not just hidden.
+        categoryFilter.value = state.categoryFilter
+        supermarketFilter.value = state.supermarketFilter
     }
 
     // Existing items not in this list yet are offered as suggestions when adding one; the whole

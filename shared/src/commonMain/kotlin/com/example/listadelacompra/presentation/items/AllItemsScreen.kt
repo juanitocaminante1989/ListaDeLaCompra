@@ -51,8 +51,8 @@ import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.cardShape
-import com.example.listadelacompra.presentation.detail.CategoryFilter
-import com.example.listadelacompra.presentation.detail.SupermarketFilter
+import com.example.listadelacompra.presentation.common.CategoryFilter
+import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.items.components.ItemEntryRow
 import org.koin.compose.viewmodel.koinViewModel
