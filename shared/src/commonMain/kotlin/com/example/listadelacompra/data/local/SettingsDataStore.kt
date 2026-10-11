@@ -84,7 +84,7 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    /** Keys of the reminders already notified; see [com.example.listadelacompra.domain.repository.SettingsRepository.getNotifiedReminders]. */
+    /** Keys of the reminders already notified; see [com.example.listadelacompra.domain.repository.ReminderSettingsRepository.getNotifiedReminders]. */
     suspend fun getNotifiedReminders(): Set<String> =
         dataStore.data.first()[notifiedRemindersKey] ?: emptySet()
 

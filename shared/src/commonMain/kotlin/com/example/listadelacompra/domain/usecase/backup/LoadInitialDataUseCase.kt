@@ -1,7 +1,7 @@
 package com.example.listadelacompra.domain.usecase.backup
 
 import com.example.listadelacompra.domain.repository.BackupRepository
-import com.example.listadelacompra.domain.repository.SettingsRepository
+import com.example.listadelacompra.domain.repository.InitialDataRepository
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -13,11 +13,11 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class LoadInitialDataUseCase(
     private val backupRepository: BackupRepository,
-    private val settingsRepository: SettingsRepository,
+    private val initialDataRepository: InitialDataRepository,
     private val readInitialData: suspend () -> String
 ) {
     suspend operator fun invoke() {
-        if (settingsRepository.isInitialDataLoaded()) return
+        if (initialDataRepository.isInitialDataLoaded()) return
         try {
             backupRepository.importDataIfEmpty(readInitialData())
         } catch (e: CancellationException) {
@@ -26,6 +26,6 @@ class LoadInitialDataUseCase(
             // A broken bundled file must not keep the app from starting; it's retried next launch.
             return
         }
-        settingsRepository.setInitialDataLoaded()
+        initialDataRepository.setInitialDataLoaded()
     }
 }

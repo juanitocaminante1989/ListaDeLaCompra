@@ -3,7 +3,7 @@ package com.example.listadelacompra.domain.usecase.reminder
 import com.example.listadelacompra.domain.model.PurchaseReminder
 import com.example.listadelacompra.domain.reminder.purchaseReminders
 import com.example.listadelacompra.domain.repository.ItemRepository
-import com.example.listadelacompra.domain.repository.SettingsRepository
+import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
 
@@ -14,7 +14,7 @@ import kotlin.time.Clock
  */
 class TakeDueRemindersUseCase(
     private val itemRepository: ItemRepository,
-    private val settingsRepository: SettingsRepository,
+    private val settingsRepository: ReminderSettingsRepository,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() }
 ) {
     suspend operator fun invoke(): List<PurchaseReminder> {

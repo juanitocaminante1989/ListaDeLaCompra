@@ -6,7 +6,10 @@ import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.model.ViewMode
-import com.example.listadelacompra.domain.repository.SettingsRepository
+import com.example.listadelacompra.domain.repository.AppearanceSettingsRepository
+import com.example.listadelacompra.domain.repository.InitialDataRepository
+import com.example.listadelacompra.domain.repository.RecipeSettingsRepository
+import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,10 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
+/** Every setting, kept in the same DataStore; each part of the app sees only its own interface. */
 class SettingsRepositoryImpl(
     private val settingsDataStore: SettingsDataStore,
     private val localeStore: AppLocaleStore
-) : SettingsRepository {
+) : AppearanceSettingsRepository, ReminderSettingsRepository, RecipeSettingsRepository, InitialDataRepository {
 
     private val language = MutableStateFlow(readLanguage())
 
