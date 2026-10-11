@@ -52,68 +52,69 @@ import com.example.listadelacompra.domain.usecase.supermarket.DeleteSupermarketU
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.UpdateSupermarketUseCase
 import com.example.listadelacompra.resources.Res
+import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
 val useCaseModule = module {
-    factory { GetShoppingListsUseCase(get()) }
-    factory { CreateShoppingListUseCase(get()) }
-    factory { RenameShoppingListUseCase(get()) }
-    factory { DeleteShoppingListUseCase(get()) }
+    factoryOf(::GetShoppingListsUseCase)
+    factoryOf(::CreateShoppingListUseCase)
+    factoryOf(::RenameShoppingListUseCase)
+    factoryOf(::DeleteShoppingListUseCase)
 
-    factory { GetShoppingItemsUseCase(get()) }
-    factory { GetAllShoppingItemsUseCase(get()) }
-    factory { AddShoppingItemUseCase(get(), get(), get()) }
-    factory { UpdateShoppingItemUseCase(get()) }
-    factory { ToggleShoppingItemCheckedUseCase(get(), get(), get(), get()) }
-    factory { SetAllShoppingItemsCheckedUseCase(get(), get(), get(), get()) }
-    factory { RemoveShoppingItemUseCase(get()) }
-    factory { AddItemsToListUseCase(get()) }
+    factoryOf(::GetShoppingItemsUseCase)
+    factoryOf(::GetAllShoppingItemsUseCase)
+    factoryOf(::AddShoppingItemUseCase)
+    factoryOf(::UpdateShoppingItemUseCase)
+    factoryOf(::ToggleShoppingItemCheckedUseCase)
+    factoryOf(::SetAllShoppingItemsCheckedUseCase)
+    factoryOf(::RemoveShoppingItemUseCase)
+    factoryOf(::AddItemsToListUseCase)
 
-    factory { GetItemsUseCase(get()) }
-    factory { CreateItemUseCase(get()) }
-    factory { UpdateItemUseCase(get()) }
-    factory { DeleteItemUseCase(get()) }
-    factory { GetItemPurchasesUseCase(get()) }
-    factory { DeletePurchaseUseCase(get()) }
+    factoryOf(::GetItemsUseCase)
+    factoryOf(::CreateItemUseCase)
+    factoryOf(::UpdateItemUseCase)
+    factoryOf(::DeleteItemUseCase)
+    factoryOf(::GetItemPurchasesUseCase)
+    factoryOf(::DeletePurchaseUseCase)
 
-    factory { GetCategoriesUseCase(get()) }
-    factory { CreateCategoryUseCase(get()) }
-    factory { RenameCategoryUseCase(get()) }
-    factory { DeleteCategoryUseCase(get()) }
+    factoryOf(::GetCategoriesUseCase)
+    factoryOf(::CreateCategoryUseCase)
+    factoryOf(::RenameCategoryUseCase)
+    factoryOf(::DeleteCategoryUseCase)
 
-    factory { GetSupermarketsUseCase(get()) }
-    factory { CreateSupermarketUseCase(get()) }
-    factory { UpdateSupermarketUseCase(get()) }
-    factory { DeleteSupermarketUseCase(get()) }
+    factoryOf(::GetSupermarketsUseCase)
+    factoryOf(::CreateSupermarketUseCase)
+    factoryOf(::UpdateSupermarketUseCase)
+    factoryOf(::DeleteSupermarketUseCase)
 
-    factory { GetRecipesUseCase(get()) }
-    factory { SaveRecipeUseCase(get(), get(), get()) }
-    factory { DeleteRecipeUseCase(get()) }
-    factory { GetReferenceListIdUseCase(get()) }
-    factory { SetReferenceListIdUseCase(get()) }
+    factoryOf(::GetRecipesUseCase)
+    factoryOf(::SaveRecipeUseCase)
+    factoryOf(::DeleteRecipeUseCase)
+    factoryOf(::GetReferenceListIdUseCase)
+    factoryOf(::SetReferenceListIdUseCase)
 
-    factory { GetMealPlanUseCase(get()) }
-    factory { AddToMealPlanUseCase(get()) }
-    factory { RemoveFromMealPlanUseCase(get()) }
-    factory { StopRecurringMealUseCase(get(), get()) }
+    factoryOf(::GetMealPlanUseCase)
+    factoryOf(::AddToMealPlanUseCase)
+    factoryOf(::RemoveFromMealPlanUseCase)
+    factoryOf(::StopRecurringMealUseCase)
 
-    factory { GetThemeModeUseCase(get()) }
-    factory { SetThemeModeUseCase(get()) }
-    factory { GetItemsViewModeUseCase(get()) }
-    factory { SetItemsViewModeUseCase(get()) }
-    factory { GetLanguageUseCase(get()) }
-    factory { SetLanguageUseCase(get()) }
+    factoryOf(::GetThemeModeUseCase)
+    factoryOf(::SetThemeModeUseCase)
+    factoryOf(::GetItemsViewModeUseCase)
+    factoryOf(::SetItemsViewModeUseCase)
+    factoryOf(::GetLanguageUseCase)
+    factoryOf(::SetLanguageUseCase)
 
-    factory { GetNotificationSettingsUseCase(get()) }
-    factory { SetNotificationsEnabledUseCase(get(), get()) }
-    factory { SetNotificationPurchaseCountUseCase(get()) }
-    factory { SyncReminderScheduleUseCase(get(), get()) }
-    factory { TakeDueRemindersUseCase(get(), get(), get()) }
+    factoryOf(::GetNotificationSettingsUseCase)
+    factoryOf(::SetNotificationsEnabledUseCase)
+    factoryOf(::SetNotificationPurchaseCountUseCase)
+    factoryOf(::SyncReminderScheduleUseCase)
+    factoryOf(::TakeDueRemindersUseCase)
 
-    factory { ExportDataUseCase(get()) }
-    factory { ImportDataUseCase(get()) }
-    factory { ExportDatabaseUseCase(get()) }
-    factory { ImportDatabaseUseCase(get()) }
+    factoryOf(::ExportDataUseCase)
+    factoryOf(::ImportDataUseCase)
+    factoryOf(::ExportDatabaseUseCase)
+    factoryOf(::ImportDatabaseUseCase)
     factory {
         LoadInitialDataUseCase(get(), get()) { Res.readBytes(INITIAL_DATA_FILE).decodeToString() }
     }

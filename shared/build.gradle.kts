@@ -77,6 +77,10 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        // Koin's graph check (verify) uses JVM reflection, so it runs only in the host tests.
+        getByName("androidHostTest").dependencies {
+            implementation(libs.koin.test)
+        }
     }
 }
 

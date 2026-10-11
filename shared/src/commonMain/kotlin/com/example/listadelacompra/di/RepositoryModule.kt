@@ -25,22 +25,26 @@ import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 import com.example.listadelacompra.domain.repository.ShoppingListRepository
 import com.example.listadelacompra.domain.repository.SupermarketRepository
 import com.example.listadelacompra.domain.repository.TransactionRunner
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single<ShoppingListRepository> { ShoppingListRepositoryImpl(get(), get()) }
-    single<ShoppingItemRepository> { ShoppingItemRepositoryImpl(get()) }
-    single<ItemRepository> { ItemRepositoryImpl(get(), get()) }
-    single<CategoryRepository> { CategoryRepositoryImpl(get()) }
-    single<SupermarketRepository> { SupermarketRepositoryImpl(get()) }
-    single { SettingsRepositoryImpl(get(), get()) }
-    single<AppearanceSettingsRepository> { get<SettingsRepositoryImpl>() }
-    single<ReminderSettingsRepository> { get<SettingsRepositoryImpl>() }
-    single<RecipeSettingsRepository> { get<SettingsRepositoryImpl>() }
-    single<InitialDataRepository> { get<SettingsRepositoryImpl>() }
-    single<BackupRepository> { BackupRepositoryImpl(get(), get()) }
-    single<DatabaseFileRepository> { DatabaseFileRepositoryImpl(get()) }
-    single<RecipeRepository> { RecipeRepositoryImpl(get(), get()) }
-    single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
-    single<TransactionRunner> { RoomTransactionRunner(get()) }
+    singleOf(::ShoppingListRepositoryImpl) { bind<ShoppingListRepository>() }
+    singleOf(::ShoppingItemRepositoryImpl) { bind<ShoppingItemRepository>() }
+    singleOf(::ItemRepositoryImpl) { bind<ItemRepository>() }
+    singleOf(::CategoryRepositoryImpl) { bind<CategoryRepository>() }
+    singleOf(::SupermarketRepositoryImpl) { bind<SupermarketRepository>() }
+    // Every setting lives in the same DataStore; each part of the app asks only for its own.
+    singleOf(::SettingsRepositoryImpl) {
+        bind<AppearanceSettingsRepository>()
+        bind<ReminderSettingsRepository>()
+        bind<RecipeSettingsRepository>()
+        bind<InitialDataRepository>()
+    }
+    singleOf(::BackupRepositoryImpl) { bind<BackupRepository>() }
+    singleOf(::DatabaseFileRepositoryImpl) { bind<DatabaseFileRepository>() }
+    singleOf(::RecipeRepositoryImpl) { bind<RecipeRepository>() }
+    singleOf(::MealPlanRepositoryImpl) { bind<MealPlanRepository>() }
+    singleOf(::RoomTransactionRunner) { bind<TransactionRunner>() }
 }
