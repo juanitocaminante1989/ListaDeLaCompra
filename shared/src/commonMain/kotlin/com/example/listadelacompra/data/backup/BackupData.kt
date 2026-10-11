@@ -17,7 +17,12 @@ data class BackupData(
     val listItems: List<BackupListItem> = emptyList(),
     val supermarkets: List<BackupSupermarket> = emptyList(),
     val supermarketItems: List<BackupSupermarketItem> = emptyList(),
-    val purchases: List<BackupPurchase> = emptyList()
+    val purchases: List<BackupPurchase> = emptyList(),
+    val recipes: List<BackupRecipe> = emptyList(),
+    val recipeIngredients: List<BackupRecipeIngredient> = emptyList(),
+    val mealPlan: List<BackupMealPlanEntry> = emptyList(),
+    val recurringMeals: List<BackupRecurringMeal> = emptyList(),
+    val recurringMealSkips: List<BackupRecurringMealSkip> = emptyList()
 ) {
     companion object {
         const val CURRENT_VERSION = 1
@@ -54,3 +59,33 @@ data class BackupSupermarketItem(val supermarketId: Long, val itemId: Long)
 
 @Serializable
 data class BackupPurchase(val id: Long, val itemId: Long, val listId: Long? = null, val purchasedAt: Long)
+
+@Serializable
+data class BackupRecipe(
+    val id: Long,
+    val name: String,
+    val instructions: String = "",
+    val prepMinutes: Int? = null,
+    val createdAt: Long
+)
+
+@Serializable
+data class BackupRecipeIngredient(val recipeId: Long, val itemId: Long, val quantity: Int)
+
+/** [date] is in days since 1970-01-01; [meal] is the name of a [com.example.listadelacompra.domain.model.MealType]. */
+@Serializable
+data class BackupMealPlanEntry(val id: Long, val date: Long, val meal: String, val recipeId: Long)
+
+/** [dayOfWeek] is ISO (1 Monday … 7 Sunday); dates are days since 1970-01-01. */
+@Serializable
+data class BackupRecurringMeal(
+    val id: Long,
+    val dayOfWeek: Int,
+    val meal: String,
+    val recipeId: Long,
+    val startDate: Long,
+    val endDate: Long? = null
+)
+
+@Serializable
+data class BackupRecurringMealSkip(val recurringId: Long, val date: Long)

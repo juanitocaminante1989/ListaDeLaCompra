@@ -10,7 +10,11 @@ import com.example.listadelacompra.presentation.catalog.CatalogScreen
 import com.example.listadelacompra.presentation.catalog.CatalogTab
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailScreen
 import com.example.listadelacompra.presentation.itemdetail.ItemDetailScreen
+import com.example.listadelacompra.presentation.missing.MissingIngredientsScreen
+import com.example.listadelacompra.presentation.recipedetail.RecipeDetailScreen
+import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
@@ -22,7 +26,10 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 onListClick = { listId, listName ->
                     navController.navigate(Screen.ShoppingListDetail(listId, listName))
                 },
-                onSettingsClick = { navController.navigate(Screen.Settings) }
+                onSettingsClick = { navController.navigate(Screen.Settings) },
+                onRecipeClick = { recipeId -> navController.navigate(Screen.RecipeDetail(recipeId)) },
+                onCreateRecipe = { navController.navigate(Screen.RecipeEditor()) },
+                onMissingClick = { weekStart -> navController.navigate(Screen.MissingIngredients(weekStart.toEpochDays())) }
             )
         }
 
@@ -49,6 +56,28 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
 
         composable<Screen.Settings> {
             SettingsScreen(onBackClick = { navController.popBackStack() })
+        }
+
+        composable<Screen.RecipeDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.RecipeDetail>()
+            RecipeDetailScreen(
+                recipeId = route.recipeId,
+                onBackClick = { navController.popBackStack() },
+                onEditClick = { recipeId -> navController.navigate(Screen.RecipeEditor(recipeId)) }
+            )
+        }
+
+        composable<Screen.RecipeEditor> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.RecipeEditor>()
+            RecipeEditorScreen(recipeId = route.recipeId, onBackClick = { navController.popBackStack() })
+        }
+
+        composable<Screen.MissingIngredients> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.MissingIngredients>()
+            MissingIngredientsScreen(
+                weekStart = LocalDate.fromEpochDays(route.weekStart),
+                onBackClick = { navController.popBackStack() }
+            )
         }
     }
 }

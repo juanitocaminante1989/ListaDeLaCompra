@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** Type-safe navigation routes; arguments are encoded by the navigation library on every platform. */
 sealed interface Screen {
-    /** Lists, categories, supermarkets and items, one tab each; [tab] is the name of the [CatalogTab] to open. */
+    /** The main screen with its tabs (lists, diet, recipes, items…); [tab] is the name of the [CatalogTab] to open. */
     @Serializable
     data class Catalog(val tab: String = CatalogTab.LISTS.name) : Screen
 
@@ -17,4 +17,15 @@ sealed interface Screen {
 
     @Serializable
     data object Settings : Screen
+
+    @Serializable
+    data class RecipeDetail(val recipeId: Long) : Screen
+
+    /** Creates a recipe when [recipeId] is 0, edits it otherwise. */
+    @Serializable
+    data class RecipeEditor(val recipeId: Long = 0) : Screen
+
+    /** What the diet of the week starting on [weekStart] (days since 1970-01-01) is missing. */
+    @Serializable
+    data class MissingIngredients(val weekStart: Long) : Screen
 }

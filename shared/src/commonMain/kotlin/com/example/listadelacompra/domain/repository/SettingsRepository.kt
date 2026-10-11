@@ -31,4 +31,11 @@ interface SettingsRepository {
      */
     suspend fun getNotifiedReminders(): Set<String>
     suspend fun setNotifiedReminders(keys: Set<String>)
+
+    /**
+     * The list the ingredients of recipes and of the diet are compared with, to know what is
+     * missing; null if the user never chose one. It may point to a list that no longer exists.
+     */
+    fun getReferenceListId(): Flow<Long?>
+    suspend fun setReferenceListId(id: Long)
 }

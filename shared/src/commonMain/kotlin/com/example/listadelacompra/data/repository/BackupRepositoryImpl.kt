@@ -7,6 +7,7 @@ import androidx.room.useWriterConnection
 import com.example.listadelacompra.data.backup.BackupData
 import com.example.listadelacompra.data.local.AppDatabase
 import com.example.listadelacompra.data.local.dao.BackupDao
+import com.example.listadelacompra.data.local.dao.BackupTables
 import com.example.listadelacompra.data.local.deleteFile
 import com.example.listadelacompra.data.local.temporaryFilePath
 import com.example.listadelacompra.data.mapper.toBackup
@@ -26,45 +27,47 @@ class BackupRepositoryImpl(
     }
 
     override suspend fun exportData(): String {
+        val tables = dao.getAll()
         val data = BackupData(
             exportedAt = Clock.System.now().toEpochMilliseconds(),
-            lists = dao.getLists().map { it.toBackup() },
-            categories = dao.getCategories().map { it.toBackup() },
-            items = dao.getItems().map { it.toBackup() },
-            listItems = dao.getListItems().map { it.toBackup() },
-            supermarkets = dao.getSupermarkets().map { it.toBackup() },
-            supermarketItems = dao.getSupermarketItems().map { it.toBackup() },
-            purchases = dao.getPurchases().map { it.toBackup() }
+            lists = tables.lists.map { it.toBackup() },
+            categories = tables.categories.map { it.toBackup() },
+            items = tables.items.map { it.toBackup() },
+            listItems = tables.listItems.map { it.toBackup() },
+            supermarkets = tables.supermarkets.map { it.toBackup() },
+            supermarketItems = tables.supermarketItems.map { it.toBackup() },
+            purchases = tables.purchases.map { it.toBackup() },
+            recipes = tables.recipes.map { it.toBackup() },
+            recipeIngredients = tables.recipeIngredients.map { it.toBackup() },
+            mealPlan = tables.mealPlan.map { it.toBackup() },
+            recurringMeals = tables.recurringMeals.map { it.toBackup() },
+            recurringMealSkips = tables.recurringMealSkips.map { it.toBackup() }
         )
         return json.encodeToString(BackupData.serializer(), data)
     }
 
     override suspend fun importData(content: String) {
-        val data = parse(content)
-        dao.replaceAll(
-            lists = data.lists.map { it.toEntity() },
-            categories = data.categories.map { it.toEntity() },
-            // Older files have no creation date for items; they existed at least when the file was exported.
-            items = data.items.map { it.toEntity(fallbackCreatedAt = data.exportedAt) },
-            listItems = data.listItems.map { it.toEntity() },
-            supermarkets = data.supermarkets.map { it.toEntity() },
-            supermarketItems = data.supermarketItems.map { it.toEntity() },
-            purchases = data.purchases.map { it.toEntity() }
-        )
+        dao.replaceAll(parse(content).toTables())
     }
 
-    override suspend fun importDataIfEmpty(content: String): Boolean {
-        val data = parse(content)
-        return dao.insertAllIfEmpty(
-            lists = data.lists.map { it.toEntity() },
-            categories = data.categories.map { it.toEntity() },
-            items = data.items.map { it.toEntity(fallbackCreatedAt = data.exportedAt) },
-            listItems = data.listItems.map { it.toEntity() },
-            supermarkets = data.supermarkets.map { it.toEntity() },
-            supermarketItems = data.supermarketItems.map { it.toEntity() },
-            purchases = data.purchases.map { it.toEntity() }
-        )
-    }
+    override suspend fun importDataIfEmpty(content: String): Boolean =
+        dao.insertAllIfEmpty(parse(content).toTables())
+
+    private fun BackupData.toTables() = BackupTables(
+        lists = lists.map { it.toEntity() },
+        categories = categories.map { it.toEntity() },
+        // Older files have no creation date for items; they existed at least when the file was exported.
+        items = items.map { it.toEntity(fallbackCreatedAt = exportedAt) },
+        listItems = listItems.map { it.toEntity() },
+        supermarkets = supermarkets.map { it.toEntity() },
+        supermarketItems = supermarketItems.map { it.toEntity() },
+        purchases = purchases.map { it.toEntity() },
+        recipes = recipes.map { it.toEntity() },
+        recipeIngredients = recipeIngredients.map { it.toEntity() },
+        mealPlan = mealPlan.map { it.toEntity() },
+        recurringMeals = recurringMeals.map { it.toEntity() },
+        recurringMealSkips = recurringMealSkips.map { it.toEntity() }
+    )
 
     private fun parse(content: String): BackupData {
         val data = json.decodeFromString(BackupData.serializer(), content)
@@ -136,7 +139,12 @@ class BackupRepositoryImpl(
             "list_items",
             "supermarkets",
             "supermarket_items",
-            "purchases"
+            "purchases",
+            "recipes",
+            "recipe_ingredients",
+            "meal_plan",
+            "meal_plan_recurring",
+            "meal_plan_recurring_skips"
         )
     }
 }

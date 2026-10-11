@@ -146,6 +146,17 @@ abstract class ShoppingItemDao {
         insertListItem(ListItemEntity(listId = listId, itemId = id, quantity = quantity))
     }
 
+    /**
+     * Adds each item of [quantities] to the list with its quantity. Items already in the list are
+     * left as they are.
+     */
+    @Transaction
+    open suspend fun addItemsToList(listId: Long, quantities: Map<Long, Int>) {
+        quantities.forEach { (itemId, quantity) ->
+            insertListItem(ListItemEntity(listId = listId, itemId = itemId, quantity = quantity))
+        }
+    }
+
     @Transaction
     open suspend fun updateInList(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) {
         updateItem(itemId, name, unit, categoryId)

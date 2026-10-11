@@ -55,6 +55,8 @@ private class FakeReminderSettingsRepository(var settings: NotificationSettings)
     override suspend fun setItemsViewMode(viewMode: ViewMode) = Unit
     override fun getLanguage(): StateFlow<AppLanguage> = MutableStateFlow(AppLanguage.SPANISH)
     override fun setLanguage(language: AppLanguage) = Unit
+    override fun getReferenceListId(): Flow<Long?> = emptyFlow()
+    override suspend fun setReferenceListId(id: Long) = Unit
     override suspend fun isInitialDataLoaded() = true
     override suspend fun setInitialDataLoaded() = Unit
 }

@@ -1,0 +1,169 @@
+package com.example.listadelacompra.presentation.mealplan
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.listadelacompra.domain.model.MealPlanEntry
+import com.example.listadelacompra.domain.model.MealType
+import com.example.listadelacompra.domain.model.Recipe
+import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.domain.recipe.IngredientStatus
+import com.example.listadelacompra.domain.recipe.ingredientNeeds
+import com.example.listadelacompra.domain.recipe.ingredientStatus
+import com.example.listadelacompra.domain.recipe.referenceList
+import com.example.listadelacompra.domain.recipe.startOfWeek
+import com.example.listadelacompra.domain.recipe.today
+import com.example.listadelacompra.domain.recipe.weekDays
+import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+
+/** A day of the week strip and how many recipes it has. */
+data class DaySummary(val date: LocalDate, val recipeCount: Int, val isToday: Boolean)
+
+/**
+ * A recipe planned for the selected day, through the diet [entry] (planned for that day or
+ * repeated every week). [missingCount] is how many of its ingredients are missing in the
+ * reference list, null without list.
+ */
+data class PlannedRecipe(val entry: MealPlanEntry, val recipe: Recipe, val missingCount: Int?)
+
+/** The recipes of one meal of the selected day. */
+data class MealSection(val meal: MealType, val recipes: List<PlannedRecipe>)
+
+data class MealPlanUiState(
+    val weekStart: LocalDate,
+    val selectedDate: LocalDate,
+    val days: List<DaySummary> = emptyList(),
+    /** Meals of the selected day that have recipes, in the order they happen. */
+    val sections: List<MealSection> = emptyList(),
+    val plannedCount: Int = 0,
+    val isCurrentWeek: Boolean = true,
+    /** The list the week's ingredients are compared with; null when there are no lists. */
+    val referenceList: ShoppingList? = null,
+    /** How many different items the week's recipes need that aren't in [referenceList]. */
+    val missingCount: Int = 0,
+    /** Every recipe, offered when adding recipes to a day. */
+    val recipes: List<Recipe> = emptyList(),
+    /** The days of this week each recipe is planned for, by recipe id. */
+    val plannedDates: Map<Long, List<LocalDate>> = emptyMap()
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MealPlanViewModel(
+    private val getMealPlan: GetMealPlanUseCase,
+    getRecipes: GetRecipesUseCase,
+    getShoppingLists: GetShoppingListsUseCase,
+    getAllShoppingItems: GetAllShoppingItemsUseCase,
+    getReferenceListId: GetReferenceListIdUseCase,
+    private val addToMealPlan: AddToMealPlanUseCase,
+    private val removeFromMealPlan: RemoveFromMealPlanUseCase,
+    private val stopRecurringMeal: StopRecurringMealUseCase
+) : ViewModel() {
+
+    private val today = today()
+    private val weekStart = MutableStateFlow(today.startOfWeek())
+    private val selectedDate = MutableStateFlow(today)
+
+    private val entries = weekStart.flatMapLatest { getMealPlan(it) }
+
+    private val reference = combine(getShoppingLists(), getReferenceListId(), getAllShoppingItems()) { lists, savedId, items ->
+        val list = referenceList(lists, savedId)
+        list to items.filter { it.listId == list?.id }
+    }
+
+    val uiState: StateFlow<MealPlanUiState> = combine(
+        weekStart,
+        selectedDate,
+        entries,
+        getRecipes(),
+        reference
+    ) { start, selected, weekEntries, recipes, (list, listItems) ->
+        val recipesById = recipes.associateBy { it.id }
+        // Entries of recipes still loading or just deleted are left out.
+        val planned = weekEntries.filter { it.recipeId in recipesById }
+        val itemsInList = listItems.associateBy { it.id }
+        fun Recipe.missingCount() = if (list == null) {
+            null
+        } else {
+            ingredients.count { ingredientStatus(it.itemId, itemsInList) == IngredientStatus.MISSING }
+        }
+        val dayEntries = planned.filter { it.date == selected }
+        MealPlanUiState(
+            weekStart = start,
+            selectedDate = selected,
+            days = start.weekDays().map { day ->
+                DaySummary(day, planned.count { it.date == day }, isToday = day == today)
+            },
+            sections = MealType.entries.mapNotNull { meal ->
+                dayEntries
+                    .filter { it.meal == meal }
+                    .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).missingCount()) }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { MealSection(meal, it) }
+            },
+            plannedCount = planned.size,
+            isCurrentWeek = start == today.startOfWeek(),
+            referenceList = list,
+            missingCount = ingredientNeeds(planned, recipes, listItems).count { it.status == IngredientStatus.MISSING },
+            recipes = recipes,
+            plannedDates = planned.groupBy({ it.recipeId }, { it.date })
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        MealPlanUiState(weekStart = today.startOfWeek(), selectedDate = today)
+    )
+
+    fun selectDate(date: LocalDate) {
+        selectedDate.value = date
+    }
+
+    fun previousWeek() = showWeek(weekStart.value.minus(DatePeriod(days = 7)))
+
+    fun nextWeek() = showWeek(weekStart.value.plus(DatePeriod(days = 7)))
+
+    fun currentWeek() = showWeek(today.startOfWeek())
+
+    /** Shows the week starting on [start], selecting today if it is in it and its Monday otherwise. */
+    private fun showWeek(start: LocalDate) {
+        weekStart.value = start
+        selectedDate.value = if (today.startOfWeek() == start) today else start
+    }
+
+    /**
+     * Plans the recipes [recipeIds] for the [meal] of the selected day; with [repeatWeekly], for
+     * that meal of the same day of every week from then on.
+     */
+    fun addRecipes(meal: MealType, recipeIds: Set<Long>, repeatWeekly: Boolean) {
+        val date = selectedDate.value
+        viewModelScope.launch { addToMealPlan(date, meal, recipeIds, repeatWeekly) }
+    }
+
+    /** Takes [entry] out of its day; a recurring one keeps repeating on the other weeks. */
+    fun removeEntry(entry: MealPlanEntry) {
+        viewModelScope.launch { removeFromMealPlan(entry) }
+    }
+
+    /** Stops repeating the recurring [entry] from its day on; the weeks before keep it. */
+    fun stopRepeating(entry: MealPlanEntry) {
+        val recurringId = entry.recurringId ?: return
+        viewModelScope.launch { stopRecurringMeal(recurringId, entry.date) }
+    }
+}

@@ -32,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +73,9 @@ private const val MAX_SUGGESTIONS = 5
  * With [suggestions], typing a name offers matching existing items to pick instead.
  * [showQuantity] is false outside a list, where there is no quantity to set; [lists], when not
  * empty, adds chips to choose which lists the item is in; [supermarkets] does the same for the
- * supermarkets where it can be bought.
+ * supermarkets where it can be bought. With [keepExistingItemDetails], once the name is that of an
+ * existing item (picked or typed) its category and supermarkets aren't asked again: the item keeps
+ * its own.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -89,6 +92,7 @@ fun ItemSheet(
     supermarkets: List<Supermarket> = emptyList(),
     initialSupermarketIds: Set<Long> = emptySet(),
     suggestions: List<Item> = emptyList(),
+    keepExistingItemDetails: Boolean = false,
     onConfirm: (ItemInput) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -99,6 +103,21 @@ fun ItemSheet(
     var listIds by remember { mutableStateOf(initialListIds) }
     var supermarketIds by remember { mutableStateOf(initialSupermarketIds) }
     var pickedItemId by remember { mutableStateOf<Long?>(null) }
+
+    // The existing item the name stands for, when its details are kept.
+    val existingItem = if (keepExistingItemDetails) {
+        suggestions.firstOrNull { it.id == pickedItemId }
+            ?: suggestions.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+    } else {
+        null
+    }
+    // A name typed in full instead of picked takes the unit of its item too; reopening the sheet
+    // with its initial name keeps the unit it was given.
+    LaunchedEffect(existingItem?.id) {
+        if (existingItem != null && pickedItemId == null && !name.trim().equals(initialName, ignoreCase = true)) {
+            unit = existingItem.unit
+        }
+    }
 
     val quantity = if (showQuantity) quantityText.toIntOrNull() else 1
     val isValid = name.isNotBlank() && quantity != null && quantity > 0
@@ -127,10 +146,14 @@ fun ItemSheet(
                 pickedItemId = null
             },
             label = { Text(stringResource(Res.string.item_name_hint)) },
-            supportingText = if (pickedItemId != null) {
-                { Text(stringResource(Res.string.item_existing_picked)) }
-            } else {
-                null
+            supportingText = when {
+                existingItem != null -> {
+                    { Text(stringResource(Res.string.item_existing_keeps_details)) }
+                }
+                pickedItemId != null -> {
+                    { Text(stringResource(Res.string.item_existing_picked)) }
+                }
+                else -> null
             },
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
@@ -208,7 +231,7 @@ fun ItemSheet(
             }
         }
 
-        Section(stringResource(Res.string.item_category_hint)) {
+        if (existingItem == null) Section(stringResource(Res.string.item_category_hint)) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -235,7 +258,7 @@ fun ItemSheet(
             }
         }
 
-        if (supermarkets.isNotEmpty()) {
+        if (supermarkets.isNotEmpty() && existingItem == null) {
             val allSupermarkets = supermarkets.all { it.id in supermarketIds }
             Section(
                 label = stringResource(Res.string.item_supermarkets_hint),
@@ -269,7 +292,14 @@ fun ItemSheet(
         SheetButtons(
             confirmLabel = stringResource(Res.string.accept),
             onConfirm = {
-                onConfirm(ItemInput(name.trim(), quantity ?: 0, unit, categoryId, listIds, supermarketIds, pickedItemId))
+                val input = ItemInput(name.trim(), quantity ?: 0, unit, categoryId, listIds, supermarketIds, pickedItemId)
+                onConfirm(
+                    if (existingItem != null) {
+                        input.copy(categoryId = existingItem.categoryId, supermarketIds = emptySet(), existingItemId = existingItem.id)
+                    } else {
+                        input
+                    }
+                )
             },
             onDismiss = onDismiss,
             confirmEnabled = isValid

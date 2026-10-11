@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material.icons.outlined.Storefront
@@ -32,30 +34,47 @@ import com.example.listadelacompra.presentation.catalog.components.AppDrawerCont
 import com.example.listadelacompra.presentation.categories.CategoriesTab
 import com.example.listadelacompra.presentation.items.AllItemsTab
 import com.example.listadelacompra.presentation.lists.ShoppingListsTab
+import com.example.listadelacompra.presentation.mealplan.MealPlanTab
+import com.example.listadelacompra.presentation.recipes.RecipesTab
 import com.example.listadelacompra.presentation.supermarkets.SupermarketsTab
 import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
-/** The tabs of the catalogue screen, in the order the tab bar shows them. */
-enum class CatalogTab(val icon: ImageVector, val label: StringResource, val createLabel: StringResource) {
+/**
+ * The tabs of the catalogue screen. Those [inBottomBar] are in the tab bar, in this order; the
+ * rest are opened from the side menu.
+ */
+enum class CatalogTab(
+    val icon: ImageVector,
+    val label: StringResource,
+    val createLabel: StringResource,
+    val inBottomBar: Boolean = true
+) {
     LISTS(Icons.AutoMirrored.Outlined.FormatListBulleted, Res.string.tab_lists, Res.string.create_list_title),
-    CATEGORIES(Icons.Outlined.Sell, Res.string.tab_categories, Res.string.create_category_title),
-    SUPERMARKETS(Icons.Outlined.Storefront, Res.string.tab_supermarkets, Res.string.create_supermarket_title),
-    ITEMS(Icons.Outlined.ShoppingBasket, Res.string.tab_items, Res.string.add_item_title)
+    MEAL_PLAN(Icons.Outlined.CalendarMonth, Res.string.tab_meal_plan, Res.string.add_recipe_to_day),
+    RECIPES(Icons.Outlined.RestaurantMenu, Res.string.tab_recipes, Res.string.create_recipe_title),
+    ITEMS(Icons.Outlined.ShoppingBasket, Res.string.tab_items, Res.string.add_item_title),
+    CATEGORIES(Icons.Outlined.Sell, Res.string.tab_categories, Res.string.create_category_title, inBottomBar = false),
+    SUPERMARKETS(Icons.Outlined.Storefront, Res.string.tab_supermarkets, Res.string.create_supermarket_title, inBottomBar = false)
 }
 
 /**
- * The main screen: shopping lists, categories, supermarkets and items, one tab each. The create
- * button creates whatever the current tab shows; each tab opens its own creation sheet. The menu
- * button of every tab opens the side menu with the settings.
+ * The main screen: shopping lists, the weekly diet, recipes and items in the tab bar, and
+ * categories and supermarkets from the side menu. The create button creates whatever the current
+ * tab shows; each tab opens its own creation sheet or screen. The menu button of every tab opens
+ * the side menu.
  */
 @Composable
 fun CatalogScreen(
     initialTab: CatalogTab,
     onListClick: (Long, String) -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onRecipeClick: (Long) -> Unit,
+    onCreateRecipe: () -> Unit,
+    onMissingClick: (LocalDate) -> Unit
 ) {
     var tabIndex by rememberSaveable { mutableIntStateOf(initialTab.ordinal) }
     val tab = CatalogTab.entries[tabIndex]
@@ -70,6 +89,11 @@ fun CatalogScreen(
         drawerState = drawerState,
         drawerContent = {
             AppDrawerContent(
+                currentTab = tab,
+                onTabClick = { selected ->
+                    coroutineScope.launch { drawerState.close() }
+                    tabIndex = selected.ordinal
+                },
                 onSettingsClick = {
                     coroutineScope.launch { drawerState.close() }
                     onSettingsClick()
@@ -90,7 +114,7 @@ fun CatalogScreen(
             },
             bottomBar = {
                 NavigationBar(containerColor = colors.surfaceContainerLow) {
-                    CatalogTab.entries.forEach { entry ->
+                    CatalogTab.entries.filter { it.inBottomBar }.forEach { entry ->
                         NavigationBarItem(
                             selected = entry == tab,
                             onClick = { tabIndex = entry.ordinal },
@@ -110,6 +134,23 @@ fun CatalogScreen(
             val onCreatingHandled = { creatingTab = null }
             when (tab) {
                 CatalogTab.LISTS -> ShoppingListsTab(onMenuClick, creating, onCreatingHandled, modifier, onListClick)
+                CatalogTab.MEAL_PLAN -> MealPlanTab(
+                    onMenuClick = onMenuClick,
+                    creating = creating,
+                    onCreatingHandled = onCreatingHandled,
+                    onRecipeClick = onRecipeClick,
+                    onCreateRecipe = onCreateRecipe,
+                    onMissingClick = onMissingClick,
+                    modifier = modifier
+                )
+                CatalogTab.RECIPES -> RecipesTab(
+                    onMenuClick = onMenuClick,
+                    creating = creating,
+                    onCreatingHandled = onCreatingHandled,
+                    onRecipeClick = onRecipeClick,
+                    onCreateRecipe = onCreateRecipe,
+                    modifier = modifier
+                )
                 CatalogTab.CATEGORIES -> CategoriesTab(onMenuClick, creating, onCreatingHandled, modifier)
                 CatalogTab.SUPERMARKETS -> SupermarketsTab(onMenuClick, creating, onCreatingHandled, modifier)
                 CatalogTab.ITEMS -> AllItemsTab(onMenuClick, creating, onCreatingHandled, modifier)

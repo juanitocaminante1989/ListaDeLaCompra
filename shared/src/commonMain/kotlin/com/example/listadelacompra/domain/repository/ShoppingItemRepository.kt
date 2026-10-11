@@ -11,6 +11,8 @@ interface ShoppingItemRepository {
     fun getAllShoppingItems(): Flow<List<ShoppingItem>>
     /** Adds the existing item [itemId] to the list, or creates a new one if it is null. */
     suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
+    /** Adds each item of [quantities] (item id to quantity) to the list; those already in it are left as they are. */
+    suspend fun addItemsToList(listId: Long, quantities: Map<Long, Int>)
     suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
     /** Marking an item as bought records a purchase of it; unmarking keeps the records. */
     suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean)

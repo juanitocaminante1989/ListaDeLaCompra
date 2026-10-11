@@ -22,6 +22,9 @@ class ShoppingItemRepositoryImpl(
     override suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
         dao.addToList(listId, itemId, name, quantity, unit, categoryId, Clock.System.now().toEpochMilliseconds())
 
+    override suspend fun addItemsToList(listId: Long, quantities: Map<Long, Int>) =
+        dao.addItemsToList(listId, quantities)
+
     override suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
         dao.updateInList(listId, itemId, name, quantity, unit, categoryId)
 

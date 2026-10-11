@@ -9,6 +9,7 @@ import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.DeleteCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.category.RenameCategoryUseCase
+import com.example.listadelacompra.domain.usecase.item.AddItemsToListUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
@@ -23,6 +24,15 @@ import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemChecked
 import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
+import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SetReferenceListIdUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
@@ -57,6 +67,7 @@ val useCaseModule = module {
     factory { ToggleShoppingItemCheckedUseCase(get()) }
     factory { SetAllShoppingItemsCheckedUseCase(get()) }
     factory { RemoveShoppingItemUseCase(get()) }
+    factory { AddItemsToListUseCase(get()) }
 
     factory { GetItemsUseCase(get()) }
     factory { CreateItemUseCase(get()) }
@@ -74,6 +85,17 @@ val useCaseModule = module {
     factory { CreateSupermarketUseCase(get()) }
     factory { UpdateSupermarketUseCase(get()) }
     factory { DeleteSupermarketUseCase(get()) }
+
+    factory { GetRecipesUseCase(get()) }
+    factory { SaveRecipeUseCase(get()) }
+    factory { DeleteRecipeUseCase(get()) }
+    factory { GetReferenceListIdUseCase(get()) }
+    factory { SetReferenceListIdUseCase(get()) }
+
+    factory { GetMealPlanUseCase(get()) }
+    factory { AddToMealPlanUseCase(get()) }
+    factory { RemoveFromMealPlanUseCase(get()) }
+    factory { StopRecurringMealUseCase(get()) }
 
     factory { GetThemeModeUseCase(get()) }
     factory { SetThemeModeUseCase(get()) }

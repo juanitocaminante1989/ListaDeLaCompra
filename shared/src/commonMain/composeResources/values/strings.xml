@@ -224,4 +224,163 @@
         <item quantity="one">Sueles comprarlo cada %1$d día</item>
         <item quantity="other">Sueles comprarlo cada %1$d días</item>
     </plurals>
+
+    <string name="tab_meal_plan">Dieta</string>
+    <string name="tab_recipes">Recetas</string>
+    <string name="add_recipe_to_day">Añadir receta</string>
+    <string name="create_recipe_title">Nueva receta</string>
+    <string name="edit_recipe_title">Editar receta</string>
+
+    <string-array name="months_short">
+        <item>ene</item><item>feb</item><item>mar</item><item>abr</item><item>may</item><item>jun</item>
+        <item>jul</item><item>ago</item><item>sep</item><item>oct</item><item>nov</item><item>dic</item>
+    </string-array>
+    <string-array name="days_short">
+        <item>L</item><item>M</item><item>X</item><item>J</item><item>V</item><item>S</item><item>D</item>
+    </string-array>
+    <string-array name="days_long">
+        <item>Lunes</item><item>Martes</item><item>Miércoles</item><item>Jueves</item><item>Viernes</item><item>Sábado</item><item>Domingo</item>
+    </string-array>
+    <string name="week_range_same_month">%1$d – %2$d %3$s</string>
+    <string name="week_range">%1$d %2$s – %3$d %4$s</string>
+
+    <string name="meal_breakfast">Desayuno</string>
+    <string name="meal_lunch">Comida</string>
+    <string name="meal_snack">Merienda</string>
+    <string name="meal_dinner">Cena</string>
+
+    <string name="meal_plan_title">Dieta semanal</string>
+    <string name="meal_plan_summary">%1$s · %2$s</string>
+    <plurals name="planned_recipe_count">
+        <item quantity="one">%1$d receta planificada</item>
+        <item quantity="other">%1$d recetas planificadas</item>
+    </plurals>
+    <string name="this_week">Esta semana</string>
+    <string name="previous_week">Semana anterior</string>
+    <string name="next_week">Semana siguiente</string>
+    <string name="day_description">%1$s %2$d, %3$s</string>
+    <plurals name="missing_items_title">
+        <item quantity="one">Falta %1$d elemento</item>
+        <item quantity="other">Faltan %1$d elementos</item>
+    </plurals>
+    <string name="missing_items_subtitle">para las recetas de la semana · %1$s</string>
+    <string name="nothing_missing_title">Tienes todo para la semana</string>
+    <string name="day_empty">No hay recetas para este día</string>
+    <string name="remove_from_day">Quitar del día</string>
+    <string name="see_recipe">Ver receta</string>
+
+    <plurals name="recipe_count">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <plurals name="ingredient_count">
+        <item quantity="one">%1$d ingrediente</item>
+        <item quantity="other">%1$d ingredientes</item>
+    </plurals>
+    <plurals name="minutes_short">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <string name="recipe_meta">%1$s · %2$s</string>
+    <plurals name="missing_count_short">
+        <item quantity="one">Falta %1$d</item>
+        <item quantity="other">Faltan %1$d</item>
+    </plurals>
+    <string name="have_everything_short">Lo tienes todo</string>
+
+    <string name="add_recipes_title">Añadir recetas</string>
+    <string name="add_recipes_subtitle">%1$s %2$d · puedes elegir varias recetas a la vez</string>
+    <string name="meal_label">Momento del día</string>
+    <string name="search_recipes_hint">Buscar receta</string>
+    <plurals name="add_recipes_action">
+        <item quantity="one">Añadir %1$d receta</item>
+        <item quantity="other">Añadir %1$d recetas</item>
+    </plurals>
+    <string name="add_recipes_none_selected">Añadir</string>
+    <string name="no_recipes_yet">Todavía no tienes recetas</string>
+    <string name="create_recipe_action">Crear receta</string>
+    <string name="recipe_planned_days">Esta semana: %1$s</string>
+
+    <string name="recipes_title">Recetas</string>
+    <string name="recipes_summary">%1$s · %2$d en la dieta de esta semana</string>
+    <string name="filter_all_recipes">Todas</string>
+    <string name="filter_in_meal_plan">En la dieta</string>
+    <string name="filter_have_everything">Lo tengo todo</string>
+    <string name="filter_quick">Rápidas</string>
+    <string name="no_recipes_match_filters">Ninguna receta coincide con los filtros</string>
+
+    <string name="plan_recipe">Planificar</string>
+    <string name="edit_recipe">Editar receta</string>
+    <string name="delete_recipe">Borrar receta</string>
+    <string name="ingredients_title">Ingredientes</string>
+    <string name="list_label">Lista: %1$s</string>
+    <string name="status_missing">Falta</string>
+    <string name="status_in_list">En lista</string>
+    <string name="status_bought">Comprado</string>
+    <string name="preparation_title">Preparación</string>
+    <string name="no_instructions">Todavía no has escrito la elaboración</string>
+    <string name="no_ingredients">Esta receta no tiene ingredientes</string>
+    <plurals name="missing_ingredients_footer">
+        <item quantity="one">Falta %1$d ingrediente</item>
+        <item quantity="other">Faltan %1$d ingredientes</item>
+    </plurals>
+    <string name="in_list_name">en %1$s</string>
+    <string name="add_to_list">Añadir a la lista</string>
+    <string name="delete_recipe_title">Borrar receta</string>
+    <string name="delete_recipe_message">¿Seguro que quieres borrar la receta "%1$s"? También se quitará de la dieta.</string>
+    <string name="plan_recipe_title">Planificar receta</string>
+    <string name="day_label">Día</string>
+    <string name="plan_recipe_action">Añadir a la dieta</string>
+    <string name="planned_on">%1$s · %2$s</string>
+    <string name="no_lists_hint">Crea una lista de la compra para ver lo que te falta</string>
+
+    <string name="add_to_list_title">Añadir a una lista</string>
+    <string name="add_to_list_subtitle">Ingredientes de %1$s</string>
+    <string name="shopping_list_label">Lista de la compra</string>
+    <string name="missing_in_list">Faltan en %1$s</string>
+    <string name="already_in_list_or_bought">Ya en la lista o comprado · %1$d</string>
+    <plurals name="add_items_action">
+        <item quantity="one">Añadir %1$d elemento</item>
+        <item quantity="other">Añadir %1$d elementos</item>
+    </plurals>
+    <string name="nothing_missing_in_list">No falta nada en esta lista</string>
+
+    <string name="missing_title">Lo que falta</string>
+    <string name="missing_subtitle">Ingredientes de las recetas del %1$s</string>
+    <string name="compare_with_list">Comparar con la lista</string>
+    <string name="tab_missing">Faltan · %1$d</string>
+    <string name="tab_in_list">En lista · %1$d</string>
+    <string name="tab_bought">Comprado · %1$d</string>
+    <plurals name="add_items_to_list_action">
+        <item quantity="one">Añadir %1$d elemento a %2$s</item>
+        <item quantity="other">Añadir %1$d elementos a %2$s</item>
+    </plurals>
+    <string name="quantities_summed_hint">Las cantidades se suman entre las recetas de la semana</string>
+    <string name="no_missing_ingredients">No falta nada para esta semana</string>
+    <string name="no_in_list_ingredients">Ningún ingrediente está en la lista pendiente de comprar</string>
+    <string name="no_bought_ingredients">Todavía no has comprado ningún ingrediente</string>
+    <string name="meal_plan_empty_week">No hay recetas en la dieta de esta semana</string>
+    <string name="need_source">%1$s (%2$s)</string>
+
+    <string name="recipe_name_hint">Nombre de la receta</string>
+    <string name="prep_time_hint">Tiempo de elaboración (min)</string>
+    <string name="add_ingredient">Añadir ingrediente</string>
+    <string name="add_ingredient_title">Nuevo ingrediente</string>
+    <string name="edit_ingredient_title">Editar ingrediente</string>
+    <string name="remove_ingredient">Quitar ingrediente</string>
+    <string name="instructions_hint">Elaboración</string>
+    <string name="instructions_placeholder">Escribe los pasos de la receta</string>
+    <string name="save_recipe">Guardar receta</string>
+    <string name="new_item_tag">Elemento nuevo</string>
+    <string name="repeat_weekly">Repetir todas las semanas</string>
+    <string-array name="days_every">
+        <item>Todos los lunes</item><item>Todos los martes</item><item>Todos los miércoles</item><item>Todos los jueves</item><item>Todos los viernes</item><item>Todos los sábados</item><item>Todos los domingos</item>
+    </string-array>
+    <string name="remove_only_this_day">Quitar solo este día</string>
+    <string name="stop_repeating">Dejar de repetir</string>
+    <string name="mark_as_bought">Marcar como comprado</string>
+    <string name="mark_as_not_bought">Marcar como no comprado</string>
+    <string name="status_in_list_label">Estado en %1$s</string>
+    <string name="missing_will_be_added_bought">No está en %1$s: se añadirá a la lista ya marcado como comprado.</string>
+    <string name="item_existing_keeps_details">Elemento existente: conserva su categoría y supermercados</string>
 </resources>
