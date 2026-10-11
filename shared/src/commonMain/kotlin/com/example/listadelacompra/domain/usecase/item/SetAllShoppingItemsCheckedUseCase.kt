@@ -13,11 +13,11 @@ class SetAllShoppingItemsCheckedUseCase(
     private val shoppingItemRepository: ShoppingItemRepository,
     private val itemRepository: ItemRepository,
     private val transaction: TransactionRunner,
-    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() }
+    private val clock: Clock
 ) {
     suspend operator fun invoke(listId: Long, isChecked: Boolean) = transaction.run {
         if (isChecked) {
-            val purchasedAt = now()
+            val purchasedAt = clock.now().toEpochMilliseconds()
             shoppingItemRepository.getCheckedStates(listId)
                 .filterValues { checked -> !checked }
                 .keys

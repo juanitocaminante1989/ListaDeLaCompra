@@ -23,10 +23,10 @@ val viewModelModule = module {
     viewModel { CategoriesViewModel(get(), get(), get(), get(), get()) }
     viewModel { AllItemsViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SupermarketsViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { MealPlanViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { RecipesViewModel(get(), get(), get(), get(), get()) }
-    viewModel { (recipeId: Long) -> RecipeDetailViewModel(recipeId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MealPlanViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { RecipesViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { (recipeId: Long) -> RecipeDetailViewModel(recipeId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { (recipeId: Long) -> RecipeEditorViewModel(recipeId, get(), get(), get(), get(), get()) }
     viewModel { (weekStart: LocalDate) -> MissingIngredientsViewModel(weekStart, get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

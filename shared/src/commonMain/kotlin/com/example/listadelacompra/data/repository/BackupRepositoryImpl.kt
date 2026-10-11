@@ -10,7 +10,8 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
 class BackupRepositoryImpl(
-    private val dao: BackupDao
+    private val dao: BackupDao,
+    private val clock: Clock
 ) : BackupRepository {
 
     private val json = Json {
@@ -21,7 +22,7 @@ class BackupRepositoryImpl(
     override suspend fun exportData(): String {
         val tables = dao.getAll()
         val data = BackupData(
-            exportedAt = Clock.System.now().toEpochMilliseconds(),
+            exportedAt = clock.now().toEpochMilliseconds(),
             lists = tables.lists.map { it.toBackup() },
             categories = tables.categories.map { it.toBackup() },
             items = tables.items.map { it.toBackup() },

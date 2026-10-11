@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
 class ItemRepositoryImpl(
-    private val dao: ShoppingItemDao
+    private val dao: ShoppingItemDao,
+    private val clock: Clock
 ) : ItemRepository {
 
     override fun getItems(): Flow<List<Item>> =
@@ -44,7 +45,7 @@ class ItemRepositoryImpl(
         dao.deletePurchase(id)
 
     override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
-        dao.createItem(name, unit, categoryId, listIds, supermarketIds, Clock.System.now().toEpochMilliseconds())
+        dao.createItem(name, unit, categoryId, listIds, supermarketIds, clock.now().toEpochMilliseconds())
 
     override suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
         dao.updateItemAndLists(id, name, unit, categoryId, listIds, supermarketIds)

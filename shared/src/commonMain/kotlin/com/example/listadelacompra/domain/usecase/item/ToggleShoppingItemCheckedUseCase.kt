@@ -13,12 +13,12 @@ class ToggleShoppingItemCheckedUseCase(
     private val shoppingItemRepository: ShoppingItemRepository,
     private val itemRepository: ItemRepository,
     private val transaction: TransactionRunner,
-    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() }
+    private val clock: Clock
 ) {
     suspend operator fun invoke(listId: Long, itemId: Long, isChecked: Boolean) = transaction.run {
         // Only a change from not bought counts, so marking it twice doesn't record two purchases.
         if (isChecked && shoppingItemRepository.getCheckedStates(listId)[itemId] == false) {
-            itemRepository.addPurchase(itemId, listId, now())
+            itemRepository.addPurchase(itemId, listId, clock.now().toEpochMilliseconds())
         }
         shoppingItemRepository.setShoppingItemChecked(listId, itemId, isChecked)
     }

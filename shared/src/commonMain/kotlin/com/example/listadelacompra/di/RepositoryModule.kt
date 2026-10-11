@@ -28,9 +28,9 @@ import com.example.listadelacompra.domain.repository.TransactionRunner
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single<ShoppingListRepository> { ShoppingListRepositoryImpl(get()) }
+    single<ShoppingListRepository> { ShoppingListRepositoryImpl(get(), get()) }
     single<ShoppingItemRepository> { ShoppingItemRepositoryImpl(get()) }
-    single<ItemRepository> { ItemRepositoryImpl(get()) }
+    single<ItemRepository> { ItemRepositoryImpl(get(), get()) }
     single<CategoryRepository> { CategoryRepositoryImpl(get()) }
     single<SupermarketRepository> { SupermarketRepositoryImpl(get()) }
     single { SettingsRepositoryImpl(get(), get()) }
@@ -38,9 +38,9 @@ val repositoryModule = module {
     single<ReminderSettingsRepository> { get<SettingsRepositoryImpl>() }
     single<RecipeSettingsRepository> { get<SettingsRepositoryImpl>() }
     single<InitialDataRepository> { get<SettingsRepositoryImpl>() }
-    single<BackupRepository> { BackupRepositoryImpl(get()) }
+    single<BackupRepository> { BackupRepositoryImpl(get(), get()) }
     single<DatabaseFileRepository> { DatabaseFileRepositoryImpl(get()) }
-    single<RecipeRepository> { RecipeRepositoryImpl(get()) }
+    single<RecipeRepository> { RecipeRepositoryImpl(get(), get()) }
     single<MealPlanRepository> { MealPlanRepositoryImpl(get()) }
     single<TransactionRunner> { RoomTransactionRunner(get()) }
 }

@@ -64,8 +64,8 @@ val useCaseModule = module {
     factory { GetAllShoppingItemsUseCase(get()) }
     factory { AddShoppingItemUseCase(get(), get(), get()) }
     factory { UpdateShoppingItemUseCase(get()) }
-    factory { ToggleShoppingItemCheckedUseCase(get(), get(), get()) }
-    factory { SetAllShoppingItemsCheckedUseCase(get(), get(), get()) }
+    factory { ToggleShoppingItemCheckedUseCase(get(), get(), get(), get()) }
+    factory { SetAllShoppingItemsCheckedUseCase(get(), get(), get(), get()) }
     factory { RemoveShoppingItemUseCase(get()) }
     factory { AddItemsToListUseCase(get()) }
 
@@ -108,7 +108,7 @@ val useCaseModule = module {
     factory { SetNotificationsEnabledUseCase(get(), get()) }
     factory { SetNotificationPurchaseCountUseCase(get()) }
     factory { SyncReminderScheduleUseCase(get(), get()) }
-    factory { TakeDueRemindersUseCase(get(), get()) }
+    factory { TakeDueRemindersUseCase(get(), get(), get()) }
 
     factory { ExportDataUseCase(get()) }
     factory { ImportDataUseCase(get()) }

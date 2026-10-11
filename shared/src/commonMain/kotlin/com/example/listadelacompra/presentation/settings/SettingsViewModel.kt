@@ -38,7 +38,8 @@ class SettingsViewModel(
     private val importDatabase: ImportDatabaseUseCase,
     getNotificationSettings: GetNotificationSettingsUseCase,
     private val setNotificationsEnabled: SetNotificationsEnabledUseCase,
-    private val setNotificationPurchaseCount: SetNotificationPurchaseCountUseCase
+    private val setNotificationPurchaseCount: SetNotificationPurchaseCountUseCase,
+    private val clock: Clock
 ) : ViewModel() {
 
     private val _backupState = MutableStateFlow(BackupUiState())
@@ -176,7 +177,7 @@ class SettingsViewModel(
     }
 
     private fun exportFileName(extension: String = "json"): String {
-        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         return "lista-de-la-compra-$today.$extension"
     }
 }

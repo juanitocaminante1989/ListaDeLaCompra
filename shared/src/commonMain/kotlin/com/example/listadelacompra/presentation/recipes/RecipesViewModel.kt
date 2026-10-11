@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 
 /** Recipes that take at most this long count as quick. */
 const val QUICK_RECIPE_MINUTES = 30
@@ -53,7 +54,8 @@ class RecipesViewModel(
     getMealPlan: GetMealPlanUseCase,
     getShoppingLists: GetShoppingListsUseCase,
     getAllShoppingItems: GetAllShoppingItemsUseCase,
-    getReferenceListId: GetReferenceListIdUseCase
+    getReferenceListId: GetReferenceListIdUseCase,
+    clock: Clock
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -64,7 +66,7 @@ class RecipesViewModel(
         items.filter { it.listId == list.id }.associateBy { it.id }
     }
 
-    private val entries = combine(getRecipes(), getMealPlan(today().startOfWeek()), referenceItems) { recipes, plan, itemsInList ->
+    private val entries = combine(getRecipes(), getMealPlan(clock.today().startOfWeek()), referenceItems) { recipes, plan, itemsInList ->
         val plannedDates = plan.groupBy({ it.recipeId }, { it.date })
         recipes.map { recipe ->
             RecipeEntry(

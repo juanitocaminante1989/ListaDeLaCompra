@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
+import com.example.listadelacompra.domain.usecase.fakes.FakeClock
 import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -54,8 +55,13 @@ class TakeDueRemindersUseCaseTest {
     private val oats = Item(id = 1, name = "Avena")
     private val items = FakeItemRepository(listOf(oats))
     private val settings = FakeReminderSettingsRepository(NotificationSettings(enabled = true, purchaseCount = 5))
-    private var today = 0L
-    private val takeDueReminders = TakeDueRemindersUseCase(items, settings) { today * DAY }
+    private val clock = FakeClock()
+    private var today: Long
+        get() = clock.millis / DAY
+        set(day) {
+            clock.millis = day * DAY
+        }
+    private val takeDueReminders = TakeDueRemindersUseCase(items, settings, clock)
 
     init {
         // Bought every two weeks: due again on day 42.

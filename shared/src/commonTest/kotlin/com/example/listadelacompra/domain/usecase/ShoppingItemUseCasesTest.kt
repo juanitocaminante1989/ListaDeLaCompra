@@ -2,6 +2,7 @@ package com.example.listadelacompra.domain.usecase
 
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.usecase.fakes.DirectTransactionRunner
+import com.example.listadelacompra.domain.usecase.fakes.FakeClock
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
 import com.example.listadelacompra.domain.usecase.fakes.ListEntry
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
@@ -73,7 +74,7 @@ class AddShoppingItemUseCaseTest {
 class ToggleShoppingItemCheckedUseCaseTest {
 
     private val store = InMemoryItems()
-    private val toggle = ToggleShoppingItemCheckedUseCase(store, store, DirectTransactionRunner) { NOW }
+    private val toggle = ToggleShoppingItemCheckedUseCase(store, store, DirectTransactionRunner, FakeClock(NOW))
 
     @Test
     fun `marking an item as bought records a purchase`() = runTest {
@@ -121,7 +122,7 @@ class ToggleShoppingItemCheckedUseCaseTest {
 class SetAllShoppingItemsCheckedUseCaseTest {
 
     private val store = InMemoryItems()
-    private val setAll = SetAllShoppingItemsCheckedUseCase(store, store, DirectTransactionRunner) { NOW }
+    private val setAll = SetAllShoppingItemsCheckedUseCase(store, store, DirectTransactionRunner, FakeClock(NOW))
 
     @Test
     fun `marking all records a purchase only of the items not bought yet`() = runTest {

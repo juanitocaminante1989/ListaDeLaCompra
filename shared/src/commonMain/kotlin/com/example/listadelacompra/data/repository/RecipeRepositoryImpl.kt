@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.combine
 import kotlin.time.Clock
 
 class RecipeRepositoryImpl(
-    private val dao: RecipeDao
+    private val dao: RecipeDao,
+    private val clock: Clock
 ) : RecipeRepository {
 
     override fun getRecipes(): Flow<List<Recipe>> =
@@ -24,7 +25,7 @@ class RecipeRepositoryImpl(
         instructions: String,
         prepMinutes: Int?,
         ingredients: Map<Long, Int>
-    ): Long = dao.saveRecipe(id, name, instructions, prepMinutes, ingredients, Clock.System.now().toEpochMilliseconds())
+    ): Long = dao.saveRecipe(id, name, instructions, prepMinutes, ingredients, clock.now().toEpochMilliseconds())
 
     override suspend fun deleteRecipe(id: Long) =
         dao.deleteRecipe(id)

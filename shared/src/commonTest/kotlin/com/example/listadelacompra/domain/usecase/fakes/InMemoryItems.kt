@@ -9,10 +9,17 @@ import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 import com.example.listadelacompra.domain.repository.TransactionRunner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Runs the block as is: the in-memory fakes have nothing to roll back. */
 object DirectTransactionRunner : TransactionRunner {
     override suspend fun <R> run(block: suspend () -> R): R = block()
+}
+
+/** A clock that always says [millis]; tests move it by hand. */
+class FakeClock(var millis: Long = 0) : Clock {
+    override fun now(): Instant = Instant.fromEpochMilliseconds(millis)
 }
 
 /** Membership of an item in a list, as kept by [InMemoryItems]. */
