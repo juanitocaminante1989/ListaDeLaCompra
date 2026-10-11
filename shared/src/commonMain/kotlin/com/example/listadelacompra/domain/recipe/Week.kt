@@ -18,4 +18,4 @@ fun LocalDate.weekDays(): List<LocalDate> = (0 until 7).map { plus(DatePeriod(da
 /** The last day (Sunday) of the week starting on [this] Monday. */
 fun LocalDate.endOfWeek(): LocalDate = plus(DatePeriod(days = 6))
 
-fun today(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDate = Clock.System.todayIn(timeZone)
+fun Clock.today(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDate = todayIn(timeZone)

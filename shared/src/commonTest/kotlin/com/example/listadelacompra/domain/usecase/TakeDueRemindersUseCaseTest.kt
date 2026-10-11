@@ -1,18 +1,14 @@
 package com.example.listadelacompra.domain.usecase
 
-import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.Purchase
-import com.example.listadelacompra.domain.model.ThemeMode
-import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.repository.ItemRepository
-import com.example.listadelacompra.domain.repository.SettingsRepository
+import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
+import com.example.listadelacompra.domain.usecase.fakes.FakeClock
 import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCase
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -33,12 +29,16 @@ private class FakeItemRepository(private val items: List<Item>) : ItemRepository
     override suspend fun getAllPurchases(): List<Purchase> = purchases.toList()
     override fun getPurchases(itemId: Long): Flow<List<Purchase>> = emptyFlow()
     override suspend fun deletePurchase(id: Long) = Unit
-    override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) = Unit
+    override suspend fun findItemIdsByName(name: String): List<Long> = emptyList()
+    override suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long) = Unit
+    override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) = 0L
     override suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) = Unit
+    override suspend fun updateItemDetails(id: Long, name: String, unit: ItemUnit, categoryId: Long?) = Unit
+    override suspend fun setItemUnit(id: Long, unit: ItemUnit) = Unit
     override suspend fun deleteItem(id: Long) = Unit
 }
 
-private class FakeReminderSettingsRepository(var settings: NotificationSettings) : SettingsRepository {
+private class FakeReminderSettingsRepository(var settings: NotificationSettings) : ReminderSettingsRepository {
     var notified: Set<String> = emptySet()
 
     override fun getNotificationSettings(): Flow<NotificationSettings> = flowOf(settings)
@@ -48,17 +48,6 @@ private class FakeReminderSettingsRepository(var settings: NotificationSettings)
     override suspend fun setNotifiedReminders(keys: Set<String>) {
         notified = keys
     }
-
-    override fun getThemeMode(): Flow<ThemeMode> = emptyFlow()
-    override suspend fun setThemeMode(themeMode: ThemeMode) = Unit
-    override fun getItemsViewMode(): Flow<ViewMode> = emptyFlow()
-    override suspend fun setItemsViewMode(viewMode: ViewMode) = Unit
-    override fun getLanguage(): StateFlow<AppLanguage> = MutableStateFlow(AppLanguage.SPANISH)
-    override fun setLanguage(language: AppLanguage) = Unit
-    override fun getReferenceListId(): Flow<Long?> = emptyFlow()
-    override suspend fun setReferenceListId(id: Long) = Unit
-    override suspend fun isInitialDataLoaded() = true
-    override suspend fun setInitialDataLoaded() = Unit
 }
 
 class TakeDueRemindersUseCaseTest {
@@ -66,8 +55,13 @@ class TakeDueRemindersUseCaseTest {
     private val oats = Item(id = 1, name = "Avena")
     private val items = FakeItemRepository(listOf(oats))
     private val settings = FakeReminderSettingsRepository(NotificationSettings(enabled = true, purchaseCount = 5))
-    private var today = 0L
-    private val takeDueReminders = TakeDueRemindersUseCase(items, settings) { today * DAY }
+    private val clock = FakeClock()
+    private var today: Long
+        get() = clock.millis / DAY
+        set(day) {
+            clock.millis = day * DAY
+        }
+    private val takeDueReminders = TakeDueRemindersUseCase(items, settings, clock)
 
     init {
         // Bought every two weeks: due again on day 42.

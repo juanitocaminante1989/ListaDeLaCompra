@@ -5,13 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientRow
-import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
-import com.example.listadelacompra.domain.model.ItemUnit
-import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import kotlinx.coroutines.flow.Flow
 
 /** Recipes (the `recipes` table) and the items they need (the `recipe_ingredients` table). */
@@ -42,24 +38,9 @@ abstract class RecipeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertIngredient(ingredient: RecipeIngredientEntity)
 
-    @Query("SELECT id FROM items WHERE name = :name COLLATE NOCASE ORDER BY id ASC LIMIT 1")
-    abstract suspend fun findItemIdByName(name: String): Long?
-
-    @Insert
-    abstract suspend fun insertItem(item: ItemEntity): Long
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    abstract suspend fun insertSupermarketItem(supermarketItem: SupermarketItemEntity)
-
-    @Query("UPDATE items SET unit = :unit WHERE id = :id")
-    abstract suspend fun updateItemUnit(id: Long, unit: ItemUnit)
-
     /**
-     * Creates the recipe ([id] 0) or updates it, and makes it need exactly [ingredients]. An
-     * ingredient without item reuses the item with its name, or creates it at [now] with the
-     * ingredient's unit, category and supermarkets. An existing item keeps its category and
-     * supermarkets and only takes the ingredient's unit, in which the quantity is given. Returns
-     * the recipe id.
+     * Creates the recipe ([id] 0) at [now] or updates it, and makes it need exactly [ingredients]
+     * (item id to quantity). Returns the recipe id.
      */
     @Transaction
     open suspend fun saveRecipe(
@@ -67,7 +48,7 @@ abstract class RecipeDao {
         name: String,
         instructions: String,
         prepMinutes: Int?,
-        ingredients: List<RecipeIngredientInput>,
+        ingredients: Map<Long, Int>,
         now: Long
     ): Long {
         val recipeId = if (id == 0L) {
@@ -77,21 +58,8 @@ abstract class RecipeDao {
             deleteIngredients(id)
             id
         }
-        ingredients.forEach { ingredient ->
-            val existingId = ingredient.itemId ?: findItemIdByName(ingredient.name)
-            val itemId = if (existingId != null) {
-                updateItemUnit(existingId, ingredient.unit)
-                existingId
-            } else {
-                insertItem(ItemEntity(name = ingredient.name, unit = ingredient.unit, categoryId = ingredient.categoryId, createdAt = now))
-                    .also { newId ->
-                        ingredient.supermarketIds.forEach {
-                            insertSupermarketItem(SupermarketItemEntity(supermarketId = it, itemId = newId))
-                        }
-                    }
-            }
-            // Two ingredients ending up as the same item keep the last quantity.
-            insertIngredient(RecipeIngredientEntity(recipeId = recipeId, itemId = itemId, quantity = ingredient.quantity))
+        ingredients.forEach { (itemId, quantity) ->
+            insertIngredient(RecipeIngredientEntity(recipeId = recipeId, itemId = itemId, quantity = quantity))
         }
         return recipeId
     }

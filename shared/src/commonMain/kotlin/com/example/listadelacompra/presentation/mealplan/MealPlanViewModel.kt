@@ -33,6 +33,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlin.time.Clock
 
 /** A day of the week strip and how many recipes it has. */
 data class DaySummary(val date: LocalDate, val recipeCount: Int, val isToday: Boolean)
@@ -74,10 +75,11 @@ class MealPlanViewModel(
     getReferenceListId: GetReferenceListIdUseCase,
     private val addToMealPlan: AddToMealPlanUseCase,
     private val removeFromMealPlan: RemoveFromMealPlanUseCase,
-    private val stopRecurringMeal: StopRecurringMealUseCase
+    private val stopRecurringMeal: StopRecurringMealUseCase,
+    clock: Clock
 ) : ViewModel() {
 
-    private val today = today()
+    private val today = clock.today()
     private val weekStart = MutableStateFlow(today.startOfWeek())
     private val selectedDate = MutableStateFlow(today)
 

@@ -1,6 +1,7 @@
 package com.example.listadelacompra.data.repository
 
 import com.example.listadelacompra.data.local.dao.ShoppingItemDao
+import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
@@ -12,7 +13,8 @@ import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
 class ItemRepositoryImpl(
-    private val dao: ShoppingItemDao
+    private val dao: ShoppingItemDao,
+    private val clock: Clock
 ) : ItemRepository {
 
     override fun getItems(): Flow<List<Item>> =
@@ -27,20 +29,32 @@ class ItemRepositoryImpl(
             }
         }
 
+    override suspend fun findItemIdsByName(name: String): List<Long> =
+        dao.findIdsByName(name)
+
     override fun getPurchases(itemId: Long): Flow<List<Purchase>> =
         dao.getPurchases(itemId).map { purchases -> purchases.map { it.toDomain() } }
 
     override suspend fun getAllPurchases(): List<Purchase> =
         dao.getAllPurchases().map { it.toDomain() }
 
+    override suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long) =
+        dao.insertPurchase(PurchaseEntity(itemId = itemId, listId = listId, purchasedAt = purchasedAt))
+
     override suspend fun deletePurchase(id: Long) =
         dao.deletePurchase(id)
 
     override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
-        dao.createItem(name, unit, categoryId, listIds, supermarketIds, Clock.System.now().toEpochMilliseconds())
+        dao.createItem(name, unit, categoryId, listIds, supermarketIds, clock.now().toEpochMilliseconds())
 
     override suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
         dao.updateItemAndLists(id, name, unit, categoryId, listIds, supermarketIds)
+
+    override suspend fun updateItemDetails(id: Long, name: String, unit: ItemUnit, categoryId: Long?) =
+        dao.updateItem(id, name, unit, categoryId)
+
+    override suspend fun setItemUnit(id: Long, unit: ItemUnit) =
+        dao.updateItemUnit(id, unit)
 
     override suspend fun deleteItem(id: Long) =
         dao.deleteItem(id)

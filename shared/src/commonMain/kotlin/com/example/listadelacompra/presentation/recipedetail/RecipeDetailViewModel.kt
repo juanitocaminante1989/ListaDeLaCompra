@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 
 /** A meal of a day the recipe can be planned for. */
 data class PlanSlot(val date: LocalDate, val meal: MealType)
@@ -87,10 +88,14 @@ class RecipeDetailViewModel(
     private val addToMealPlan: AddToMealPlanUseCase,
     private val removeFromMealPlan: RemoveFromMealPlanUseCase,
     private val stopRecurringMeal: StopRecurringMealUseCase,
-    private val deleteRecipe: DeleteRecipeUseCase
+    private val deleteRecipe: DeleteRecipeUseCase,
+    clock: Clock
 ) : ViewModel() {
 
-    private val planWeekStart = MutableStateFlow(today().startOfWeek())
+    /** The first day of the current week, where planning the recipe starts. */
+    val thisWeekStart: LocalDate = clock.today().startOfWeek()
+
+    private val planWeekStart = MutableStateFlow(thisWeekStart)
 
     /** When the recipe is planned in the week shown while planning it. */
     val planWeek: StateFlow<PlanWeek?> = planWeekStart
@@ -102,7 +107,7 @@ class RecipeDetailViewModel(
         getShoppingLists(),
         getAllShoppingItems(),
         getReferenceListId(),
-        getMealPlan(today().startOfWeek())
+        getMealPlan(thisWeekStart)
     ) { recipes, lists, items, savedId, plan ->
         val recipe = recipes.firstOrNull { it.id == recipeId }
         val list = referenceList(lists, savedId)

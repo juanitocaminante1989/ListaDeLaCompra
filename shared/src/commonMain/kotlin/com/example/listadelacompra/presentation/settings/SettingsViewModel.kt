@@ -38,7 +38,8 @@ class SettingsViewModel(
     private val importDatabase: ImportDatabaseUseCase,
     getNotificationSettings: GetNotificationSettingsUseCase,
     private val setNotificationsEnabled: SetNotificationsEnabledUseCase,
-    private val setNotificationPurchaseCount: SetNotificationPurchaseCountUseCase
+    private val setNotificationPurchaseCount: SetNotificationPurchaseCountUseCase,
+    private val clock: Clock
 ) : ViewModel() {
 
     private val _backupState = MutableStateFlow(BackupUiState())
@@ -47,7 +48,11 @@ class SettingsViewModel(
     val themeMode: StateFlow<ThemeMode> = getThemeMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.LIGHT)
 
-    val currentLanguage: StateFlow<AppLanguage> get() = getLanguage()
+    /**
+     * The app's language, read again from the platform on every call: it can also be changed in
+     * the system settings, which recreates the screen but not this ViewModel.
+     */
+    fun currentLanguage(): StateFlow<AppLanguage> = getLanguage()
 
     val notificationSettings: StateFlow<NotificationSettings> = getNotificationSettings()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotificationSettings())
@@ -176,7 +181,7 @@ class SettingsViewModel(
     }
 
     private fun exportFileName(extension: String = "json"): String {
-        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         return "lista-de-la-compra-$today.$extension"
     }
 }

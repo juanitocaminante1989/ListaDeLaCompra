@@ -1,4 +1,4 @@
-package com.example.listadelacompra.presentation.detail
+package com.example.listadelacompra.presentation.common
 
 /** One option of the supermarket filter; several can be selected at once. */
 sealed interface SupermarketFilter {

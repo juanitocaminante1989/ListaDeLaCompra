@@ -8,6 +8,7 @@ import com.example.listadelacompra.data.local.AppLocaleStore
 import com.example.listadelacompra.data.local.createSettingsDataStore
 import com.example.listadelacompra.data.reminder.WorkManagerReminderScheduler
 import com.example.listadelacompra.domain.reminder.ReminderScheduler
+import com.example.listadelacompra.presentation.notification.ReminderNotifier
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -23,4 +24,5 @@ actual val platformModule = module {
     single { createSettingsDataStore { androidContext().preferencesDataStoreFile("settings").absolutePath } }
     single<AppLocaleStore> { AndroidAppLocaleStore() }
     single<ReminderScheduler> { WorkManagerReminderScheduler(androidContext()) }
+    single { ReminderNotifier(androidContext()) }
 }

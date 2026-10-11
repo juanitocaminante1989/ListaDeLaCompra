@@ -7,14 +7,22 @@ import kotlinx.coroutines.flow.Flow
 
 interface ItemRepository {
     fun getItems(): Flow<List<Item>>
+    /** Ids of the items called [name], ignoring case, the oldest first. */
+    suspend fun findItemIdsByName(name: String): List<Long>
     /** Every time the item was bought, the most recent first. */
     fun getPurchases(itemId: Long): Flow<List<Purchase>>
     /** Every purchase of every item, in no particular order. */
     suspend fun getAllPurchases(): List<Purchase>
+    /** Records that [itemId] was bought from the list [listId] at [purchasedAt]. */
+    suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long)
     /** Deletes one purchase record; the item and its lists are left as they are. */
     suspend fun deletePurchase(id: Long)
-    suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>)
+    /** Creates the item, created now, in each of [listIds] with quantity 1. Returns its id. */
+    suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>): Long
     suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>)
+    /** Changes the item's own fields; its lists and supermarkets are left as they are. */
+    suspend fun updateItemDetails(id: Long, name: String, unit: ItemUnit, categoryId: Long?)
+    suspend fun setItemUnit(id: Long, unit: ItemUnit)
     /** Deletes the item, taking it out of every list and supermarket. */
     suspend fun deleteItem(id: Long)
 }

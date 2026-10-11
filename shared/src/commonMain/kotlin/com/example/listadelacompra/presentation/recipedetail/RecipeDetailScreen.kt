@@ -283,6 +283,7 @@ fun RecipeDetailScreen(
 
         RecipeSheet.PLAN -> PlanRecipeSheet(
             planWeek = planWeek,
+            initialWeekStart = viewModel.thisWeekStart,
             // The meal it is planned for first this week, so its days come marked.
             initialMeal = uiState.plannedEntries.minByOrNull { it.date }?.meal ?: MealType.LUNCH,
             onWeekChange = viewModel::showPlanWeek,

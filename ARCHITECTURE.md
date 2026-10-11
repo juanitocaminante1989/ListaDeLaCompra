@@ -1,0 +1,63 @@
+# Arquitectura
+
+App Kotlin Multiplatform (Android e iOS) con UI en Compose Multiplatform. Todo el código
+compartido vive en `shared/`; `app/` e `iosApp/` solo alojan la UI.
+
+Sigue **MVVM + Clean Architecture**, con tres capas en `shared/src/commonMain`:
+
+```
+presentation  ──►  domain  ◄──  data
+ (Compose, ViewModels)  (modelos, casos de uso, interfaces)  (Room, DataStore)
+```
+
+## Reglas de dependencia
+
+- **`domain`** no importa nada de `data`, de `presentation` ni de ningún framework (Room, Android,
+  Compose). Solo Kotlin, coroutines y kotlinx-datetime.
+- **`data`** implementa las interfaces de `domain/repository` (y otros puertos como
+  `TransactionRunner` o `ReminderScheduler`).
+- **`presentation`** solo habla con casos de uso. Ningún ViewModel ni pantalla usa un repositorio
+  o un DAO directamente.
+- **`di`** es el único sitio que conoce las implementaciones. Se registran por constructor
+  (`singleOf`, `factoryOf`, `viewModelOf`); `KoinGraphTest` falla si falta una dependencia.
+
+## Dónde va cada cosa
+
+- **Reglas de negocio → casos de uso** (o funciones puras de `domain`). Ejemplos: marcar como
+  comprado registra una compra; añadir por nombre reutiliza el elemento existente. Si una regla
+  toca varias escrituras, el caso de uso las agrupa con `TransactionRunner`.
+- **DAOs y repositorios → solo persistencia**: consultas, inserciones y mapeo entre entidades y
+  modelos. Sin decisiones de negocio.
+- **ViewModels → estado de pantalla**: combinan casos de uso en un `UiState` y traducen eventos de
+  la UI. La lógica de presentación que comparten varias pantallas va en una clase pura en
+  `presentation/common` (por ejemplo `ItemFilterOptions`).
+- **Composables → reciben estado y lambdas.** Solo la pantalla raíz obtiene su ViewModel; los
+  hijos nunca lo reciben.
+- **La hora** se inyecta como `kotlin.time.Clock`; nadie lee `Clock.System` salvo la DI.
+
+## Casos de uso "pasarela"
+
+Muchos casos de uso solo delegan en el repositorio (`GetItemsUseCase`, `SetThemeModeUseCase`…).
+**Es intencionado**: la regla de que `presentation` solo habla con casos de uso se aplica sin
+excepciones, porque así:
+
+- la frontera es uniforme y no hay que decidir caso a caso;
+- cuando una operación gana una regla, se añade en el caso de uso sin tocar el ViewModel.
+
+Si un caso de uso nuevo solo delega, escríbelo igualmente.
+
+## Interfaces pequeñas
+
+Cada interfaz de repositorio cubre una sola responsabilidad (por ejemplo, los ajustes se dividen en
+`AppearanceSettings`, `ReminderSettings`, `RecipeSettings` e `InitialData`) y cada caso de uso
+depende solo de la que usa. Una misma clase puede implementar varias si comparten almacenamiento.
+
+## Tests
+
+- `commonTest`: casos de uso, lógica pura de `domain`, mappers y ViewModels, con fakes en memoria
+  (`domain/usecase/fakes`) y casos de uso reales.
+- `androidHostTest`: comprobaciones que necesitan la JVM, como `KoinGraphTest`.
+
+```
+./gradlew :shared:testAndroidHostTest
+```

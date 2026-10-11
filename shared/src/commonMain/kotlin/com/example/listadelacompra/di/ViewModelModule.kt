@@ -1,5 +1,6 @@
 package com.example.listadelacompra.di
 
+import com.example.listadelacompra.AppViewModel
 import com.example.listadelacompra.presentation.categories.CategoriesViewModel
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailViewModel
 import com.example.listadelacompra.presentation.itemdetail.ItemDetailViewModel
@@ -14,19 +15,93 @@ import com.example.listadelacompra.presentation.settings.SettingsViewModel
 import com.example.listadelacompra.presentation.supermarkets.SupermarketsViewModel
 import kotlinx.datetime.LocalDate
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
+/**
+ * ViewModels without arguments are built from their constructor, so adding or reordering a
+ * dependency needs no change here. Those with navigation arguments name every argument, as Koin
+ * would pick parameters of the same type (two ids) by position.
+ */
 val viewModelModule = module {
-    viewModel { ShoppingListsViewModel(get(), get(), get(), get(), get()) }
-    viewModel { (listId: Long) -> ShoppingListDetailViewModel(listId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { (listId: Long, itemId: Long) -> ItemDetailViewModel(listId, itemId, get(), get(), get(), get(), get(), get()) }
-    viewModel { CategoriesViewModel(get(), get(), get(), get(), get()) }
-    viewModel { AllItemsViewModel(get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SupermarketsViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { MealPlanViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { RecipesViewModel(get(), get(), get(), get(), get()) }
-    viewModel { (recipeId: Long) -> RecipeDetailViewModel(recipeId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { (recipeId: Long) -> RecipeEditorViewModel(recipeId, get(), get(), get(), get(), get()) }
-    viewModel { (weekStart: LocalDate) -> MissingIngredientsViewModel(weekStart, get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModelOf(::AppViewModel)
+    viewModelOf(::ShoppingListsViewModel)
+    viewModelOf(::CategoriesViewModel)
+    viewModelOf(::AllItemsViewModel)
+    viewModelOf(::SupermarketsViewModel)
+    viewModelOf(::MealPlanViewModel)
+    viewModelOf(::RecipesViewModel)
+    viewModelOf(::SettingsViewModel)
+
+    viewModel { (listId: Long) ->
+        ShoppingListDetailViewModel(
+            listId = listId,
+            getShoppingItems = get(),
+            getItems = get(),
+            getCategories = get(),
+            getSupermarkets = get(),
+            getItemsViewMode = get(),
+            setItemsViewMode = get(),
+            addShoppingItem = get(),
+            updateShoppingItem = get(),
+            toggleShoppingItemChecked = get(),
+            setAllShoppingItemsChecked = get(),
+            removeShoppingItem = get(),
+            createCategory = get(),
+            createSupermarket = get()
+        )
+    }
+    viewModel { (listId: Long, itemId: Long) ->
+        ItemDetailViewModel(
+            listId = listId,
+            itemId = itemId,
+            getShoppingItems = get(),
+            getShoppingLists = get(),
+            getCategories = get(),
+            getSupermarkets = get(),
+            getItemPurchases = get(),
+            deletePurchase = get()
+        )
+    }
+    viewModel { (recipeId: Long) ->
+        RecipeDetailViewModel(
+            recipeId = recipeId,
+            getRecipes = get(),
+            getShoppingLists = get(),
+            getAllShoppingItems = get(),
+            getReferenceListId = get(),
+            getMealPlan = get(),
+            setReferenceListId = get(),
+            addItemsToList = get(),
+            toggleShoppingItemChecked = get(),
+            addToMealPlan = get(),
+            removeFromMealPlan = get(),
+            stopRecurringMeal = get(),
+            deleteRecipe = get(),
+            clock = get()
+        )
+    }
+    viewModel { (recipeId: Long) ->
+        RecipeEditorViewModel(
+            recipeId = recipeId,
+            getRecipes = get(),
+            getItems = get(),
+            getCategories = get(),
+            getSupermarkets = get(),
+            saveRecipe = get()
+        )
+    }
+    viewModel { (weekStart: LocalDate) ->
+        MissingIngredientsViewModel(
+            weekStart = weekStart,
+            getMealPlan = get(),
+            getRecipes = get(),
+            getShoppingLists = get(),
+            getAllShoppingItems = get(),
+            getReferenceListId = get(),
+            getCategories = get(),
+            setReferenceListId = get(),
+            addItemsToList = get()
+        )
+    }
 }

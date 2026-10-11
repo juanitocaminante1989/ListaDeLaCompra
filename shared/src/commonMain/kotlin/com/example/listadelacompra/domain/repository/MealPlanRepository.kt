@@ -15,6 +15,10 @@ interface MealPlanRepository {
     suspend fun addEntries(date: LocalDate, meal: MealType, recipeIds: Collection<Long>, repeatWeekly: Boolean)
     /** Takes [entry] out of its day; a recurring one keeps repeating on the other weeks. */
     suspend fun removeEntry(entry: MealPlanEntry)
-    /** Stops repeating the recurring meal [recurringId] from [from] on; earlier weeks keep it. */
-    suspend fun stopRecurring(recurringId: Long, from: LocalDate)
+    /** The first day the recurring meal [recurringId] is planned, or null if it doesn't exist. */
+    suspend fun getRecurringStart(recurringId: Long): LocalDate?
+    /** Makes the recurring meal [recurringId] repeat until [lastDate], included. */
+    suspend fun endRecurring(recurringId: Long, lastDate: LocalDate)
+    /** Deletes the recurring meal [recurringId] from every week. */
+    suspend fun deleteRecurring(recurringId: Long)
 }

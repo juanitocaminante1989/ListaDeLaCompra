@@ -52,6 +52,12 @@ class MealPlanRepositoryImpl(
         }
     }
 
-    override suspend fun stopRecurring(recurringId: Long, from: LocalDate) =
-        dao.stopRecurring(recurringId, from.toEpochDays())
+    override suspend fun getRecurringStart(recurringId: Long): LocalDate? =
+        dao.getRecurringById(recurringId)?.let { LocalDate.fromEpochDays(it.startDate) }
+
+    override suspend fun endRecurring(recurringId: Long, lastDate: LocalDate) =
+        dao.setRecurringEnd(recurringId, lastDate.toEpochDays())
+
+    override suspend fun deleteRecurring(recurringId: Long) =
+        dao.deleteRecurring(recurringId)
 }

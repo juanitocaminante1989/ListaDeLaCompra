@@ -3,7 +3,7 @@ package com.example.listadelacompra.domain.usecase.reminder
 import com.example.listadelacompra.domain.model.PurchaseReminder
 import com.example.listadelacompra.domain.reminder.purchaseReminders
 import com.example.listadelacompra.domain.repository.ItemRepository
-import com.example.listadelacompra.domain.repository.SettingsRepository
+import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
 
@@ -14,8 +14,8 @@ import kotlin.time.Clock
  */
 class TakeDueRemindersUseCase(
     private val itemRepository: ItemRepository,
-    private val settingsRepository: SettingsRepository,
-    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() }
+    private val settingsRepository: ReminderSettingsRepository,
+    private val clock: Clock
 ) {
     suspend operator fun invoke(): List<PurchaseReminder> {
         val settings = settingsRepository.getNotificationSettings().first()
@@ -27,7 +27,7 @@ class TakeDueRemindersUseCase(
             purchaseCount = settings.purchaseCount
         )
         val notified = settingsRepository.getNotifiedReminders()
-        val currentTime = now()
+        val currentTime = clock.now().toEpochMilliseconds()
         val due = reminders.filter { it.dueAt <= currentTime && it.key !in notified }
 
         // Keys of older purchases can't come back, so only the current ones are kept.

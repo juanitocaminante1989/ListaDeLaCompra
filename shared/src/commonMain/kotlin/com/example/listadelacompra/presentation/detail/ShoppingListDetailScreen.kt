@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.listadelacompra.presentation.common.CategoryFilter
+import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
@@ -150,7 +152,7 @@ fun ShoppingListDetailScreen(
                         // Without group headers, each row names its category.
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, index, uiState.items.size, viewModel, categoryName, uiState.supermarketNames[item.id], onItemClick) {
+                        ItemRow(item, index, uiState.items.size, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick) {
                             dialogState = it
                         }
                     }
@@ -171,7 +173,7 @@ fun ShoppingListDetailScreen(
                         if (expanded) {
                             itemsIndexed(group.items, key = { _, item -> item.id }) { index, item ->
                                 ItemRow(
-                                    item, index, group.items.size, viewModel, null, uiState.supermarketNames[item.id],
+                                    item, index, group.items.size, viewModel::toggleChecked, null, uiState.supermarketNames[item.id],
                                     onItemClick, Modifier.animateItem()
                                 ) {
                                     dialogState = it
@@ -610,7 +612,7 @@ private fun ItemRow(
     item: ShoppingItem,
     index: Int,
     count: Int,
-    viewModel: ShoppingListDetailViewModel,
+    onCheckedChange: (itemId: Long, isChecked: Boolean) -> Unit,
     categoryName: String?,
     supermarketNames: List<String>?,
     onItemClick: (itemId: Long) -> Unit,
@@ -619,7 +621,7 @@ private fun ItemRow(
 ) {
     ShoppingItemRow(
         item = item,
-        onCheckedChange = { checked -> viewModel.toggleChecked(item.id, checked) },
+        onCheckedChange = { checked -> onCheckedChange(item.id, checked) },
         onClick = { onItemClick(item.id) },
         onEditClick = { setDialog(ItemDialogState.Edit(item)) },
         onRemoveClick = { setDialog(ItemDialogState.ConfirmRemove(item)) },

@@ -5,7 +5,9 @@ import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.presentation.common.CategoryFilter
 import com.example.listadelacompra.presentation.common.SortOrder
+import com.example.listadelacompra.presentation.common.SupermarketFilter
 
 /**
  * Items of one category; [category] is null for items without category.

@@ -10,14 +10,15 @@ import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
 class ShoppingListRepositoryImpl(
-    private val dao: ShoppingListDao
+    private val dao: ShoppingListDao,
+    private val clock: Clock
 ) : ShoppingListRepository {
 
     override fun getShoppingLists(): Flow<List<ShoppingList>> =
         dao.getAll().map { entities -> entities.map { it.toDomain() } }
 
     override suspend fun createShoppingList(name: String): Long =
-        dao.insert(ShoppingListEntity(name = name, createdAt = Clock.System.now().toEpochMilliseconds()))
+        dao.insert(ShoppingListEntity(name = name, createdAt = clock.now().toEpochMilliseconds()))
 
     override suspend fun renameShoppingList(id: Long, name: String) =
         dao.rename(id, name)

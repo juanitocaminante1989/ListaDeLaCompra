@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.domain.model.MealPlanEntry
 import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.recipe.startOfWeek
-import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.recipe.weekDays
 import com.example.listadelacompra.presentation.common.AppSheet
 import com.example.listadelacompra.presentation.common.FilterOptionChip
@@ -57,18 +56,20 @@ import org.jetbrains.compose.resources.stringResource
  * they repeat every week, and unmarking one takes it out; a day that repeats asks first whether
  * to take out only that day or stop repeating it. Nothing changes until confirmed.
  *
- * [planWeek] is when the recipe is planned in the week asked for with [onWeekChange].
+ * [planWeek] is when the recipe is planned in the week asked for with [onWeekChange], starting
+ * with [initialWeekStart].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlanRecipeSheet(
     planWeek: PlanWeek?,
+    initialWeekStart: LocalDate,
     initialMeal: MealType,
     onWeekChange: (LocalDate) -> Unit,
     onConfirm: (added: Set<PlanSlot>, repeatWeekly: Boolean, removed: Collection<PlanRemoval>) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var weekStart by remember { mutableStateOf(today().startOfWeek()) }
+    var weekStart by remember { mutableStateOf(initialWeekStart) }
     var meal by remember { mutableStateOf(initialMeal) }
     var repeatWeekly by remember { mutableStateOf(false) }
     var added by remember { mutableStateOf(emptySet<PlanSlot>()) }
