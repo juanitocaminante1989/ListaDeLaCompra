@@ -1,0 +1,57 @@
+package com.example.listadelacompra.data.repository
+
+import com.example.listadelacompra.data.local.dao.MealPlanDao
+import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
+import com.example.listadelacompra.data.mapper.toDomain
+import com.example.listadelacompra.data.mapper.toEntity
+import com.example.listadelacompra.domain.model.MealPlanEntry
+import com.example.listadelacompra.domain.model.MealType
+import com.example.listadelacompra.domain.recipe.mealPlanBetween
+import com.example.listadelacompra.domain.repository.MealPlanRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
+
+class MealPlanRepositoryImpl(
+    private val dao: MealPlanDao
+) : MealPlanRepository {
+
+    override fun getEntries(from: LocalDate, to: LocalDate): Flow<List<MealPlanEntry>> {
+        val fromDay = from.toEpochDays()
+        val toDay = to.toEpochDays()
+        return combine(
+            dao.getEntries(fromDay, toDay),
+            dao.getRecurring(fromDay, toDay),
+            dao.getSkips(fromDay, toDay)
+        ) { entries, recurring, skips ->
+            val skipsByMeal = skips.groupBy({ it.recurringId }, { LocalDate.fromEpochDays(it.date) })
+            mealPlanBetween(
+                entries = entries.map { it.toDomain() },
+                recurring = recurring.map { it.toDomain(skipsByMeal[it.id].orEmpty().toSet()) },
+                from = from,
+                to = to
+            )
+        }
+    }
+
+    override suspend fun addEntries(date: LocalDate, meal: MealType, recipeIds: Collection<Long>, repeatWeekly: Boolean) {
+        if (repeatWeekly) {
+            dao.insertRecurringMeals(date.dayOfWeek.isoDayNumber, meal, recipeIds, date.toEpochDays())
+        } else {
+            dao.insertEntries(recipeIds.map { MealPlanEntry(date = date, meal = meal, recipeId = it).toEntity() })
+        }
+    }
+
+    override suspend fun removeEntry(entry: MealPlanEntry) {
+        val recurringId = entry.recurringId
+        if (recurringId != null) {
+            dao.insertSkip(RecurringMealSkipEntity(recurringId = recurringId, date = entry.date.toEpochDays()))
+        } else {
+            dao.deleteEntry(entry.id)
+        }
+    }
+
+    override suspend fun stopRecurring(recurringId: Long, from: LocalDate) =
+        dao.stopRecurring(recurringId, from.toEpochDays())
+}

@@ -48,13 +48,17 @@ fun Tag(text: String, icon: ImageVector, container: Color, content: Color) {
     }
 }
 
-/** Filter chip filled with the primary color when selected, with an optional [count] and check. */
+/**
+ * Filter chip filled with the primary color when selected, with an optional [count] and, with
+ * [showCheck], [selectedIcon] while selected.
+ */
 @Composable
 fun FilterOptionChip(
     label: String,
     selected: Boolean,
     count: Int? = null,
     showCheck: Boolean = false,
+    selectedIcon: ImageVector = Icons.Filled.Check,
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -74,7 +78,7 @@ fun FilterOptionChip(
             }
         },
         leadingIcon = if (showCheck && selected) {
-            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            { Icon(selectedIcon, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
         } else {
             null
         },

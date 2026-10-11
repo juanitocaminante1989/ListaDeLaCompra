@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -90,6 +91,19 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setNotifiedReminders(keys: Set<String>) {
         dataStore.edit { preferences ->
             preferences[notifiedRemindersKey] = keys
+        }
+    }
+
+    private val referenceListIdKey = longPreferencesKey("reference_list_id")
+
+    /** The list recipes and the diet are compared with, or null if the user never chose one. */
+    val referenceListId: Flow<Long?> = dataStore.data.map { preferences ->
+        preferences[referenceListIdKey]
+    }
+
+    suspend fun setReferenceListId(id: Long) {
+        dataStore.edit { preferences ->
+            preferences[referenceListIdKey] = id
         }
     }
 }

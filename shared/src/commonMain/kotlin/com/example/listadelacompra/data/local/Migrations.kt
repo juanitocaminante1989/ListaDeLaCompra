@@ -111,3 +111,50 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         connection.execSQL("UPDATE `items` SET `createdAt` = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
     }
 }
+
+/**
+ * v7 -> v8: adds recipes, the items each recipe needs and the weekly diet (which recipes are
+ * planned for each meal of each day). Existing data is left as it is.
+ */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `recipes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`name` TEXT NOT NULL, `instructions` TEXT NOT NULL, `prepMinutes` INTEGER, `createdAt` INTEGER NOT NULL)"
+        )
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `recipe_ingredients` (`recipeId` INTEGER NOT NULL, `itemId` INTEGER NOT NULL, " +
+                "`quantity` INTEGER NOT NULL, PRIMARY KEY(`recipeId`, `itemId`), " +
+                "FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`itemId`) REFERENCES `items`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_recipe_ingredients_itemId` ON `recipe_ingredients` (`itemId`)")
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `meal_plan` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`date` INTEGER NOT NULL, `meal` TEXT NOT NULL, `recipeId` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plan_recipeId` ON `meal_plan` (`recipeId`)")
+        connection.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_plan_date_meal_recipeId` ON `meal_plan` (`date`, `meal`, `recipeId`)"
+        )
+    }
+}
+
+/** v8 -> v9: recipes can be repeated on a day of every week, and skipped on some days. */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `meal_plan_recurring` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`dayOfWeek` INTEGER NOT NULL, `meal` TEXT NOT NULL, `recipeId` INTEGER NOT NULL, " +
+                "`startDate` INTEGER NOT NULL, `endDate` INTEGER, " +
+                "FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plan_recurring_recipeId` ON `meal_plan_recurring` (`recipeId`)")
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `meal_plan_recurring_skips` (`recurringId` INTEGER NOT NULL, `date` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`recurringId`, `date`), " +
+                "FOREIGN KEY(`recurringId`) REFERENCES `meal_plan_recurring`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+    }
+}
