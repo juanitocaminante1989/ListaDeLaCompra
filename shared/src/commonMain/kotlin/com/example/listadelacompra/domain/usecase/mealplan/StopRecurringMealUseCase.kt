@@ -15,11 +15,16 @@ class StopRecurringMealUseCase(
     private val transaction: TransactionRunner
 ) {
     suspend operator fun invoke(recurringId: Long, from: LocalDate) = transaction.run {
-        val start = repository.getRecurringStart(recurringId) ?: return@run
-        if (from <= start) {
-            repository.deleteRecurring(recurringId)
-        } else {
-            repository.endRecurring(recurringId, from.minus(DatePeriod(days = 1)))
-        }
+        repository.stopRecurring(recurringId, from)
+    }
+}
+
+/** What [StopRecurringMealUseCase] does, for use cases that already run in a transaction. */
+internal suspend fun MealPlanRepository.stopRecurring(recurringId: Long, from: LocalDate) {
+    val start = getRecurringStart(recurringId) ?: return
+    if (from <= start) {
+        deleteRecurring(recurringId)
+    } else {
+        endRecurring(recurringId, from.minus(DatePeriod(days = 1)))
     }
 }

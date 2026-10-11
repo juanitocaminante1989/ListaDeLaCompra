@@ -21,4 +21,10 @@ interface MealPlanRepository {
     suspend fun endRecurring(recurringId: Long, lastDate: LocalDate)
     /** Deletes the recurring meal [recurringId] from every week. */
     suspend fun deleteRecurring(recurringId: Long)
+    /** How many days from [from] on, included, [recipeId] is planned for that day only. */
+    suspend fun countEntriesFrom(recipeId: Long, from: LocalDate): Int
+    /** Deletes the days from [from] on, included, [recipeId] is planned for that day only. */
+    suspend fun deleteEntriesFrom(recipeId: Long, from: LocalDate)
+    /** The recurring meals of [recipeId] still repeating on [from] or later. */
+    suspend fun getRecurringIdsFrom(recipeId: Long, from: LocalDate): List<Long>
 }

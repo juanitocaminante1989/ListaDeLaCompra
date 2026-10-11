@@ -88,7 +88,10 @@ val viewModelModule = module {
             getItems = get(),
             getCategories = get(),
             getSupermarkets = get(),
-            saveRecipe = get()
+            saveRecipe = get(),
+            getUpcomingPlan = get(),
+            removeRecipeFromMealPlan = get(),
+            clock = get()
         )
     }
     viewModel { (weekStart: LocalDate) ->

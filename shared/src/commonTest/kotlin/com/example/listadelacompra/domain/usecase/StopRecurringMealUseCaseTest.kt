@@ -30,6 +30,10 @@ private class FakeRecurringMeals(vararg starts: Pair<Long, LocalDate>) : MealPla
     override suspend fun deleteRecurring(recurringId: Long) {
         starts.remove(recurringId)
     }
+
+    override suspend fun countEntriesFrom(recipeId: Long, from: LocalDate): Int = 0
+    override suspend fun deleteEntriesFrom(recipeId: Long, from: LocalDate) = Unit
+    override suspend fun getRecurringIdsFrom(recipeId: Long, from: LocalDate): List<Long> = emptyList()
 }
 
 class StopRecurringMealUseCaseTest {

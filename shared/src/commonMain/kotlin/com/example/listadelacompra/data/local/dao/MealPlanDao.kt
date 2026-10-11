@@ -29,6 +29,15 @@ abstract class MealPlanDao {
     @Query("DELETE FROM meal_plan WHERE id = :id")
     abstract suspend fun deleteEntry(id: Long)
 
+    @Query("SELECT COUNT(*) FROM meal_plan WHERE recipeId = :recipeId AND date >= :from")
+    abstract suspend fun countEntriesFrom(recipeId: Long, from: Long): Int
+
+    @Query("DELETE FROM meal_plan WHERE recipeId = :recipeId AND date >= :from")
+    abstract suspend fun deleteEntriesFrom(recipeId: Long, from: Long)
+
+    @Query("SELECT id FROM meal_plan_recurring WHERE recipeId = :recipeId AND (endDate IS NULL OR endDate >= :from)")
+    abstract suspend fun getRecurringIdsFrom(recipeId: Long, from: Long): List<Long>
+
     /** Recurring meals active at some point between [from] and [to]. */
     @Query(
         "SELECT * FROM meal_plan_recurring WHERE startDate <= :to AND (endDate IS NULL OR endDate >= :from) ORDER BY id ASC"

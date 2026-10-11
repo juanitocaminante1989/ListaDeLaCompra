@@ -17,8 +17,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -30,6 +32,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -69,7 +72,8 @@ private sealed interface IngredientSheetState {
 /**
  * Creates a recipe ([recipeId] 0) or edits one: its name, how long it takes, its ingredients and
  * how it is made. Ingredients are picked among the existing items or created from here, with their
- * quantity, unit, category and supermarkets. Closes through [onBackClick] once saved.
+ * quantity, unit, category and supermarkets. Saving an edited recipe that is planned from today
+ * on asks first whether to keep it in the diet. Closes through [onBackClick] once saved.
  */
 @Composable
 fun RecipeEditorScreen(
@@ -205,6 +209,30 @@ fun RecipeEditorScreen(
                 )
             }
         }
+    }
+
+    uiState.planQuestion?.let { plan ->
+        val message = listOfNotNull(
+            if (plan.days > 0) pluralStringResource(Res.plurals.recipe_planned_days, plan.days, plan.days) else null,
+            if (plan.repeatsWeekly) stringResource(Res.string.recipe_planned_weekly) else null,
+            stringResource(Res.string.recipe_planned_question)
+        ).joinToString(" ")
+        AlertDialog(
+            onDismissRequest = viewModel::dismissPlanQuestion,
+            icon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) },
+            title = { Text(stringResource(Res.string.recipe_planned_title)) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.answerPlanQuestion(removeFromPlan = false) }) {
+                    Text(stringResource(Res.string.keep_in_diet))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.answerPlanQuestion(removeFromPlan = true) }) {
+                    Text(stringResource(Res.string.remove_from_diet))
+                }
+            }
+        )
     }
 
     when (val state = sheetState) {

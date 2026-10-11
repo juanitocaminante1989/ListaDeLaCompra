@@ -27,6 +27,14 @@ data class MealPlanEntry(
 }
 
 /**
+ * How much a recipe is planned from a day on: [days] it is planned for that day only, and
+ * whether it [repeatsWeekly] then.
+ */
+data class UpcomingPlan(val days: Int, val repeatsWeekly: Boolean) {
+    val isEmpty: Boolean get() = days == 0 && !repeatsWeekly
+}
+
+/**
  * The recipe [recipeId] repeated for the [meal] of every [dayOfWeek], from [startDate] to
  * [endDate] (both included; no end while null), except on [skippedDates].
  */

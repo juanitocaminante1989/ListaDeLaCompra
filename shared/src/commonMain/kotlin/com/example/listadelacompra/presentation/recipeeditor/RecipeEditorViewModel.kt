@@ -7,8 +7,12 @@ import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.domain.model.UpcomingPlan
+import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetUpcomingPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.RemoveRecipeFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
@@ -21,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 /**
  * An ingredient being edited. [key] tells drafts apart while editing; [itemId] is the existing
@@ -56,6 +61,11 @@ data class RecipeEditorUiState(
     val items: List<Item> = emptyList(),
     val categories: List<Category> = emptyList(),
     val supermarkets: List<Supermarket> = emptyList(),
+    /**
+     * Set while asking, before saving an edited recipe, whether to keep it in the diet where it
+     * is planned from today on.
+     */
+    val planQuestion: UpcomingPlan? = null,
     /** Set once the recipe is saved (or found deleted when editing it), so the screen can close. */
     val isSaved: Boolean = false
 ) {
@@ -69,12 +79,16 @@ class RecipeEditorViewModel(
     getItems: GetItemsUseCase,
     getCategories: GetCategoriesUseCase,
     getSupermarkets: GetSupermarketsUseCase,
-    private val saveRecipe: SaveRecipeUseCase
+    private val saveRecipe: SaveRecipeUseCase,
+    private val getUpcomingPlan: GetUpcomingPlanUseCase,
+    private val removeRecipeFromMealPlan: RemoveRecipeFromMealPlanUseCase,
+    private val clock: Clock
 ) : ViewModel() {
 
     private val form = MutableStateFlow(RecipeForm())
     private val loaded = MutableStateFlow(recipeId == 0L)
     private val saved = MutableStateFlow(false)
+    private val planQuestion = MutableStateFlow<UpcomingPlan?>(null)
     private var nextKey = 0L
 
     init {
@@ -100,7 +114,8 @@ class RecipeEditorViewModel(
 
     private val catalog = combine(getItems(), getCategories(), getSupermarkets(), ::Triple)
 
-    val uiState: StateFlow<RecipeEditorUiState> = combine(form, loaded, saved, catalog) { current, isLoaded, isSaved, (items, categories, supermarkets) ->
+    val uiState: StateFlow<RecipeEditorUiState> = combine(form, loaded, saved, planQuestion, catalog) {
+            current, isLoaded, isSaved, question, (items, categories, supermarkets) ->
         RecipeEditorUiState(
             isNew = recipeId == 0L,
             isLoaded = isLoaded,
@@ -111,6 +126,7 @@ class RecipeEditorViewModel(
             items = items,
             categories = categories,
             supermarkets = supermarkets,
+            planQuestion = question,
             isSaved = isSaved
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeEditorUiState(isNew = recipeId == 0L))
@@ -157,20 +173,45 @@ class RecipeEditorViewModel(
         current.copy(ingredients = current.ingredients.filterNot { it.key == key })
     }
 
+    /** Saves the recipe; an edited one planned from today on asks first whether to keep it in the diet. */
     fun save() {
-        val current = form.value
         if (!uiState.value.canSave) return
         viewModelScope.launch {
-            saveRecipe(
-                id = recipeId,
-                name = current.name,
-                instructions = current.instructions,
-                prepMinutes = current.prepMinutes.toIntOrNull(),
-                ingredients = current.ingredients.map {
-                    RecipeIngredientInput(it.itemId, it.name, it.quantity, it.unit, it.categoryId, it.supermarketIds)
+            if (recipeId != 0L) {
+                val plan = getUpcomingPlan(recipeId, clock.today())
+                if (!plan.isEmpty) {
+                    planQuestion.value = plan
+                    return@launch
                 }
-            )
-            saved.value = true
+            }
+            persist(removeFromPlan = false)
         }
+    }
+
+    /** Answers [RecipeEditorUiState.planQuestion]: saves, taking the recipe out of the diet from today on if [removeFromPlan]. */
+    fun answerPlanQuestion(removeFromPlan: Boolean) {
+        if (planQuestion.value == null) return
+        planQuestion.value = null
+        viewModelScope.launch { persist(removeFromPlan) }
+    }
+
+    /** Closes [RecipeEditorUiState.planQuestion] without saving, to keep editing. */
+    fun dismissPlanQuestion() {
+        planQuestion.value = null
+    }
+
+    private suspend fun persist(removeFromPlan: Boolean) {
+        val current = form.value
+        saveRecipe(
+            id = recipeId,
+            name = current.name,
+            instructions = current.instructions,
+            prepMinutes = current.prepMinutes.toIntOrNull(),
+            ingredients = current.ingredients.map {
+                RecipeIngredientInput(it.itemId, it.name, it.quantity, it.unit, it.categoryId, it.supermarketIds)
+            }
+        )
+        if (removeFromPlan) removeRecipeFromMealPlan(recipeId, clock.today())
+        saved.value = true
     }
 }

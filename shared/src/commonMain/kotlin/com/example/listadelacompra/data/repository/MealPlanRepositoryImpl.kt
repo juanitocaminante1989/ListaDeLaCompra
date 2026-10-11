@@ -60,4 +60,13 @@ class MealPlanRepositoryImpl(
 
     override suspend fun deleteRecurring(recurringId: Long) =
         dao.deleteRecurring(recurringId)
+
+    override suspend fun countEntriesFrom(recipeId: Long, from: LocalDate): Int =
+        dao.countEntriesFrom(recipeId, from.toEpochDays())
+
+    override suspend fun deleteEntriesFrom(recipeId: Long, from: LocalDate) =
+        dao.deleteEntriesFrom(recipeId, from.toEpochDays())
+
+    override suspend fun getRecurringIdsFrom(recipeId: Long, from: LocalDate): List<Long> =
+        dao.getRecurringIdsFrom(recipeId, from.toEpochDays())
 }

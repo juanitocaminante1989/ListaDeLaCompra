@@ -370,6 +370,15 @@
     <string name="instructions_hint">Preparation</string>
     <string name="instructions_placeholder">Write the steps of the recipe</string>
     <string name="save_recipe">Save recipe</string>
+    <string name="recipe_planned_title">This recipe is planned</string>
+    <plurals name="recipe_planned_days">
+        <item quantity="one">It is in the diet on %1$d day from today.</item>
+        <item quantity="other">It is in the diet on %1$d days from today.</item>
+    </plurals>
+    <string name="recipe_planned_weekly">It repeats every week.</string>
+    <string name="recipe_planned_question">Do you want to keep it in the diet? If you remove it, past days are kept.</string>
+    <string name="remove_from_diet">Remove from diet</string>
+    <string name="keep_in_diet">Keep</string>
     <string name="new_item_tag">New item</string>
     <string name="repeat_weekly">Repeat every week</string>
     <string-array name="days_every">
