@@ -105,8 +105,9 @@ fun RecipeIcon() {
 }
 
 /**
- * Tag saying how many ingredients of a recipe are missing in the reference list, or that none
- * are. Nothing when there is no list to compare with ([missingCount] null) or no ingredients.
+ * Tag saying how many ingredients of a recipe are still missing ([missingCount], counted as each
+ * screen needs), or that the user has them all. Nothing when there is no list to compare with
+ * ([missingCount] null) or no ingredients.
  */
 @Composable
 fun MissingTag(missingCount: Int?, ingredientCount: Int) {
@@ -222,11 +223,11 @@ fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = 
 }
 
 /**
- * Switch to repeat what is being planned on the day of the week of [date], every week; it says
- * which day ("Todos los domingos").
+ * Switch to repeat what is being planned every week; [subtitle] says on which days ("Todos los
+ * domingos").
  */
 @Composable
-fun RepeatWeeklySwitch(date: LocalDate, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun RepeatWeeklySwitch(subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -243,7 +244,7 @@ fun RepeatWeeklySwitch(date: LocalDate, checked: Boolean, onCheckedChange: (Bool
             Icon(Icons.Filled.Repeat, contentDescription = null, tint = colors.onSurfaceVariant)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(Res.string.repeat_weekly), style = MaterialTheme.typography.bodyLarge)
-                Text(everyDayName(date), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             // The whole row toggles, so the switch only shows the state.
             Switch(checked = checked, onCheckedChange = null)

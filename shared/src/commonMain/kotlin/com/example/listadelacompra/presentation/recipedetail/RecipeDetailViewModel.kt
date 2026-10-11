@@ -19,16 +19,34 @@ import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemChecked
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SetReferenceListIdUseCase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+
+/** A meal of a day the recipe can be planned for. */
+data class PlanSlot(val date: LocalDate, val meal: MealType)
+
+/**
+ * Takes the planned [entry] out of the diet. When it repeats every week, [stopRepeating] stops
+ * repeating it from its day on instead of taking out only that day.
+ */
+data class PlanRemoval(val entry: MealPlanEntry, val stopRepeating: Boolean = false)
+
+/** The days of the week starting on [weekStart] the recipe is planned for. */
+data class PlanWeek(val weekStart: LocalDate, val entries: List<MealPlanEntry>)
 
 /** An ingredient and where it stands in the list it is compared with. */
 data class IngredientLine(val ingredient: RecipeIngredient, val status: IngredientStatus)
@@ -55,19 +73,29 @@ data class RecipeDetailUiState(
     }
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailViewModel(
     private val recipeId: Long,
     getRecipes: GetRecipesUseCase,
     getShoppingLists: GetShoppingListsUseCase,
     getAllShoppingItems: GetAllShoppingItemsUseCase,
     getReferenceListId: GetReferenceListIdUseCase,
-    getMealPlan: GetMealPlanUseCase,
+    private val getMealPlan: GetMealPlanUseCase,
     private val setReferenceListId: SetReferenceListIdUseCase,
     private val addItemsToList: AddItemsToListUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
     private val addToMealPlan: AddToMealPlanUseCase,
+    private val removeFromMealPlan: RemoveFromMealPlanUseCase,
+    private val stopRecurringMeal: StopRecurringMealUseCase,
     private val deleteRecipe: DeleteRecipeUseCase
 ) : ViewModel() {
+
+    private val planWeekStart = MutableStateFlow(today().startOfWeek())
+
+    /** When the recipe is planned in the week shown while planning it. */
+    val planWeek: StateFlow<PlanWeek?> = planWeekStart
+        .flatMapLatest { start -> getMealPlan(start).map { plan -> PlanWeek(start, plan.filter { it.recipeId == recipeId }) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val uiState: StateFlow<RecipeDetailUiState> = combine(
         getRecipes(),
@@ -125,9 +153,23 @@ class RecipeDetailViewModel(
         }
     }
 
-    /** Plans the recipe for the [meal] of [date]; with [repeatWeekly], for that meal of the same day of every week. */
-    fun plan(date: LocalDate, meal: MealType, repeatWeekly: Boolean) {
-        viewModelScope.launch { addToMealPlan(date, meal, listOf(recipeId), repeatWeekly) }
+    /** Shows, while planning the recipe, the week starting on [weekStart]. */
+    fun showPlanWeek(weekStart: LocalDate) {
+        planWeekStart.value = weekStart
+    }
+
+    /**
+     * Plans the recipe for the [added] meals (with [repeatWeekly], for those meals of the same day
+     * of every week) and applies the [removed] ones.
+     */
+    fun updatePlan(added: Set<PlanSlot>, repeatWeekly: Boolean, removed: Collection<PlanRemoval>) {
+        viewModelScope.launch {
+            removed.forEach { (entry, stopRepeating) ->
+                val recurringId = entry.recurringId
+                if (stopRepeating && recurringId != null) stopRecurringMeal(recurringId, entry.date) else removeFromMealPlan(entry)
+            }
+            added.forEach { addToMealPlan(it.date, it.meal, listOf(recipeId), repeatWeekly) }
+        }
     }
 
     fun delete() {

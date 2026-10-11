@@ -34,6 +34,7 @@ import com.example.listadelacompra.presentation.common.SheetButtons
 import com.example.listadelacompra.presentation.common.Tag
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.dayLongName
+import com.example.listadelacompra.presentation.common.everyDayName
 import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.plannedDaysText
 import com.example.listadelacompra.presentation.common.recipeMeta
@@ -101,7 +102,7 @@ fun AddRecipesSheet(
             }
         }
 
-        RepeatWeeklySwitch(date, repeatWeekly) { repeatWeekly = it }
+        RepeatWeeklySwitch(everyDayName(date), repeatWeekly) { repeatWeekly = it }
 
         if (recipes.isEmpty()) {
             Text(

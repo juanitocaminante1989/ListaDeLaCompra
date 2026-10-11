@@ -162,12 +162,12 @@ fun MealPlanTab(
                     onClick = { onRecipeClick(planned.recipe.id) },
                     meta = recipeMeta(planned.recipe),
                     leading = { RecipeIcon() },
-                    tags = if ((planned.missingCount != null && planned.recipe.ingredients.isNotEmpty()) || planned.entry.isRecurring) {
+                    tags = if ((planned.notBoughtCount != null && planned.recipe.ingredients.isNotEmpty()) || planned.entry.isRecurring) {
                         {
                             if (planned.entry.isRecurring) {
                                 Tag(everyDayName(planned.entry.date), Icons.Filled.Repeat, colors.primaryContainer, colors.onPrimaryContainer)
                             }
-                            MissingTag(planned.missingCount, planned.recipe.ingredients.size)
+                            MissingTag(planned.notBoughtCount, planned.recipe.ingredients.size)
                         }
                     } else {
                         null

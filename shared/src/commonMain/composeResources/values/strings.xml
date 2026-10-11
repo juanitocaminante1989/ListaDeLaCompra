@@ -329,7 +329,6 @@
     <string name="delete_recipe_title">Borrar receta</string>
     <string name="delete_recipe_message">¿Seguro que quieres borrar la receta "%1$s"? También se quitará de la dieta.</string>
     <string name="plan_recipe_title">Planificar receta</string>
-    <string name="day_label">Día</string>
     <string name="plan_recipe_action">Añadir a la dieta</string>
     <string name="planned_on">%1$s · %2$s</string>
     <string name="no_lists_hint">Crea una lista de la compra para ver lo que te falta</string>
@@ -378,6 +377,11 @@
     </string-array>
     <string name="remove_only_this_day">Quitar solo este día</string>
     <string name="stop_repeating">Dejar de repetir</string>
+    <string name="days_label">Días</string>
+    <string name="save_plan">Guardar</string>
+    <string name="repeat_new_days">Se aplica a los días que marques</string>
+    <string name="recurring_day_title">Se repite todas las semanas</string>
+    <string name="recurring_day_message">%1$s · %2$s. Puedes quitarla solo este día o dejar de repetirla a partir de él.</string>
     <string name="mark_as_bought">Marcar como comprado</string>
     <string name="mark_as_not_bought">Marcar como no comprado</string>
     <string name="status_in_list_label">Estado en %1$s</string>

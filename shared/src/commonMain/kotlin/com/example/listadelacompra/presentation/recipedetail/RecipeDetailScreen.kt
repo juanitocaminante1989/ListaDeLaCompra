@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.recipe.IngredientStatus
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
@@ -85,6 +86,7 @@ fun RecipeDetailScreen(
     viewModel: RecipeDetailViewModel = koinViewModel(parameters = { parametersOf(recipeId) })
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val planWeek by viewModel.planWeek.collectAsState()
     var sheet by remember { mutableStateOf(RecipeSheet.NONE) }
     // The ingredient whose bought state is being changed, by item id.
     var markingItemId by remember { mutableStateOf<Long?>(null) }
@@ -280,8 +282,12 @@ fun RecipeDetailScreen(
         }
 
         RecipeSheet.PLAN -> PlanRecipeSheet(
-            onConfirm = { date, meal, repeatWeekly ->
-                viewModel.plan(date, meal, repeatWeekly)
+            planWeek = planWeek,
+            // The meal it is planned for first this week, so its days come marked.
+            initialMeal = uiState.plannedEntries.minByOrNull { it.date }?.meal ?: MealType.LUNCH,
+            onWeekChange = viewModel::showPlanWeek,
+            onConfirm = { added, repeatWeekly, removed ->
+                viewModel.updatePlan(added, repeatWeekly, removed)
                 sheet = RecipeSheet.NONE
             },
             onDismiss = { sheet = RecipeSheet.NONE }

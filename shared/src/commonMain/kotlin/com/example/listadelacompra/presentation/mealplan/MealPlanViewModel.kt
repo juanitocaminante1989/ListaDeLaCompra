@@ -39,10 +39,10 @@ data class DaySummary(val date: LocalDate, val recipeCount: Int, val isToday: Bo
 
 /**
  * A recipe planned for the selected day, through the diet [entry] (planned for that day or
- * repeated every week). [missingCount] is how many of its ingredients are missing in the
- * reference list, null without list.
+ * repeated every week). [notBoughtCount] is how many of its ingredients aren't bought yet in
+ * the reference list (missing in it or still to buy), null without list.
  */
-data class PlannedRecipe(val entry: MealPlanEntry, val recipe: Recipe, val missingCount: Int?)
+data class PlannedRecipe(val entry: MealPlanEntry, val recipe: Recipe, val notBoughtCount: Int?)
 
 /** The recipes of one meal of the selected day. */
 data class MealSection(val meal: MealType, val recipes: List<PlannedRecipe>)
@@ -99,10 +99,10 @@ class MealPlanViewModel(
         // Entries of recipes still loading or just deleted are left out.
         val planned = weekEntries.filter { it.recipeId in recipesById }
         val itemsInList = listItems.associateBy { it.id }
-        fun Recipe.missingCount() = if (list == null) {
+        fun Recipe.notBoughtCount() = if (list == null) {
             null
         } else {
-            ingredients.count { ingredientStatus(it.itemId, itemsInList) == IngredientStatus.MISSING }
+            ingredients.count { ingredientStatus(it.itemId, itemsInList) != IngredientStatus.BOUGHT }
         }
         val dayEntries = planned.filter { it.date == selected }
         MealPlanUiState(
@@ -114,7 +114,7 @@ class MealPlanViewModel(
             sections = MealType.entries.mapNotNull { meal ->
                 dayEntries
                     .filter { it.meal == meal }
-                    .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).missingCount()) }
+                    .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).notBoughtCount()) }
                     .takeIf { it.isNotEmpty() }
                     ?.let { MealSection(meal, it) }
             },

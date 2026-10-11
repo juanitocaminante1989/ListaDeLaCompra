@@ -329,7 +329,6 @@
     <string name="delete_recipe_title">Delete recipe</string>
     <string name="delete_recipe_message">Are you sure you want to delete the recipe "%1$s"? It will also be removed from the diet.</string>
     <string name="plan_recipe_title">Plan recipe</string>
-    <string name="day_label">Day</string>
     <string name="plan_recipe_action">Add to diet</string>
     <string name="planned_on">%1$s · %2$s</string>
     <string name="no_lists_hint">Create a shopping list to see what you're missing</string>
@@ -378,6 +377,11 @@
     </string-array>
     <string name="remove_only_this_day">Remove only this day</string>
     <string name="stop_repeating">Stop repeating</string>
+    <string name="days_label">Days</string>
+    <string name="save_plan">Save</string>
+    <string name="repeat_new_days">Applies to the days you select</string>
+    <string name="recurring_day_title">Repeats every week</string>
+    <string name="recurring_day_message">%1$s · %2$s. You can take it out only on this day or stop repeating it from then on.</string>
     <string name="mark_as_bought">Mark as bought</string>
     <string name="mark_as_not_bought">Mark as not bought</string>
     <string name="status_in_list_label">Status in %1$s</string>
