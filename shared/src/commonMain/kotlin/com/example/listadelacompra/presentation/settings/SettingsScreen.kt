@@ -84,7 +84,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
-    val currentLanguage by viewModel.currentLanguage.collectAsState()
+    val currentLanguage by remember { viewModel.currentLanguage() }.collectAsState()
     val backupState by viewModel.backupState.collectAsState()
     val notificationSettings by viewModel.notificationSettings.collectAsState()
     var confirmImport by remember { mutableStateOf(false) }

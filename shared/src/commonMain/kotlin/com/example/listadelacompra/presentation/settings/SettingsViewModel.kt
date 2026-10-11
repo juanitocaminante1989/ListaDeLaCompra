@@ -48,7 +48,11 @@ class SettingsViewModel(
     val themeMode: StateFlow<ThemeMode> = getThemeMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.LIGHT)
 
-    val currentLanguage: StateFlow<AppLanguage> get() = getLanguage()
+    /**
+     * The app's language, read again from the platform on every call: it can also be changed in
+     * the system settings, which recreates the screen but not this ViewModel.
+     */
+    fun currentLanguage(): StateFlow<AppLanguage> = getLanguage()
 
     val notificationSettings: StateFlow<NotificationSettings> = getNotificationSettings()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotificationSettings())
