@@ -152,7 +152,7 @@ fun ShoppingListDetailScreen(
                         // Without group headers, each row names its category.
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, index, uiState.items.size, viewModel, categoryName, uiState.supermarketNames[item.id], onItemClick) {
+                        ItemRow(item, index, uiState.items.size, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick) {
                             dialogState = it
                         }
                     }
@@ -173,7 +173,7 @@ fun ShoppingListDetailScreen(
                         if (expanded) {
                             itemsIndexed(group.items, key = { _, item -> item.id }) { index, item ->
                                 ItemRow(
-                                    item, index, group.items.size, viewModel, null, uiState.supermarketNames[item.id],
+                                    item, index, group.items.size, viewModel::toggleChecked, null, uiState.supermarketNames[item.id],
                                     onItemClick, Modifier.animateItem()
                                 ) {
                                     dialogState = it
@@ -612,7 +612,7 @@ private fun ItemRow(
     item: ShoppingItem,
     index: Int,
     count: Int,
-    viewModel: ShoppingListDetailViewModel,
+    onCheckedChange: (itemId: Long, isChecked: Boolean) -> Unit,
     categoryName: String?,
     supermarketNames: List<String>?,
     onItemClick: (itemId: Long) -> Unit,
@@ -621,7 +621,7 @@ private fun ItemRow(
 ) {
     ShoppingItemRow(
         item = item,
-        onCheckedChange = { checked -> viewModel.toggleChecked(item.id, checked) },
+        onCheckedChange = { checked -> onCheckedChange(item.id, checked) },
         onClick = { onItemClick(item.id) },
         onEditClick = { setDialog(ItemDialogState.Edit(item)) },
         onRemoveClick = { setDialog(ItemDialogState.ConfirmRemove(item)) },

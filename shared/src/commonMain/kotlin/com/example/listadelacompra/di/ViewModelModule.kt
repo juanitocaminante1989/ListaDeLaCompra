@@ -1,5 +1,6 @@
 package com.example.listadelacompra.di
 
+import com.example.listadelacompra.AppViewModel
 import com.example.listadelacompra.presentation.categories.CategoriesViewModel
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailViewModel
 import com.example.listadelacompra.presentation.itemdetail.ItemDetailViewModel
@@ -23,6 +24,7 @@ import org.koin.dsl.module
  * would pick parameters of the same type (two ids) by position.
  */
 val viewModelModule = module {
+    viewModelOf(::AppViewModel)
     viewModelOf(::ShoppingListsViewModel)
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::AllItemsViewModel)
