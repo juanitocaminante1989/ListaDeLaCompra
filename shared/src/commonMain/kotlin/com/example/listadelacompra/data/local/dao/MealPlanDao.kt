@@ -68,14 +68,4 @@ abstract class MealPlanDao {
             }
         }
     }
-
-    /**
-     * Stops repeating [id] from day [from] on, so earlier weeks keep it. If it hadn't started
-     * by then, it is deleted.
-     */
-    @Transaction
-    open suspend fun stopRecurring(id: Long, from: Long) {
-        val recurring = getRecurringById(id) ?: return
-        if (from <= recurring.startDate) deleteRecurring(id) else setRecurringEnd(id, from - 1)
-    }
 }

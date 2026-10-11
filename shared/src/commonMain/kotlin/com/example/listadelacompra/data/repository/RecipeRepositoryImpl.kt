@@ -3,7 +3,6 @@ package com.example.listadelacompra.data.repository
 import com.example.listadelacompra.data.local.dao.RecipeDao
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.Recipe
-import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.repository.RecipeRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -24,7 +23,7 @@ class RecipeRepositoryImpl(
         name: String,
         instructions: String,
         prepMinutes: Int?,
-        ingredients: List<RecipeIngredientInput>
+        ingredients: Map<Long, Int>
     ): Long = dao.saveRecipe(id, name, instructions, prepMinutes, ingredients, Clock.System.now().toEpochMilliseconds())
 
     override suspend fun deleteRecipe(id: Long) =

@@ -4,6 +4,8 @@ import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.repository.RecipeRepository
+import com.example.listadelacompra.domain.usecase.fakes.DirectTransactionRunner
+import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
 import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -16,7 +18,7 @@ private class FakeRecipeRepository : RecipeRepository {
     var name: String? = null
     var instructions: String? = null
     var prepMinutes: Int? = -1
-    var ingredients: List<RecipeIngredientInput> = emptyList()
+    var ingredients: Map<Long, Int> = emptyMap()
 
     override fun getRecipes(): Flow<List<Recipe>> = flowOf(emptyList())
 
@@ -25,7 +27,7 @@ private class FakeRecipeRepository : RecipeRepository {
         name: String,
         instructions: String,
         prepMinutes: Int?,
-        ingredients: List<RecipeIngredientInput>
+        ingredients: Map<Long, Int>
     ): Long {
         this.name = name
         this.instructions = instructions
@@ -39,14 +41,22 @@ private class FakeRecipeRepository : RecipeRepository {
 
 class SaveRecipeUseCaseTest {
 
-    private fun ingredient(name: String, quantity: Int = 1) =
-        RecipeIngredientInput(itemId = null, name = name, quantity = quantity, unit = ItemUnit.UNITS, categoryId = null)
+    private val recipes = FakeRecipeRepository()
+    private val items = InMemoryItems()
+    private val saveRecipe = SaveRecipeUseCase(recipes, items, DirectTransactionRunner)
+
+    private fun ingredient(
+        name: String,
+        quantity: Int = 1,
+        itemId: Long? = null,
+        unit: ItemUnit = ItemUnit.UNITS,
+        categoryId: Long? = null,
+        supermarketIds: Set<Long> = emptySet()
+    ) = RecipeIngredientInput(itemId, name, quantity, unit, categoryId, supermarketIds)
 
     @Test
     fun `invoke trims the texts and drops empty ingredients`() = runTest {
-        val repository = FakeRecipeRepository()
-
-        val id = SaveRecipeUseCase(repository)(
+        val id = saveRecipe(
             id = 0,
             name = "  Gazpacho ",
             instructions = "\nTriturar todo\n",
@@ -55,18 +65,55 @@ class SaveRecipeUseCaseTest {
         )
 
         assertEquals(7L, id)
-        assertEquals("Gazpacho", repository.name)
-        assertEquals("Triturar todo", repository.instructions)
-        assertEquals(15, repository.prepMinutes)
-        assertEquals(listOf("Tomate"), repository.ingredients.map { it.name })
+        assertEquals("Gazpacho", recipes.name)
+        assertEquals("Triturar todo", recipes.instructions)
+        assertEquals(15, recipes.prepMinutes)
+        assertEquals(listOf("Tomate"), items.items.map { it.name })
+        assertEquals(mapOf(items.items.single().id to 1), recipes.ingredients)
     }
 
     @Test
     fun `a zero preparation time is saved as unknown`() = runTest {
-        val repository = FakeRecipeRepository()
+        saveRecipe(id = 0, name = "Ensalada", instructions = "", prepMinutes = 0, ingredients = emptyList())
 
-        SaveRecipeUseCase(repository)(id = 0, name = "Ensalada", instructions = "", prepMinutes = 0, ingredients = emptyList())
+        assertNull(recipes.prepMinutes)
+    }
 
-        assertNull(repository.prepMinutes)
+    @Test
+    fun `an ingredient named like an existing item reuses it and only changes its unit`() = runTest {
+        val tomato = items.addItem("Tomate", unit = ItemUnit.UNITS, categoryId = 3)
+
+        saveRecipe(
+            id = 0, name = "Salsa", instructions = "", prepMinutes = null,
+            ingredients = listOf(ingredient("tomate", quantity = 500, unit = ItemUnit.GRAMS, categoryId = 9))
+        )
+
+        assertEquals(1, items.items.size)
+        assertEquals(ItemUnit.GRAMS, items.item(tomato).unit)
+        assertEquals(3L, items.item(tomato).categoryId)
+        assertEquals(mapOf(tomato to 500), recipes.ingredients)
+    }
+
+    @Test
+    fun `a new ingredient creates its item with its category and supermarkets`() = runTest {
+        saveRecipe(
+            id = 0, name = "Salsa", instructions = "", prepMinutes = null,
+            ingredients = listOf(ingredient("Albahaca", categoryId = 4, supermarketIds = setOf(2L)))
+        )
+
+        val basil = items.items.single()
+        assertEquals(4L, basil.categoryId)
+        assertEquals(setOf(2L), basil.supermarketIds)
+    }
+
+    @Test
+    fun `two ingredients of the same item keep the last quantity`() = runTest {
+        saveRecipe(
+            id = 0, name = "Salsa", instructions = "", prepMinutes = null,
+            ingredients = listOf(ingredient("Ajo", quantity = 1), ingredient("ajo", quantity = 3))
+        )
+
+        assertEquals(1, items.items.size)
+        assertEquals(mapOf(items.items.single().id to 3), recipes.ingredients)
     }
 }

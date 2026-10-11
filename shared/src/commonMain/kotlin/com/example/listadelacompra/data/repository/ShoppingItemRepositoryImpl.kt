@@ -7,7 +7,6 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlin.time.Clock
 
 class ShoppingItemRepositoryImpl(
     private val dao: ShoppingItemDao
@@ -19,8 +18,8 @@ class ShoppingItemRepositoryImpl(
     override fun getAllShoppingItems(): Flow<List<ShoppingItem>> =
         dao.getAllInLists().map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?) =
-        dao.addToList(listId, itemId, name, quantity, unit, categoryId, Clock.System.now().toEpochMilliseconds())
+    override suspend fun getCheckedStates(listId: Long): Map<Long, Boolean> =
+        dao.getListItemsOf(listId).associate { it.itemId to it.isChecked }
 
     override suspend fun addItemsToList(listId: Long, quantities: Map<Long, Int>) =
         dao.addItemsToList(listId, quantities)
@@ -29,10 +28,10 @@ class ShoppingItemRepositoryImpl(
         dao.updateInList(listId, itemId, name, quantity, unit, categoryId)
 
     override suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean) =
-        dao.setChecked(listId, itemId, isChecked, Clock.System.now().toEpochMilliseconds())
+        dao.updateChecked(listId, itemId, isChecked)
 
     override suspend fun setAllShoppingItemsChecked(listId: Long, isChecked: Boolean) =
-        dao.setAllChecked(listId, isChecked, Clock.System.now().toEpochMilliseconds())
+        dao.updateAllChecked(listId, isChecked)
 
     override suspend fun removeShoppingItem(listId: Long, itemId: Long) =
         dao.removeFromList(listId, itemId)

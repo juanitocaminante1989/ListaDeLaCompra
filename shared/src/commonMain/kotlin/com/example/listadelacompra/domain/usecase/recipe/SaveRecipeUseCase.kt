@@ -1,11 +1,21 @@
 package com.example.listadelacompra.domain.usecase.recipe
 
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
+import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.RecipeRepository
+import com.example.listadelacompra.domain.repository.TransactionRunner
 
-/** Creates ([id] 0) or updates a recipe, trimming what the user typed. Returns the recipe id. */
+/**
+ * Creates ([id] 0) or updates a recipe, trimming what the user typed. Returns the recipe id.
+ *
+ * An ingredient without item reuses the item with its name, or creates it with the ingredient's
+ * unit, category and supermarkets. An existing item keeps its category and supermarkets and only
+ * takes the ingredient's unit, in which the quantity is given.
+ */
 class SaveRecipeUseCase(
-    private val repository: RecipeRepository
+    private val recipeRepository: RecipeRepository,
+    private val itemRepository: ItemRepository,
+    private val transaction: TransactionRunner
 ) {
     suspend operator fun invoke(
         id: Long,
@@ -13,13 +23,38 @@ class SaveRecipeUseCase(
         instructions: String,
         prepMinutes: Int?,
         ingredients: List<RecipeIngredientInput>
-    ): Long = repository.saveRecipe(
-        id = id,
-        name = name.trim(),
-        instructions = instructions.trim(),
-        prepMinutes = prepMinutes?.takeIf { it > 0 },
-        ingredients = ingredients
+    ): Long {
+        val validIngredients = ingredients
             .map { it.copy(name = it.name.trim()) }
             .filter { it.name.isNotEmpty() && it.quantity > 0 }
-    )
+        return transaction.run {
+            val quantities = LinkedHashMap<Long, Int>()
+            validIngredients.forEach { ingredient ->
+                // Two ingredients ending up as the same item keep the last quantity.
+                quantities[itemIdFor(ingredient)] = ingredient.quantity
+            }
+            recipeRepository.saveRecipe(
+                id = id,
+                name = name.trim(),
+                instructions = instructions.trim(),
+                prepMinutes = prepMinutes?.takeIf { it > 0 },
+                ingredients = quantities
+            )
+        }
+    }
+
+    private suspend fun itemIdFor(ingredient: RecipeIngredientInput): Long {
+        val existingId = ingredient.itemId ?: itemRepository.findItemIdsByName(ingredient.name).firstOrNull()
+        if (existingId != null) {
+            itemRepository.setItemUnit(existingId, ingredient.unit)
+            return existingId
+        }
+        return itemRepository.createItem(
+            name = ingredient.name,
+            unit = ingredient.unit,
+            categoryId = ingredient.categoryId,
+            listIds = emptySet(),
+            supermarketIds = ingredient.supermarketIds
+        )
+    }
 }

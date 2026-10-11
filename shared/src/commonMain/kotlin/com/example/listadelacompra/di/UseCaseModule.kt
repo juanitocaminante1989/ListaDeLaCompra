@@ -62,10 +62,10 @@ val useCaseModule = module {
 
     factory { GetShoppingItemsUseCase(get()) }
     factory { GetAllShoppingItemsUseCase(get()) }
-    factory { AddShoppingItemUseCase(get()) }
+    factory { AddShoppingItemUseCase(get(), get(), get()) }
     factory { UpdateShoppingItemUseCase(get()) }
-    factory { ToggleShoppingItemCheckedUseCase(get()) }
-    factory { SetAllShoppingItemsCheckedUseCase(get()) }
+    factory { ToggleShoppingItemCheckedUseCase(get(), get(), get()) }
+    factory { SetAllShoppingItemsCheckedUseCase(get(), get(), get()) }
     factory { RemoveShoppingItemUseCase(get()) }
     factory { AddItemsToListUseCase(get()) }
 
@@ -87,7 +87,7 @@ val useCaseModule = module {
     factory { DeleteSupermarketUseCase(get()) }
 
     factory { GetRecipesUseCase(get()) }
-    factory { SaveRecipeUseCase(get()) }
+    factory { SaveRecipeUseCase(get(), get(), get()) }
     factory { DeleteRecipeUseCase(get()) }
     factory { GetReferenceListIdUseCase(get()) }
     factory { SetReferenceListIdUseCase(get()) }
@@ -95,7 +95,7 @@ val useCaseModule = module {
     factory { GetMealPlanUseCase(get()) }
     factory { AddToMealPlanUseCase(get()) }
     factory { RemoveFromMealPlanUseCase(get()) }
-    factory { StopRecurringMealUseCase(get()) }
+    factory { StopRecurringMealUseCase(get(), get()) }
 
     factory { GetThemeModeUseCase(get()) }
     factory { SetThemeModeUseCase(get()) }

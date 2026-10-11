@@ -9,12 +9,12 @@ interface ShoppingItemRepository {
     fun getShoppingItems(listId: Long): Flow<List<ShoppingItem>>
     /** Every item of every list; an item in two lists appears twice. */
     fun getAllShoppingItems(): Flow<List<ShoppingItem>>
-    /** Adds the existing item [itemId] to the list, or creates a new one if it is null. */
-    suspend fun addShoppingItem(listId: Long, itemId: Long?, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
+    /** Whether each item of the list (by id) is bought; items not in the list are left out. */
+    suspend fun getCheckedStates(listId: Long): Map<Long, Boolean>
     /** Adds each item of [quantities] (item id to quantity) to the list; those already in it are left as they are. */
     suspend fun addItemsToList(listId: Long, quantities: Map<Long, Int>)
     suspend fun updateShoppingItem(listId: Long, itemId: Long, name: String, quantity: Int, unit: ItemUnit, categoryId: Long?)
-    /** Marking an item as bought records a purchase of it; unmarking keeps the records. */
+    /** Marks the item as bought or not bought in the list. */
     suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean)
     /** Marks every item of the list as bought or not bought. */
     suspend fun setAllShoppingItemsChecked(listId: Long, isChecked: Boolean)
