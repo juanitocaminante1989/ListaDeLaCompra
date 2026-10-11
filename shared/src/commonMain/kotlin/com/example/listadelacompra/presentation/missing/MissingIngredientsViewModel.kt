@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,7 +65,8 @@ class MissingIngredientsViewModel(
     private val addItemsToList: AddItemsToListUseCase
 ) : ViewModel() {
 
-    private val status = MutableStateFlow(IngredientStatus.MISSING)
+    /** The tab the user is on; null until the first needs load and the starting tab is chosen. */
+    private val status = MutableStateFlow<IngredientStatus?>(null)
     private val unchecked = MutableStateFlow(emptySet<Long>())
 
     private val needs = combine(
@@ -81,9 +83,18 @@ class MissingIngredientsViewModel(
 
     private val selection = combine(status, unchecked, ::Pair)
 
+    init {
+        // The starting tab is chosen once, so it doesn't jump when the missing items get added.
+        viewModelScope.launch {
+            val (_, _, firstNeeds) = needs.first()
+            status.compareAndSet(null, startingStatus(firstNeeds))
+        }
+    }
+
     val uiState: StateFlow<MissingIngredientsUiState> = combine(needs, getCategories(), selection) {
-            (listInfo, hasPlanned, allNeeds), categories, (selectedStatus, uncheckedIds) ->
+            (listInfo, hasPlanned, allNeeds), categories, (chosenStatus, uncheckedIds) ->
         val (lists, list) = listInfo
+        val selectedStatus = chosenStatus ?: startingStatus(allNeeds)
         val categoryNames = categories.associate { it.id to it.name }
         val shown = allNeeds.filter { it.status == selectedStatus }
         MissingIngredientsUiState(
@@ -105,6 +116,17 @@ class MissingIngredientsViewModel(
     fun onStatusChange(status: IngredientStatus) {
         this.status.value = status
     }
+
+    /**
+     * Missing items first; but when nothing is missing and some items are in the list still
+     * to buy, those, since they are what keeps the week from being covered.
+     */
+    private fun startingStatus(needs: List<IngredientNeed>): IngredientStatus =
+        if (needs.none { it.status == IngredientStatus.MISSING } && needs.any { it.status == IngredientStatus.IN_LIST }) {
+            IngredientStatus.IN_LIST
+        } else {
+            IngredientStatus.MISSING
+        }
 
     fun toggleChecked(itemId: Long) {
         unchecked.update { if (itemId in it) it - itemId else it + itemId }

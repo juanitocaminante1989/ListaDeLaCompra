@@ -58,7 +58,7 @@ data class MealPlanUiState(
     val isCurrentWeek: Boolean = true,
     /** The list the week's ingredients are compared with; null when there are no lists. */
     val referenceList: ShoppingList? = null,
-    /** How many different items the week's recipes need that aren't in [referenceList]. */
+    /** How many different items the week's recipes need that aren't bought in [referenceList] (missing or still to buy). */
     val missingCount: Int = 0,
     /** Every recipe, offered when adding recipes to a day. */
     val recipes: List<Recipe> = emptyList(),
@@ -123,7 +123,7 @@ class MealPlanViewModel(
             plannedCount = planned.size,
             isCurrentWeek = start == today.startOfWeek(),
             referenceList = list,
-            missingCount = ingredientNeeds(planned, recipes, listItems).count { it.status == IngredientStatus.MISSING },
+            missingCount = ingredientNeeds(planned, recipes, listItems).count { it.status != IngredientStatus.BOUGHT },
             recipes = recipes,
             plannedDates = planned.groupBy({ it.recipeId }, { it.date })
         )
