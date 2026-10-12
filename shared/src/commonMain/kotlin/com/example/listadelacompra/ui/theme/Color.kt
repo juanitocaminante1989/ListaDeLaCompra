@@ -2,39 +2,309 @@ package com.example.listadelacompra.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// "Market" palette — light
-val Paper = Color(0xFFF6F3EC)
-val PaperDim = Color(0xFFF1EDE4)
-val Oat = Color(0xFFECE7DC)
-val OatDark = Color(0xFFE7E1D5)
-val Linen = Color(0xFFE2DCCF)
-val Stone = Color(0xFF5E5A52)
-val StoneLight = Color(0xFF8C877C)
-val Ink = Color(0xFF1F2A22)
-val Forest = Color(0xFF2F5D46)
-val ForestContainer = Color(0xFFD5E6DA)
-val ForestDeep = Color(0xFF0F2017)
-val Terracotta = Color(0xFF8A4A2E)
-val TerracottaContainer = Color(0xFFF2D9C9)
-val TerracottaDeep = Color(0xFF4A2616)
-val Olive = Color(0xFF5B6436)
-val OliveContainer = Color(0xFFE3E6CF)
-val OliveDeep = Color(0xFF2B3318)
+/**
+ * The colors of one palette in one mode; [toColorScheme] maps them onto Material's roles.
+ * Surfaces go from [surfaceLowest] (cards) to [surfaceHighest].
+ */
+internal class PaletteColors(
+    val primary: Color,
+    val onPrimary: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val inversePrimary: Color,
+    val secondary: Color,
+    val onSecondary: Color,
+    val secondaryContainer: Color,
+    val onSecondaryContainer: Color,
+    val tertiary: Color,
+    val onTertiary: Color,
+    val tertiaryContainer: Color,
+    val onTertiaryContainer: Color,
+    val background: Color,
+    val onBackground: Color,
+    val onSurfaceVariant: Color,
+    val outline: Color,
+    val outlineVariant: Color,
+    val surfaceLowest: Color,
+    val surfaceLow: Color,
+    val surface: Color,
+    val surfaceHigh: Color,
+    val surfaceHighest: Color,
+    val inverseOnSurface: Color
+)
 
-// "Market" palette — dark
-val Night = Color(0xFF141712)
-val NightLowest = Color(0xFF0F120D)
-val NightLow = Color(0xFF1A1D17)
-val NightMid = Color(0xFF1E221B)
-val NightHigh = Color(0xFF23281F)
-val NightHighest = Color(0xFF2C3128)
-val NightOutline = Color(0xFF7A7F70)
-val NightOutlineVariant = Color(0xFF363B31)
-val Mist = Color(0xFFECEEE6)
-val MistMuted = Color(0xFFA9AE9F)
-val Sage = Color(0xFF9CC9A9)
-val Clay = Color(0xFFE8B9A0)
-val ClayContainer = Color(0xFF4A2E22)
-val ClayOnContainer = Color(0xFFF3DCCD)
-val Moss = Color(0xFFC5C9AE)
-val MossContainer = Color(0xFF30361F)
+// "Mercado": cream paper, forest green and terracotta.
+internal val MarketLight = PaletteColors(
+    primary = Color(0xFF2F5D46),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD5E6DA),
+    onPrimaryContainer = Color(0xFF0F2017),
+    inversePrimary = Color(0xFF9CC9A9),
+    secondary = Color(0xFF8A4A2E),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF2D9C9),
+    onSecondaryContainer = Color(0xFF4A2616),
+    tertiary = Color(0xFF5B6436),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE3E6CF),
+    onTertiaryContainer = Color(0xFF2B3318),
+    background = Color(0xFFF6F3EC),
+    onBackground = Color(0xFF1F2A22),
+    onSurfaceVariant = Color(0xFF5E5A52),
+    outline = Color(0xFF8C877C),
+    outlineVariant = Color(0xFFE2DCCF),
+    surfaceLowest = Color.White,
+    surfaceLow = Color(0xFFF1EDE4),
+    surface = Color(0xFFECE7DC),
+    surfaceHigh = Color(0xFFE7E1D5),
+    surfaceHighest = Color(0xFFE2DCCF),
+    inverseOnSurface = Color(0xFFF6F3EC)
+)
+
+internal val MarketDark = PaletteColors(
+    primary = Color(0xFF9CC9A9),
+    onPrimary = Color(0xFF0F2017),
+    primaryContainer = Color(0xFF2F5D46),
+    onPrimaryContainer = Color(0xFFD5E6DA),
+    inversePrimary = Color(0xFF2F5D46),
+    secondary = Color(0xFFE8B9A0),
+    onSecondary = Color(0xFF4A2616),
+    secondaryContainer = Color(0xFF4A2E22),
+    onSecondaryContainer = Color(0xFFF3DCCD),
+    tertiary = Color(0xFFC5C9AE),
+    onTertiary = Color(0xFF2B3318),
+    tertiaryContainer = Color(0xFF30361F),
+    onTertiaryContainer = Color(0xFFE3E6CF),
+    background = Color(0xFF141712),
+    onBackground = Color(0xFFECEEE6),
+    onSurfaceVariant = Color(0xFFA9AE9F),
+    outline = Color(0xFF7A7F70),
+    outlineVariant = Color(0xFF363B31),
+    surfaceLowest = Color(0xFF0F120D),
+    surfaceLow = Color(0xFF1A1D17),
+    surface = Color(0xFF1E221B),
+    surfaceHigh = Color(0xFF23281F),
+    surfaceHighest = Color(0xFF2C3128),
+    inverseOnSurface = Color(0xFF1F2A22)
+)
+
+// "Cítrico": tangerine on cream, lime for the supermarkets.
+internal val CitrusLight = PaletteColors(
+    primary = Color(0xFFC2410C),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFDCC6),
+    onPrimaryContainer = Color(0xFF4A1804),
+    inversePrimary = Color(0xFFFFB68F),
+    secondary = Color(0xFF7A5900),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFCE3A6),
+    onSecondaryContainer = Color(0xFF3D2B00),
+    tertiary = Color(0xFF5E7A12),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE6EDC4),
+    onTertiaryContainer = Color(0xFF34400E),
+    background = Color(0xFFFFF8EE),
+    onBackground = Color(0xFF2B1B10),
+    onSurfaceVariant = Color(0xFF6B5543),
+    outline = Color(0xFF9C8570),
+    outlineVariant = Color(0xFFEDD8BB),
+    surfaceLowest = Color.White,
+    surfaceLow = Color(0xFFFCEFDD),
+    surface = Color(0xFFF6E6CF),
+    surfaceHigh = Color(0xFFF2DFC4),
+    surfaceHighest = Color(0xFFEDD8BB),
+    inverseOnSurface = Color(0xFFFFF8EE)
+)
+
+internal val CitrusDark = PaletteColors(
+    primary = Color(0xFFFFB68F),
+    onPrimary = Color(0xFF5A1C00),
+    primaryContainer = Color(0xFF8C2F07),
+    onPrimaryContainer = Color(0xFFFFDCC6),
+    inversePrimary = Color(0xFFC2410C),
+    secondary = Color(0xFFE9C46A),
+    onSecondary = Color(0xFF3D2B00),
+    secondaryContainer = Color(0xFF4A3A10),
+    onSecondaryContainer = Color(0xFFFCE3A6),
+    tertiary = Color(0xFFC3D88A),
+    onTertiary = Color(0xFF2A3505),
+    tertiaryContainer = Color(0xFF34400E),
+    onTertiaryContainer = Color(0xFFE6EDC4),
+    background = Color(0xFF1A1410),
+    onBackground = Color(0xFFF3E9E0),
+    onSurfaceVariant = Color(0xFFC2B09F),
+    outline = Color(0xFF8F7D6E),
+    outlineVariant = Color(0xFF463A30),
+    surfaceLowest = Color(0xFF140F0B),
+    surfaceLow = Color(0xFF211A15),
+    surface = Color(0xFF271F19),
+    surfaceHigh = Color(0xFF2F261F),
+    surfaceHighest = Color(0xFF3A2F27),
+    inverseOnSurface = Color(0xFF2B1B10)
+)
+
+// "Marea": cobalt blue with a touch of apricot.
+internal val TideLight = PaletteColors(
+    primary = Color(0xFF1D4ED8),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFDBE6FF),
+    onPrimaryContainer = Color(0xFF0A2470),
+    inversePrimary = Color(0xFFB3C8FF),
+    secondary = Color(0xFF3E5C8A),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD9E3F5),
+    onSecondaryContainer = Color(0xFF13284A),
+    tertiary = Color(0xFF9A4A10),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFE2CC),
+    onTertiaryContainer = Color(0xFF6A2C00),
+    background = Color(0xFFF4F7FB),
+    onBackground = Color(0xFF14213D),
+    onSurfaceVariant = Color(0xFF4C5A73),
+    outline = Color(0xFF8291A8),
+    outlineVariant = Color(0xFFD6DEE9),
+    surfaceLowest = Color.White,
+    surfaceLow = Color(0xFFEDF2F8),
+    surface = Color(0xFFE4EAF2),
+    surfaceHigh = Color(0xFFDEE5EE),
+    surfaceHighest = Color(0xFFD6DEE9),
+    inverseOnSurface = Color(0xFFF4F7FB)
+)
+
+internal val TideDark = PaletteColors(
+    primary = Color(0xFFB3C8FF),
+    onPrimary = Color(0xFF0A2470),
+    primaryContainer = Color(0xFF1E3FA6),
+    onPrimaryContainer = Color(0xFFDBE6FF),
+    inversePrimary = Color(0xFF1D4ED8),
+    secondary = Color(0xFFB9C8E3),
+    onSecondary = Color(0xFF13284A),
+    secondaryContainer = Color(0xFF2E4466),
+    onSecondaryContainer = Color(0xFFD9E3F5),
+    tertiary = Color(0xFFFFB88A),
+    onTertiary = Color(0xFF4A1F00),
+    tertiaryContainer = Color(0xFF6A3410),
+    onTertiaryContainer = Color(0xFFFFE2CC),
+    background = Color(0xFF11151D),
+    onBackground = Color(0xFFE6EBF3),
+    onSurfaceVariant = Color(0xFFA9B4C6),
+    outline = Color(0xFF7A869A),
+    outlineVariant = Color(0xFF343C49),
+    surfaceLowest = Color(0xFF0C1017),
+    surfaceLow = Color(0xFF171C25),
+    surface = Color(0xFF1C222C),
+    surfaceHigh = Color(0xFF232A35),
+    surfaceHighest = Color(0xFF2D3440),
+    inverseOnSurface = Color(0xFF14213D)
+)
+
+// "Ciruela": deep aubergine with mustard.
+internal val PlumLight = PaletteColors(
+    primary = Color(0xFF7A2E63),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFF5D8EA),
+    onPrimaryContainer = Color(0xFF3B0D2E),
+    inversePrimary = Color(0xFFF0B3DC),
+    secondary = Color(0xFF8C3B4A),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF7D9DE),
+    onSecondaryContainer = Color(0xFF4A1520),
+    tertiary = Color(0xFF7A5C00),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF6E7B8),
+    onTertiaryContainer = Color(0xFF4D3A00),
+    background = Color(0xFFFBF6F8),
+    onBackground = Color(0xFF2A1624),
+    onSurfaceVariant = Color(0xFF66505E),
+    outline = Color(0xFF998391),
+    outlineVariant = Color(0xFFE3D3DC),
+    surfaceLowest = Color.White,
+    surfaceLow = Color(0xFFF5ECF1),
+    surface = Color(0xFFEFE4EA),
+    surfaceHigh = Color(0xFFEADCE4),
+    surfaceHighest = Color(0xFFE3D3DC),
+    inverseOnSurface = Color(0xFFFBF6F8)
+)
+
+internal val PlumDark = PaletteColors(
+    primary = Color(0xFFF0B3DC),
+    onPrimary = Color(0xFF3B0D2E),
+    primaryContainer = Color(0xFF7A2E63),
+    onPrimaryContainer = Color(0xFFF5D8EA),
+    inversePrimary = Color(0xFF7A2E63),
+    secondary = Color(0xFFF2B8C3),
+    onSecondary = Color(0xFF4A1520),
+    secondaryContainer = Color(0xFF5C2633),
+    onSecondaryContainer = Color(0xFFF7D9DE),
+    tertiary = Color(0xFFE8C66A),
+    onTertiary = Color(0xFF4D3A00),
+    tertiaryContainer = Color(0xFF3D3112),
+    onTertiaryContainer = Color(0xFFF6E7B8),
+    background = Color(0xFF171215),
+    onBackground = Color(0xFFF1E9EE),
+    onSurfaceVariant = Color(0xFFB7A6B0),
+    outline = Color(0xFF85737E),
+    outlineVariant = Color(0xFF3E333A),
+    surfaceLowest = Color(0xFF110D10),
+    surfaceLow = Color(0xFF1E181C),
+    surface = Color(0xFF231C21),
+    surfaceHigh = Color(0xFF2A2228),
+    surfaceHighest = Color(0xFF342A31),
+    inverseOnSurface = Color(0xFF2A1624)
+)
+
+// "Pizarra": slate grey with electric lime and sky blue; designed dark first.
+internal val SlateLight = PaletteColors(
+    primary = Color(0xFF4D7C0F),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD9F5A8),
+    onPrimaryContainer = Color(0xFF1A2E05),
+    inversePrimary = Color(0xFFBEF264),
+    secondary = Color(0xFF52606C),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDDE4EA),
+    onSecondaryContainer = Color(0xFF1B242C),
+    tertiary = Color(0xFF0369A1),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFD3EEFC),
+    onTertiaryContainer = Color(0xFF0C3246),
+    background = Color(0xFFF5F7F8),
+    onBackground = Color(0xFF161A1D),
+    onSurfaceVariant = Color(0xFF4F5860),
+    outline = Color(0xFF7D868E),
+    outlineVariant = Color(0xFFD8DEE2),
+    surfaceLowest = Color.White,
+    surfaceLow = Color(0xFFEEF1F3),
+    surface = Color(0xFFE6EAED),
+    surfaceHigh = Color(0xFFDFE4E8),
+    surfaceHighest = Color(0xFFD8DEE2),
+    inverseOnSurface = Color(0xFFF5F7F8)
+)
+
+internal val SlateDark = PaletteColors(
+    primary = Color(0xFFBEF264),
+    onPrimary = Color(0xFF1A2E05),
+    primaryContainer = Color(0xFF2E4012),
+    onPrimaryContainer = Color(0xFFDDF7B0),
+    inversePrimary = Color(0xFF4D7C0F),
+    secondary = Color(0xFFB8C4CF),
+    onSecondary = Color(0xFF222B33),
+    secondaryContainer = Color(0xFF33404B),
+    onSecondaryContainer = Color(0xFFD7E1EA),
+    tertiary = Color(0xFF7DD3FC),
+    onTertiary = Color(0xFF0C3246),
+    tertiaryContainer = Color(0xFF1E3A4A),
+    onTertiaryContainer = Color(0xFFBFE6FA),
+    background = Color(0xFF131619),
+    onBackground = Color(0xFFECEFF1),
+    onSurfaceVariant = Color(0xFFA3ABB3),
+    outline = Color(0xFF6D767F),
+    outlineVariant = Color(0xFF3D454D),
+    // Cards are lighter than the background here, as in the design.
+    surfaceLowest = Color(0xFF1C2024),
+    surfaceLow = Color(0xFF22272C),
+    surface = Color(0xFF2A3036),
+    surfaceHigh = Color(0xFF30363D),
+    surfaceHighest = Color(0xFF383F46),
+    inverseOnSurface = Color(0xFF1C2024)
+)

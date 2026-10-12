@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -202,7 +201,6 @@ fun GroupHeader(
     ) {
         Text(
             text = title,
-            fontFamily = DisplayFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 19.sp,
             maxLines = 1,

@@ -5,6 +5,7 @@ import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.repository.AppearanceSettingsRepository
 import com.example.listadelacompra.domain.repository.CategoryRepository
@@ -68,12 +69,18 @@ class InMemorySupermarkets : SupermarketRepository {
 
 class InMemoryAppearance : AppearanceSettingsRepository {
     val themeMode = MutableStateFlow(ThemeMode.LIGHT)
+    val themePalette = MutableStateFlow(ThemePalette.DEFAULT)
     val viewMode = MutableStateFlow(ViewMode.FLAT)
     val language = MutableStateFlow(AppLanguage.SPANISH)
 
     override fun getThemeMode(): Flow<ThemeMode> = themeMode
     override suspend fun setThemeMode(themeMode: ThemeMode) {
         this.themeMode.value = themeMode
+    }
+
+    override fun getThemePalette(): Flow<ThemePalette> = themePalette
+    override suspend fun setThemePalette(palette: ThemePalette) {
+        themePalette.value = palette
     }
 
     override fun getItemsViewMode(): Flow<ViewMode> = viewMode

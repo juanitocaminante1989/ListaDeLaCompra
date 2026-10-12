@@ -38,7 +38,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
 
 private val CardCorner = 20.dp
 
@@ -98,7 +97,6 @@ fun ScreenTitle(title: String, subtitle: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
-            fontFamily = DisplayFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 32.sp,
             lineHeight = 36.sp,

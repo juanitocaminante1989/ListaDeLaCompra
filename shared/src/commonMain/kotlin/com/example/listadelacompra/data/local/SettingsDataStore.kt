@@ -28,6 +28,19 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         preferences[isDarkThemeKey] ?: false
     }
 
+    private val themePaletteKey = stringPreferencesKey("theme_palette")
+
+    /** Raw name of the saved palette, or null if the user never chose one. */
+    val themePalette: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[themePaletteKey]
+    }
+
+    suspend fun setThemePalette(name: String) {
+        dataStore.edit { preferences ->
+            preferences[themePaletteKey] = name
+        }
+    }
+
     private val itemsViewModeKey = stringPreferencesKey("items_view_mode")
 
     /** Raw name of the saved view mode, or null if the user never chose one. */

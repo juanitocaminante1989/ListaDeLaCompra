@@ -44,7 +44,6 @@ import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.recipe.IngredientStatus
 import com.example.listadelacompra.domain.recipe.endOfWeek
 import com.example.listadelacompra.resources.*
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
@@ -209,7 +208,6 @@ fun SectionHeader(title: String, trailing: String? = null, modifier: Modifier = 
     ) {
         Text(
             text = title,
-            fontFamily = DisplayFontFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 19.sp,
             maxLines = 1,
