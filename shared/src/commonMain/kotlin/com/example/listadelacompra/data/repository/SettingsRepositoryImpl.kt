@@ -5,6 +5,7 @@ import com.example.listadelacompra.data.local.SettingsDataStore
 import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.repository.AppearanceSettingsRepository
 import com.example.listadelacompra.domain.repository.InitialDataRepository
@@ -31,6 +32,14 @@ class SettingsRepositoryImpl(
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
         settingsDataStore.setDarkTheme(themeMode == ThemeMode.DARK)
+    }
+
+    override fun getThemePalette(): Flow<ThemePalette> = settingsDataStore.themePalette.map { name ->
+        ThemePalette.entries.firstOrNull { it.name == name } ?: ThemePalette.DEFAULT
+    }
+
+    override suspend fun setThemePalette(palette: ThemePalette) {
+        settingsDataStore.setThemePalette(palette.name)
     }
 
     override fun getItemsViewMode(): Flow<ViewMode> = settingsDataStore.itemsViewMode.map { name ->

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.domain.usecase.backup.ExportDataUseCase
 import com.example.listadelacompra.domain.usecase.backup.ExportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
@@ -14,8 +15,10 @@ import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurcha
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.GetThemePaletteUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.SetThemePaletteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +33,8 @@ import kotlin.time.Clock
 class SettingsViewModel(
     getThemeMode: GetThemeModeUseCase,
     private val setThemeMode: SetThemeModeUseCase,
+    getThemePalette: GetThemePaletteUseCase,
+    private val setThemePalette: SetThemePaletteUseCase,
     private val getLanguage: GetLanguageUseCase,
     private val setLanguage: SetLanguageUseCase,
     private val exportData: ExportDataUseCase,
@@ -48,6 +53,9 @@ class SettingsViewModel(
     val themeMode: StateFlow<ThemeMode> = getThemeMode()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.LIGHT)
 
+    val themePalette: StateFlow<ThemePalette> = getThemePalette()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePalette.DEFAULT)
+
     /**
      * The app's language, read again from the platform on every call: it can also be changed in
      * the system settings, which recreates the screen but not this ViewModel.
@@ -59,6 +67,10 @@ class SettingsViewModel(
 
     fun onThemeModeSelected(themeMode: ThemeMode) {
         viewModelScope.launch { setThemeMode(themeMode) }
+    }
+
+    fun onThemePaletteSelected(palette: ThemePalette) {
+        viewModelScope.launch { setThemePalette(palette) }
     }
 
     fun onLanguageSelected(language: AppLanguage) {

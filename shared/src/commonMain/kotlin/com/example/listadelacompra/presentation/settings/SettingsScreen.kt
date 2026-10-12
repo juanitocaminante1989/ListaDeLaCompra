@@ -1,13 +1,19 @@
 package com.example.listadelacompra.presentation.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
@@ -48,6 +54,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,6 +67,7 @@ import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.AppLanguage
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
@@ -70,11 +78,19 @@ import com.example.listadelacompra.presentation.common.rememberDatabaseFileSaver
 import com.example.listadelacompra.presentation.common.rememberJsonFileOpener
 import com.example.listadelacompra.presentation.common.rememberJsonFileSaver
 import com.example.listadelacompra.presentation.common.rememberNotificationPermissionRequester
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
+import com.example.listadelacompra.ui.theme.colorSchemeFor
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
-private class Option(val label: String, val icon: ImageVector, val selected: Boolean, val onClick: () -> Unit)
+private class Option(
+    val label: String,
+    val selected: Boolean,
+    val leading: @Composable () -> Unit,
+    val onClick: () -> Unit
+) {
+    constructor(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) :
+        this(label, selected, { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }, onClick)
+}
 
 private class Action(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
 
@@ -84,6 +100,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
+    val themePalette by viewModel.themePalette.collectAsState()
     val currentLanguage by remember { viewModel.currentLanguage() }.collectAsState()
     val backupState by viewModel.backupState.collectAsState()
     val notificationSettings by viewModel.notificationSettings.collectAsState()
@@ -155,6 +172,17 @@ fun SettingsScreen(
                         viewModel.onThemeModeSelected(ThemeMode.DARK)
                     }
                 )
+            )
+            OptionGroup(
+                title = stringResource(Res.string.theme_colors),
+                options = ThemePalette.entries.map { palette ->
+                    Option(
+                        label = stringResource(palette.labelRes()),
+                        selected = palette == themePalette,
+                        leading = { PaletteSwatch(palette, darkTheme = themeMode == ThemeMode.DARK) },
+                        onClick = { viewModel.onThemePaletteSelected(palette) }
+                    )
+                }
             )
             OptionGroup(
                 title = stringResource(Res.string.language),
@@ -238,6 +266,36 @@ fun SettingsScreen(
     }
 }
 
+private fun ThemePalette.labelRes() = when (this) {
+    ThemePalette.MARKET -> Res.string.palette_market
+    ThemePalette.CITRUS -> Res.string.palette_citrus
+    ThemePalette.TIDE -> Res.string.palette_tide
+    ThemePalette.PLUM -> Res.string.palette_plum
+    ThemePalette.SLATE -> Res.string.palette_slate
+}
+
+/** The main colors of [palette] in the current mode, as overlapping dots in an icon's space. */
+@Composable
+private fun PaletteSwatch(palette: ThemePalette, darkTheme: Boolean) {
+    val scheme = colorSchemeFor(palette, darkTheme)
+    val dots = listOf(scheme.background, scheme.tertiary, scheme.primary)
+    Box(modifier = Modifier.size(width = 24.dp + 8.dp * (dots.size - 1), height = 24.dp)) {
+        dots.forEachIndexed { index, color ->
+            Dot(color, modifier = Modifier.offset(x = 8.dp * index))
+        }
+    }
+}
+
+@Composable
+private fun Dot(color: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(24.dp)
+            .background(color, CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+    )
+}
+
 private fun BackupMessage.textRes() = when (this) {
     BackupMessage.EXPORTED -> Res.string.export_data_done
     BackupMessage.EXPORT_FAILED -> Res.string.export_data_failed
@@ -253,7 +311,6 @@ private fun BackupMessage.textRes() = when (this) {
 private fun GroupTitle(title: String) {
     Text(
         text = title,
-        fontFamily = DisplayFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 19.sp,
         modifier = Modifier.padding(start = 4.dp, top = 8.dp)
@@ -443,7 +500,7 @@ private fun OptionGroup(title: String, options: List<Option>) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Icon(option.icon, contentDescription = null, tint = colors.onSurfaceVariant)
+                            option.leading()
                             Text(
                                 text = option.label,
                                 style = MaterialTheme.typography.bodyLarge,

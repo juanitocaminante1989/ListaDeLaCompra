@@ -2,6 +2,7 @@ package com.example.listadelacompra
 
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
+import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.domain.reminder.ReminderScheduler
 import com.example.listadelacompra.domain.repository.BackupRepository
 import com.example.listadelacompra.domain.repository.InitialDataRepository
@@ -11,6 +12,7 @@ import com.example.listadelacompra.domain.usecase.fakes.InMemoryAppearance
 import com.example.listadelacompra.domain.usecase.reminder.SyncReminderScheduleUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.GetThemePaletteUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -75,6 +77,7 @@ class AppViewModelTest {
 
     private fun viewModel() = AppViewModel(
         getThemeMode = GetThemeModeUseCase(appearance),
+        getThemePalette = GetThemePaletteUseCase(appearance),
         getLanguage = GetLanguageUseCase(appearance),
         loadInitialData = LoadInitialDataUseCase(starterData, starterData) { "{}" },
         syncReminderSchedule = SyncReminderScheduleUseCase(reminders, reminders)
@@ -95,5 +98,14 @@ class AppViewModelTest {
         appearance.themeMode.value = ThemeMode.DARK
 
         assertEquals(ThemeMode.DARK, viewModel.themeMode.value)
+    }
+
+    @Test
+    fun `the colors follow the saved palette`() {
+        val viewModel = viewModel()
+
+        appearance.themePalette.value = ThemePalette.TIDE
+
+        assertEquals(ThemePalette.TIDE, viewModel.themePalette.value)
     }
 }

@@ -1,86 +1,71 @@
 package com.example.listadelacompra.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import com.example.listadelacompra.domain.model.ThemePalette
 
-private val LightColorScheme = lightColorScheme(
-    primary = Forest,
-    onPrimary = Color.White,
-    primaryContainer = ForestContainer,
-    onPrimaryContainer = ForestDeep,
-    inversePrimary = Sage,
-    secondary = Terracotta,
-    onSecondary = Color.White,
-    secondaryContainer = TerracottaContainer,
-    onSecondaryContainer = TerracottaDeep,
-    tertiary = Olive,
-    onTertiary = Color.White,
-    tertiaryContainer = OliveContainer,
-    onTertiaryContainer = OliveDeep,
-    background = Paper,
-    onBackground = Ink,
-    surface = Paper,
-    onSurface = Ink,
-    surfaceVariant = Oat,
-    onSurfaceVariant = Stone,
-    surfaceTint = Forest,
-    inverseSurface = Ink,
-    inverseOnSurface = Paper,
-    outline = StoneLight,
-    outlineVariant = Linen,
-    surfaceBright = Paper,
-    surfaceDim = Linen,
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = PaperDim,
-    surfaceContainer = Oat,
-    surfaceContainerHigh = OatDark,
-    surfaceContainerHighest = Linen
-)
+private fun PaletteColors.toColorScheme(dark: Boolean): ColorScheme {
+    val scheme = if (dark) darkColorScheme() else lightColorScheme()
+    return scheme.copy(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        inversePrimary = inversePrimary,
+        secondary = secondary,
+        onSecondary = onSecondary,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        tertiary = tertiary,
+        onTertiary = onTertiary,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        background = background,
+        onBackground = onBackground,
+        surface = background,
+        onSurface = onBackground,
+        surfaceVariant = if (dark) surfaceHigh else surface,
+        onSurfaceVariant = onSurfaceVariant,
+        surfaceTint = primary,
+        inverseSurface = onBackground,
+        inverseOnSurface = inverseOnSurface,
+        outline = outline,
+        outlineVariant = outlineVariant,
+        surfaceBright = if (dark) surfaceHighest else background,
+        surfaceDim = if (dark) background else surfaceHighest,
+        surfaceContainerLowest = surfaceLowest,
+        surfaceContainerLow = surfaceLow,
+        surfaceContainer = surface,
+        surfaceContainerHigh = surfaceHigh,
+        surfaceContainerHighest = surfaceHighest
+    )
+}
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Sage,
-    onPrimary = ForestDeep,
-    primaryContainer = Forest,
-    onPrimaryContainer = ForestContainer,
-    inversePrimary = Forest,
-    secondary = Clay,
-    onSecondary = TerracottaDeep,
-    secondaryContainer = ClayContainer,
-    onSecondaryContainer = ClayOnContainer,
-    tertiary = Moss,
-    onTertiary = OliveDeep,
-    tertiaryContainer = MossContainer,
-    onTertiaryContainer = OliveContainer,
-    background = Night,
-    onBackground = Mist,
-    surface = Night,
-    onSurface = Mist,
-    surfaceVariant = NightHigh,
-    onSurfaceVariant = MistMuted,
-    surfaceTint = Sage,
-    inverseSurface = Mist,
-    inverseOnSurface = Ink,
-    outline = NightOutline,
-    outlineVariant = NightOutlineVariant,
-    surfaceBright = NightHighest,
-    surfaceDim = Night,
-    surfaceContainerLowest = NightLowest,
-    surfaceContainerLow = NightLow,
-    surfaceContainer = NightMid,
-    surfaceContainerHigh = NightHigh,
-    surfaceContainerHighest = NightHighest
-)
+private val schemes: Map<Pair<ThemePalette, Boolean>, ColorScheme> = ThemePalette.entries.flatMap { palette ->
+    val (light, dark) = when (palette) {
+        ThemePalette.MARKET -> MarketLight to MarketDark
+        ThemePalette.CITRUS -> CitrusLight to CitrusDark
+        ThemePalette.TIDE -> TideLight to TideDark
+        ThemePalette.PLUM -> PlumLight to PlumDark
+        ThemePalette.SLATE -> SlateLight to SlateDark
+    }
+    listOf((palette to false) to light.toColorScheme(dark = false), (palette to true) to dark.toColorScheme(dark = true))
+}.toMap()
+
+/** The colors of [palette] in light or dark mode; the settings also use it to preview each one. */
+fun colorSchemeFor(palette: ThemePalette, darkTheme: Boolean): ColorScheme = schemes.getValue(palette to darkTheme)
 
 @Composable
 fun ListaDelaCompraTheme(
     darkTheme: Boolean,
+    palette: ThemePalette,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+        colorScheme = colorSchemeFor(palette, darkTheme),
         typography = Typography,
         content = content
     )

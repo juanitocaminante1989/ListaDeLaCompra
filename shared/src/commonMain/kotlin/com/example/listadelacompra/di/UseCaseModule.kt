@@ -46,9 +46,11 @@ import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCa
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.GetThemePaletteUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetThemeModeUseCase
+import com.example.listadelacompra.domain.usecase.settings.SetThemePaletteUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.DeleteSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
@@ -104,6 +106,8 @@ val useCaseModule = module {
 
     factoryOf(::GetThemeModeUseCase)
     factoryOf(::SetThemeModeUseCase)
+    factoryOf(::GetThemePaletteUseCase)
+    factoryOf(::SetThemePaletteUseCase)
     factoryOf(::GetItemsViewModeUseCase)
     factoryOf(::SetItemsViewModeUseCase)
     factoryOf(::GetLanguageUseCase)
