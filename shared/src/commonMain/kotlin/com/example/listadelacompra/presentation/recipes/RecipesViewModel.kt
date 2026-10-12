@@ -28,8 +28,8 @@ const val QUICK_RECIPE_MINUTES = 30
 enum class RecipeFilter { ALL, IN_MEAL_PLAN, HAVE_EVERYTHING, QUICK }
 
 /**
- * A recipe with how many of its ingredients are missing in the reference list (null without
- * list) and the days of this week it is planned for.
+ * A recipe with how many of its ingredients are not bought yet in the reference list (null
+ * without list) and the days of this week it is planned for.
  */
 data class RecipeEntry(
     val recipe: Recipe,
@@ -72,7 +72,7 @@ class RecipesViewModel(
             RecipeEntry(
                 recipe = recipe,
                 missingCount = itemsInList?.let { items ->
-                    recipe.ingredients.count { ingredientStatus(it.itemId, items) == IngredientStatus.MISSING }
+                    recipe.ingredients.count { ingredientStatus(it.itemId, items) != IngredientStatus.BOUGHT }
                 },
                 plannedDates = plannedDates[recipe.id].orEmpty()
             )
