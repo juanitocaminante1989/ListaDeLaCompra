@@ -66,7 +66,7 @@ fun ListaDelaCompraTheme(
 ) {
     MaterialTheme(
         colorScheme = colorSchemeFor(palette, darkTheme),
-        typography = Typography,
+        typography = appTypography(),
         content = content
     )
 }

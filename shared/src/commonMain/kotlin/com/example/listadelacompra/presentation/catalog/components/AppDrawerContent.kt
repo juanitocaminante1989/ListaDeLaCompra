@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.presentation.catalog.CatalogTab
 import com.example.listadelacompra.resources.*
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
 
 /** Side menu: the tabs that aren't in the tab bar (categories, supermarkets) and the settings. */
 @Composable
@@ -56,7 +55,6 @@ fun AppDrawerContent(
             }
             Text(
                 text = stringResource(Res.string.app_name),
-                fontFamily = DisplayFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 22.sp
             )

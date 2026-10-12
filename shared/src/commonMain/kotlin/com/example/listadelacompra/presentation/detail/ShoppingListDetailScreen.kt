@@ -79,7 +79,6 @@ import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.detail.components.RoundCheck
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow
 import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -340,7 +339,6 @@ private fun DetailHeader(
         ) {
             Text(
                 text = listName,
-                fontFamily = DisplayFontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 32.sp,
                 lineHeight = 36.sp,

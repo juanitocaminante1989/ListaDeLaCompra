@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
-import com.example.listadelacompra.ui.theme.DisplayFontFamily
 
 /**
  * Bottom sheet used for every dialog in the app: serif title, then [content].
@@ -67,7 +66,6 @@ fun AppSheet(
             ) {
                 Text(
                     text = title,
-                    fontFamily = DisplayFontFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 26.sp
                 )
