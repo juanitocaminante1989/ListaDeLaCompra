@@ -319,6 +319,8 @@
     <string name="status_bought">Comprado</string>
     <string name="preparation_title">Preparación</string>
     <string name="no_instructions">Todavía no has escrito la elaboración</string>
+    <string name="read_instructions">Leer la preparación en voz alta</string>
+    <string name="stop_reading_instructions">Dejar de leer</string>
     <string name="no_ingredients">Esta receta no tiene ingredientes</string>
     <plurals name="missing_ingredients_footer">
         <item quantity="one">Falta %1$d ingrediente</item>

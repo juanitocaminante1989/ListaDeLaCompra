@@ -5,6 +5,13 @@
     <!-- Purchase reminders; asked for when the user turns them on in the settings. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Text-to-speech engines, to read a recipe's preparation aloud. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".ListaDelaCompraApp"
         android:allowBackup="true"
