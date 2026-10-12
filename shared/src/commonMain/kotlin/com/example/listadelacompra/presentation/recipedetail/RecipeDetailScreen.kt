@@ -19,6 +19,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -58,6 +60,7 @@ import com.example.listadelacompra.presentation.common.dayLongName
 import com.example.listadelacompra.presentation.common.everyDayName
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.labelRes
+import com.example.listadelacompra.presentation.common.rememberTextReader
 import com.example.listadelacompra.presentation.common.recipeMeta
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.recipedetail.components.AddToListSheet
@@ -91,6 +94,7 @@ fun RecipeDetailScreen(
     // The ingredient whose bought state is being changed, by item id.
     var markingItemId by remember { mutableStateOf<Long?>(null) }
     val colors = MaterialTheme.colorScheme
+    val textReader = rememberTextReader()
 
     val recipeGone = uiState.isLoaded && uiState.recipe == null
     LaunchedEffect(recipeGone) {
@@ -220,7 +224,21 @@ fun RecipeDetailScreen(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionHeader(stringResource(Res.string.preparation_title))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionHeader(stringResource(Res.string.preparation_title), modifier = Modifier.weight(1f))
+                    if (recipe.instructions.isNotBlank()) {
+                        IconButton(
+                            onClick = { if (textReader.isSpeaking) textReader.stop() else textReader.speak(recipe.instructions) },
+                            colors = headerButtonColors()
+                        ) {
+                            if (textReader.isSpeaking) {
+                                Icon(Icons.Filled.Stop, contentDescription = stringResource(Res.string.stop_reading_instructions))
+                            } else {
+                                Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = stringResource(Res.string.read_instructions))
+                            }
+                        }
+                    }
+                }
                 if (recipe.instructions.isBlank()) {
                     MutedCard(stringResource(Res.string.no_instructions))
                 } else {
