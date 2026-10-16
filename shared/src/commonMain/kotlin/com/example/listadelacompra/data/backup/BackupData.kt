@@ -20,6 +20,7 @@ data class BackupData(
     val purchases: List<BackupPurchase> = emptyList(),
     val recipes: List<BackupRecipe> = emptyList(),
     val recipeIngredients: List<BackupRecipeIngredient> = emptyList(),
+    val recipeLists: List<BackupRecipeList> = emptyList(),
     val mealPlan: List<BackupMealPlanEntry> = emptyList(),
     val recurringMeals: List<BackupRecurringMeal> = emptyList(),
     val recurringMealSkips: List<BackupRecurringMealSkip> = emptyList()
@@ -71,6 +72,9 @@ data class BackupRecipe(
 
 @Serializable
 data class BackupRecipeIngredient(val recipeId: Long, val itemId: Long, val quantity: Int)
+
+@Serializable
+data class BackupRecipeList(val recipeId: Long, val listId: Long)
 
 /** [date] is in days since 1970-01-01; [meal] is the name of a [com.example.listadelacompra.domain.model.MealType]. */
 @Serializable

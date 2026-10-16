@@ -340,6 +340,8 @@
     <string name="plan_recipe_title">Planificar receta</string>
     <string name="plan_recipe_action">Añadir a la dieta</string>
     <string name="planned_on">%1$s · %2$s</string>
+    <string name="recipe_without_list">Esta receta no tiene lista de la compra</string>
+    <string name="create_recipe_list">Crear lista</string>
     <string name="no_lists_hint">Crea una lista de la compra para ver lo que te falta</string>
 
     <string name="add_to_list_title">Añadir a una lista</string>
@@ -415,6 +417,9 @@
         <item quantity="other">por comprar en %1$d listas</item>
     </plurals>
     <string name="list_in_progress">EN CURSO</string>
+    <string name="list_pinned">FIJADA</string>
+    <string name="pin_list">Fijar como destacada</string>
+    <string name="unpin_list">Dejar de fijar</string>
     <plurals name="list_pending_short">
         <item quantity="one">%1$d pendiente</item>
         <item quantity="other">%1$d pendientes</item>

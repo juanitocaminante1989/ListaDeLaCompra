@@ -6,8 +6,10 @@ import com.example.listadelacompra.domain.usecase.fakes.FakeClock
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
 import com.example.listadelacompra.domain.usecase.fakes.ListEntry
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.SetAllShoppingItemsCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -117,6 +119,29 @@ class ToggleShoppingItemCheckedUseCaseTest {
 
         assertTrue(store.purchases.isEmpty())
     }
+
+    @Test
+    fun `an item bought in another list records nothing when marked here`() = runTest {
+        val mince = store.addItem("Carne picada")
+        store.putInList(OTHER_LIST, mince, isChecked = true)
+        store.putInList(LIST, mince)
+
+        toggle(LIST, mince, isChecked = true)
+
+        assertTrue(store.purchases.isEmpty())
+        assertTrue(store.lists.getValue(LIST).getValue(mince).isChecked)
+    }
+
+    @Test
+    fun `unmarking an item unmarks it in every list`() = runTest {
+        val mince = store.addItem("Carne picada")
+        store.putInList(OTHER_LIST, mince, isChecked = true)
+        store.putInList(LIST, mince)
+
+        toggle(LIST, mince, isChecked = false)
+
+        assertEquals(false, store.lists.getValue(OTHER_LIST).getValue(mince).isChecked)
+    }
 }
 
 class SetAllShoppingItemsCheckedUseCaseTest {
@@ -148,5 +173,49 @@ class SetAllShoppingItemsCheckedUseCaseTest {
 
         assertTrue(store.purchases.isEmpty())
         assertEquals(false, store.lists.getValue(LIST).getValue(bread).isChecked)
+    }
+
+    @Test
+    fun `marking all records nothing for the items bought in another list`() = runTest {
+        val mince = store.addItem("Carne picada")
+        store.putInList(OTHER_LIST, mince, isChecked = true)
+        store.putInList(LIST, mince)
+
+        setAll(LIST, isChecked = true)
+
+        assertTrue(store.purchases.isEmpty())
+    }
+
+    @Test
+    fun `unmarking all unmarks those items in every list`() = runTest {
+        val mince = store.addItem("Carne picada")
+        val eggs = store.addItem("Huevos")
+        store.putInList(LIST, mince, isChecked = true)
+        store.putInList(OTHER_LIST, mince, isChecked = true)
+        store.putInList(OTHER_LIST, eggs, isChecked = true)
+
+        setAll(LIST, isChecked = false)
+
+        assertEquals(false, store.lists.getValue(OTHER_LIST).getValue(mince).isChecked)
+        assertTrue(store.lists.getValue(OTHER_LIST).getValue(eggs).isChecked)
+    }
+}
+
+class GetShoppingItemsUseCaseTest {
+
+    private val store = InMemoryItems()
+    private val getShoppingItems = GetShoppingItemsUseCase(store)
+
+    @Test
+    fun `an item bought in another list comes bought`() = runTest {
+        val mince = store.addItem("Carne picada")
+        val eggs = store.addItem("Huevos")
+        store.putInList(OTHER_LIST, mince, isChecked = true)
+        store.putInList(LIST, mince)
+        store.putInList(LIST, eggs)
+
+        val items = getShoppingItems(LIST).first().associate { it.id to it.isChecked }
+
+        assertEquals(mapOf(mince to true, eggs to false), items)
     }
 }

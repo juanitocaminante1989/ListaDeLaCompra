@@ -158,3 +158,16 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
         )
     }
 }
+
+/** v9 -> v10: a recipe can have the shopping list made for it. Existing recipes start without one. */
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `recipe_lists` (`recipeId` INTEGER NOT NULL, `listId` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`recipeId`), " +
+                "FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`listId`) REFERENCES `shopping_lists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_recipe_lists_listId` ON `recipe_lists` (`listId`)")
+    }
+}

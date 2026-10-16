@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -52,13 +53,14 @@ private val TileShape = RoundedCornerShape(24.dp)
 class ListActions(
     val onClick: () -> Unit,
     val onPendingClick: () -> Unit,
+    val onPinClick: () -> Unit,
     val onEditClick: () -> Unit,
     val onDeleteClick: () -> Unit
 )
 
 /**
- * The list being shopped, shown large in the primary color: its progress ring and the first
- * items still to buy.
+ * The list being shopped (or the pinned one), shown large in the primary color: its progress ring
+ * and the first items still to buy.
  */
 @Composable
 fun FeaturedListTile(entry: ShoppingListEntry, actions: ListActions) {
@@ -73,11 +75,21 @@ fun FeaturedListTile(entry: ShoppingListEntry, actions: ListActions) {
         Column(modifier = Modifier.padding(start = 18.dp, end = 6.dp, top = 16.dp, bottom = 18.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f).padding(top = 2.dp)) {
-                    Text(
-                        text = stringResource(Res.string.list_in_progress),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onPrimary.copy(alpha = 0.7f)
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (entry.isPinned) {
+                            Icon(
+                                Icons.Outlined.PushPin,
+                                contentDescription = null,
+                                tint = colors.onPrimary.copy(alpha = 0.7f),
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                        Text(
+                            text = stringResource(if (entry.isPinned) Res.string.list_pinned else Res.string.list_in_progress),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onPrimary.copy(alpha = 0.7f)
+                        )
+                    }
                     Text(
                         text = entry.shoppingList.name,
                         fontSize = 24.sp,
@@ -90,7 +102,12 @@ fun FeaturedListTile(entry: ShoppingListEntry, actions: ListActions) {
                 ListOptionsMenu(entry, actions, tint = colors.onPrimary)
             }
             Text(
-                text = entry.pendingPreview.joinToString(" · ") { it.name } + moreSuffix(entry),
+                // A pinned list is featured even with nothing left to buy.
+                text = if (entry.pendingCount == 0) {
+                    stringResource(Res.string.no_pending_items)
+                } else {
+                    entry.pendingPreview.joinToString(" · ") { it.name } + moreSuffix(entry)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
@@ -226,6 +243,14 @@ private fun ListOptionsMenu(entry: ShoppingListEntry, actions: ListActions, tint
                     }
                 )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(if (entry.isPinned) Res.string.unpin_list else Res.string.pin_list)) },
+                leadingIcon = { Icon(Icons.Outlined.PushPin, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    actions.onPinClick()
+                }
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.modify)) },
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },

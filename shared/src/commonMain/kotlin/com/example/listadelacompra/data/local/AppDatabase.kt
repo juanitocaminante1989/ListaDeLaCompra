@@ -19,6 +19,7 @@ import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
+import com.example.listadelacompra.data.local.entity.RecipeListEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
@@ -36,11 +37,12 @@ import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
         PurchaseEntity::class,
         RecipeEntity::class,
         RecipeIngredientEntity::class,
+        RecipeListEntity::class,
         MealPlanEntryEntity::class,
         RecurringMealEntity::class,
         RecurringMealSkipEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

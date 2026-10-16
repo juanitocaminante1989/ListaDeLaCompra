@@ -340,6 +340,8 @@
     <string name="plan_recipe_title">Plan recipe</string>
     <string name="plan_recipe_action">Add to diet</string>
     <string name="planned_on">%1$s · %2$s</string>
+    <string name="recipe_without_list">This recipe has no shopping list</string>
+    <string name="create_recipe_list">Create list</string>
     <string name="no_lists_hint">Create a shopping list to see what you're missing</string>
 
     <string name="add_to_list_title">Add to a list</string>
@@ -415,6 +417,9 @@
         <item quantity="other">to buy in %1$d lists</item>
     </plurals>
     <string name="list_in_progress">IN PROGRESS</string>
+    <string name="list_pinned">PINNED</string>
+    <string name="pin_list">Pin as featured</string>
+    <string name="unpin_list">Unpin</string>
     <plurals name="list_pending_short">
         <item quantity="one">%1$d to buy</item>
         <item quantity="other">%1$d to buy</item>

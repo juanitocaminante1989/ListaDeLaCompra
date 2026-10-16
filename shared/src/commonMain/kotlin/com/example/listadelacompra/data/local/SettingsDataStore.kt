@@ -119,4 +119,17 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
             preferences[referenceListIdKey] = id
         }
     }
+
+    private val pinnedListIdKey = longPreferencesKey("pinned_list_id")
+
+    /** The list pinned to be always featured, or null if none is. */
+    val pinnedListId: Flow<Long?> = dataStore.data.map { preferences ->
+        preferences[pinnedListIdKey]
+    }
+
+    suspend fun setPinnedListId(id: Long?) {
+        dataStore.edit { preferences ->
+            if (id == null) preferences.remove(pinnedListIdKey) else preferences[pinnedListIdKey] = id
+        }
+    }
 }

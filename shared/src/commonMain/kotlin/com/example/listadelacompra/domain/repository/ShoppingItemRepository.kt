@@ -18,6 +18,8 @@ interface ShoppingItemRepository {
     suspend fun setShoppingItemChecked(listId: Long, itemId: Long, isChecked: Boolean)
     /** Marks every item of the list as bought or not bought. */
     suspend fun setAllShoppingItemsChecked(listId: Long, isChecked: Boolean)
+    /** Marks each of [itemIds] as not bought in every list it is in. */
+    suspend fun setUnboughtInAllLists(itemIds: Collection<Long>)
     /** Takes the item out of the list; the item itself is kept. */
     suspend fun removeShoppingItem(listId: Long, itemId: Long)
 }

@@ -21,6 +21,7 @@ import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
+import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
@@ -84,6 +85,7 @@ class RecipeDetailViewModel(
     private val getMealPlan: GetMealPlanUseCase,
     private val setReferenceListId: SetReferenceListIdUseCase,
     private val addItemsToList: AddItemsToListUseCase,
+    private val createRecipeList: CreateRecipeListUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
     private val addToMealPlan: AddToMealPlanUseCase,
     private val removeFromMealPlan: RemoveFromMealPlanUseCase,
@@ -137,6 +139,16 @@ class RecipeDetailViewModel(
         viewModelScope.launch {
             addItemsToList(listId, ingredients.associate { it.itemId to it.quantity })
             // The list just used becomes the one ingredients are compared with.
+            setReferenceListId(listId)
+        }
+    }
+
+    /** Creates the shopping list of a recipe that has none, with its ingredients. */
+    fun createList() {
+        val recipe = uiState.value.recipe?.takeIf { it.listId == null } ?: return
+        viewModelScope.launch {
+            val listId = createRecipeList(recipe.id, recipe.name, recipe.ingredients.associate { it.itemId to it.quantity })
+            // The new list becomes the one ingredients are compared with.
             setReferenceListId(listId)
         }
     }

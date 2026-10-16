@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -205,6 +206,10 @@ fun RecipeDetailScreen(
                     onReadClick = { if (textReader.isSpeaking) textReader.stop() else textReader.speak(steps[step]) }
                 )
                 return@Column
+            }
+
+            if (recipe.listId == null) {
+                CreateListCard(onClick = viewModel::createList)
             }
 
             if (uiState.plannedEntries.isNotEmpty()) {
@@ -417,6 +422,36 @@ private fun AddToListBar(missingCount: Int, listName: String, onClick: () -> Uni
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(Res.string.add_to_list), fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
+/** Tells that the recipe has no shopping list and offers to create it with its ingredients. */
+@Composable
+private fun CreateListCard(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = CardShape, color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            RowIcon(Icons.Outlined.ShoppingCart, colors.secondaryContainer, colors.onSecondaryContainer)
+            Text(
+                text = stringResource(Res.string.recipe_without_list),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Button(
+                onClick = onClick,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                modifier = Modifier.height(44.dp)
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(Res.string.create_recipe_list), fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }

@@ -75,6 +75,7 @@ fun ShoppingListsTab(
         ListActions(
             onClick = { onListClick(shoppingList.id, shoppingList.name) },
             onPendingClick = { dialogState = ListDialogState.PendingItems(shoppingList.id) },
+            onPinClick = { viewModel.togglePinned(shoppingList.id) },
             onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
             onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) }
         )

@@ -11,10 +11,13 @@ import com.example.listadelacompra.domain.repository.TransactionRunner
  * An ingredient without item reuses the item with its name, or creates it with the ingredient's
  * unit, category and supermarkets. An existing item keeps its category and supermarkets and only
  * takes the ingredient's unit, in which the quantity is given.
+ *
+ * A new recipe also gets its shopping list, with its ingredients; see [CreateRecipeListUseCase].
  */
 class SaveRecipeUseCase(
     private val recipeRepository: RecipeRepository,
     private val itemRepository: ItemRepository,
+    private val createRecipeList: CreateRecipeListUseCase,
     private val transaction: TransactionRunner
 ) {
     suspend operator fun invoke(
@@ -33,13 +36,16 @@ class SaveRecipeUseCase(
                 // Two ingredients ending up as the same item keep the last quantity.
                 quantities[itemIdFor(ingredient)] = ingredient.quantity
             }
-            recipeRepository.saveRecipe(
+            val recipeName = name.trim()
+            val recipeId = recipeRepository.saveRecipe(
                 id = id,
-                name = name.trim(),
+                name = recipeName,
                 instructions = instructions.trim(),
                 prepMinutes = prepMinutes?.takeIf { it > 0 },
                 ingredients = quantities
             )
+            if (id == 0L) createRecipeList(recipeId, recipeName, quantities)
+            recipeId
         }
     }
 

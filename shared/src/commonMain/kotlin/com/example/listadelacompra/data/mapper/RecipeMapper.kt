@@ -11,12 +11,13 @@ import com.example.listadelacompra.domain.model.RecurringMeal
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
-fun RecipeEntity.toDomain(ingredients: List<RecipeIngredient>): Recipe = Recipe(
+fun RecipeEntity.toDomain(ingredients: List<RecipeIngredient>, listId: Long? = null): Recipe = Recipe(
     id = id,
     name = name,
     instructions = instructions,
     prepMinutes = prepMinutes,
-    ingredients = ingredients
+    ingredients = ingredients,
+    listId = listId
 )
 
 fun RecipeIngredientRow.toDomain(): RecipeIngredient = RecipeIngredient(
