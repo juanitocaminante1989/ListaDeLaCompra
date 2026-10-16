@@ -54,6 +54,7 @@ import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SheetButtons
 import com.example.listadelacompra.presentation.common.cardShape
+import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.detail.components.RoundCheck
 import com.example.listadelacompra.presentation.detail.components.labelRes
@@ -252,7 +253,7 @@ private fun EditorHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onDismiss, colors = headerButtonColors()) {
+            IconButton(onClick = onDismiss, colors = headerButtonColors(), shape = HeaderButtonShape) {
                 Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.close))
             }
             if (showItemTools) {

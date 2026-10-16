@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.Category
-import com.example.listadelacompra.presentation.categories.components.CategoryRow
 import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.FilterChipRow
@@ -40,10 +37,15 @@ import com.example.listadelacompra.presentation.common.NoFilteredResults
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.SearchField
 import com.example.listadelacompra.presentation.common.SortToggleButton
-import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.TextFieldSheet
-import com.example.listadelacompra.presentation.common.cardShape
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.example.listadelacompra.presentation.categories.components.CategoryCard
+import androidx.compose.foundation.layout.Box
 
 private sealed interface CategoryDialogState {
     data object None : CategoryDialogState
@@ -58,11 +60,14 @@ fun CategoriesTab(
     creating: Boolean,
     onCreatingHandled: () -> Unit,
     modifier: Modifier = Modifier,
+    sectionTabs: @Composable () -> Unit = {},
     viewModel: CategoriesViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val categories = uiState.entries
     var dialogState by remember { mutableStateOf<CategoryDialogState>(CategoryDialogState.None) }
+    // The categories unfolded to show their items; all start folded.
+    var expandedIds by rememberSaveable { mutableStateOf(emptySet<Long>()) }
     val colors = MaterialTheme.colorScheme
 
     // The create button lives in the screen hosting the tabs; it asks this tab to open its sheet.
@@ -80,10 +85,12 @@ fun CategoriesTab(
             onToggleSort = viewModel::toggleSortOrder,
             onToggleFilters = viewModel::toggleFiltersVisible,
             onSearchQueryChange = viewModel::onSearchQueryChange,
-            onUsageFilterChange = viewModel::onUsageFilterChange
+            onUsageFilterChange = viewModel::onUsageFilterChange,
+            sectionTabs = sectionTabs
         )
         LazyColumn(
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             if (categories.isEmpty() && uiState.searchQuery.isNotBlank()) {
@@ -93,13 +100,15 @@ fun CategoriesTab(
                     NoFilteredResults(stringResource(Res.string.no_categories_match_filters), viewModel::clearFilters)
                 }
             }
-            itemsIndexed(categories, key = { _, entry -> entry.category.id }) { index, entry ->
-                CategoryRow(
+            items(categories, key = { it.category.id }) { entry ->
+                val id = entry.category.id
+                CategoryCard(
                     entry = entry,
-                    onEditClick = { dialogState = CategoryDialogState.Edit(entry.category) },
-                    onDeleteClick = { dialogState = CategoryDialogState.ConfirmDelete(entry.category) },
-                    shape = cardShape(index, categories.size),
-                    showDivider = index > 0
+                    maxItemCount = uiState.maxItemCount,
+                    expanded = id in expandedIds,
+                    onToggle = { expandedIds = if (id in expandedIds) expandedIds - id else expandedIds + id },
+                    onRenameClick = { dialogState = CategoryDialogState.Edit(entry.category) },
+                    onDeleteClick = { dialogState = CategoryDialogState.ConfirmDelete(entry.category) }
                 )
             }
             if (categories.isNotEmpty()) {
@@ -108,7 +117,7 @@ fun CategoriesTab(
                         text = stringResource(Res.string.delete_category_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp)
+                        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp)
                     )
                 }
             }
@@ -163,7 +172,8 @@ private fun CategoriesHeader(
     onToggleSort: () -> Unit,
     onToggleFilters: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
-    onUsageFilterChange: (CategoryUsageFilter) -> Unit
+    onUsageFilterChange: (CategoryUsageFilter) -> Unit,
+    sectionTabs: @Composable () -> Unit
 ) {
     // Padding goes on each child so the chip row can scroll up to the screen edges.
     Column(
@@ -174,26 +184,25 @@ private fun CategoriesHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenPadding),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MenuButton(onMenuClick)
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-            ) {
-                if (uiState.totalCount > 0) {
-                    val activeCount = if (uiState.usageFilter != CategoryUsageFilter.ALL) 1 else 0
-                    FiltersButton(uiState.filtersVisible, activeCount, onToggleFilters)
-                }
-                SortToggleButton(uiState.sortOrder, onToggleSort)
-            }
-        }
-        Column(modifier = Modifier.padding(horizontal = ScreenPadding)) {
-            ScreenTitle(
-                title = stringResource(Res.string.categories_title),
-                subtitle = pluralStringResource(Res.plurals.category_count, uiState.totalCount, uiState.totalCount)
+            Text(
+                text = stringResource(Res.string.categories_title),
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            if (uiState.totalCount > 0) {
+                val activeCount = if (uiState.usageFilter != CategoryUsageFilter.ALL) 1 else 0
+                FiltersButton(uiState.filtersVisible, activeCount, onToggleFilters)
+            }
+            SortToggleButton(uiState.sortOrder, onToggleSort)
         }
+        Box(modifier = Modifier.padding(horizontal = ScreenPadding)) { sectionTabs() }
         if (uiState.totalCount > 0) {
             SearchField(
                 uiState.searchQuery,

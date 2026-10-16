@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
@@ -48,14 +45,21 @@ import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.FiltersButton
 import com.example.listadelacompra.presentation.common.NoFilteredResults
 import com.example.listadelacompra.presentation.common.NoSearchResults
-import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.SearchField
-import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.CategoryFilter
 import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
-import com.example.listadelacompra.presentation.items.components.ItemEntryRow
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.example.listadelacompra.presentation.common.HeaderButtonShape
+import com.example.listadelacompra.presentation.common.SectionLabel
+import com.example.listadelacompra.presentation.items.components.ItemTile
 
 private sealed interface EntryDialogState {
     data object None : EntryDialogState
@@ -70,6 +74,7 @@ fun AllItemsTab(
     creating: Boolean,
     onCreatingHandled: () -> Unit,
     modifier: Modifier = Modifier,
+    sectionTabs: @Composable () -> Unit = {},
     viewModel: AllItemsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -96,27 +101,52 @@ fun AllItemsTab(
             onClearCategories = viewModel::clearCategoryFilter,
             onToggleSupermarket = viewModel::toggleSupermarketFilter,
             onClearSupermarkets = viewModel::clearSupermarketFilter,
-            onToggleFilters = viewModel::toggleFiltersVisible
+            onToggleFilters = viewModel::toggleFiltersVisible,
+            sectionTabs = sectionTabs
         )
-        LazyColumn(
-            contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             if (uiState.entries.isEmpty() && uiState.searchQuery.isNotBlank()) {
-                item(key = "no-results") { NoSearchResults(uiState.searchQuery) }
+                item(key = "no-results", span = { GridItemSpan(maxLineSpan) }) { NoSearchResults(uiState.searchQuery) }
             } else if (uiState.entries.isEmpty() && uiState.hasActiveFilters) {
-                item(key = "no-filtered") {
+                item(key = "no-filtered", span = { GridItemSpan(maxLineSpan) }) {
                     NoFilteredResults(stringResource(Res.string.no_items_match_filters), viewModel::clearFilters)
                 }
             }
-            itemsIndexed(uiState.entries, key = { _, entry -> entry.item.id }) { index, entry ->
-                ItemEntryRow(
-                    entry = entry,
-                    onClick = { dialogState = EntryDialogState.Edit(entry.item) },
-                    onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
-                    shape = cardShape(index, uiState.entries.size),
-                    showDivider = index > 0
-                )
+            // By name, items are grouped by category; by date, the order itself is what matters.
+            val byName = uiState.sort == ItemSort.NAME_ASCENDING || uiState.sort == ItemSort.NAME_DESCENDING
+            val groups = if (byName) {
+                uiState.entries.groupBy { it.categoryName }.entries
+                    .sortedWith(compareBy<Map.Entry<String?, List<ItemEntry>>> { it.key == null }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.key.orEmpty() })
+                    .map { it.key to it.value }
+            } else {
+                listOf(null to uiState.entries)
+            }
+            groups.forEach { (categoryName, entries) ->
+                if (byName) {
+                    item(key = "header-$categoryName", span = { GridItemSpan(maxLineSpan) }) {
+                        val inLists = entries.count { it.listNames.isNotEmpty() }
+                        SectionLabel(
+                            text = categoryName ?: stringResource(Res.string.category_none),
+                            trailing = pluralStringResource(Res.plurals.in_lists_count, inLists, inLists),
+                            modifier = Modifier.padding(top = 10.dp)
+                        )
+                    }
+                }
+                items(entries, key = { it.item.id }) { entry ->
+                    ItemTile(
+                        entry = entry,
+                        lists = uiState.allLists,
+                        onClick = { dialogState = EntryDialogState.Edit(entry.item) },
+                        onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
+                        onAddToList = { listId -> viewModel.addToList(entry.item, listId) }
+                    )
+                }
             }
         }
     }
@@ -183,13 +213,14 @@ private fun ItemsHeader(
     onClearCategories: () -> Unit,
     onToggleSupermarket: (SupermarketFilter) -> Unit,
     onClearSupermarkets: () -> Unit,
-    onToggleFilters: () -> Unit
+    onToggleFilters: () -> Unit,
+    sectionTabs: @Composable () -> Unit
 ) {
     // Each filter only shows when there is more than one option to choose from.
     val listOptions = uiState.lists.size + if (uiState.hasItemsWithoutList) 1 else 0
     val categoryOptions = uiState.filterCategories.size + if (uiState.hasUncategorized) 1 else 0
     val supermarketOptions = uiState.filterSupermarkets.size + if (uiState.hasWithoutSupermarket) 1 else 0
-    val hasFilters = listOptions > 1 || categoryOptions > 1 || supermarketOptions > 1
+    val hasFilters = listOptions > 1 || supermarketOptions > 1
     // Padding goes on each child so the chip rows can scroll up to the screen edges.
     Column(
         modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
@@ -199,28 +230,28 @@ private fun ItemsHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenPadding),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             MenuButton(onMenuClick)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (hasFilters) {
-                    FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
-                }
-                SortMenuButton(uiState.sort, onSortChange)
-            }
-        }
-        Box(modifier = Modifier.padding(horizontal = ScreenPadding)) {
-            ScreenTitle(
-                title = stringResource(Res.string.items_title),
-                subtitle = stringResource(
-                    Res.string.items_summary,
-                    pluralStringResource(Res.plurals.item_count, uiState.totalCount, uiState.totalCount),
-                    pluralStringResource(Res.plurals.home_list_count, uiState.listCount, uiState.listCount)
-                )
+            Text(
+                text = stringResource(Res.string.items_title),
+                fontSize = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.5).sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            if (hasFilters) {
+                FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
+            }
+            SortMenuButton(uiState.sort, onSortChange)
         }
+        Box(modifier = Modifier.padding(horizontal = ScreenPadding)) { sectionTabs() }
         SearchField(uiState.searchQuery, onSearchQueryChange, modifier = Modifier.padding(horizontal = ScreenPadding))
+        // Categories are the main way through the items, so their chips are always at hand.
+        if (categoryOptions > 1) CategoryFilterRow(uiState, onToggleCategory, onClearCategories)
         AnimatedVisibility(
             visible = hasFilters && uiState.filtersVisible,
             enter = expandVertically() + fadeIn(),
@@ -228,7 +259,6 @@ private fun ItemsHeader(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (listOptions > 1) ListFilterRow(uiState, onListFilterChange)
-                if (categoryOptions > 1) CategoryFilterRow(uiState, onToggleCategory, onClearCategories)
                 if (supermarketOptions > 1) SupermarketFilterRow(uiState, onToggleSupermarket, onClearSupermarkets)
             }
         }
@@ -243,8 +273,8 @@ private fun SortMenuButton(sort: ItemSort, onSortChange: (ItemSort) -> Unit) {
     Box {
         Surface(
             onClick = { expanded = true },
-            shape = RoundedCornerShape(24.dp),
-            color = colors.surfaceContainer,
+            shape = HeaderButtonShape,
+            color = colors.surfaceContainerLowest,
             contentColor = colors.onSurface,
             modifier = Modifier.height(48.dp)
         ) {
@@ -309,7 +339,7 @@ private fun ListFilterRow(uiState: AllItemsUiState, onChange: (ListFilter) -> Un
     }
 }
 
-/** Multi-choice chips, like the category filter of a list; selected ones show a check. */
+/** Multi-choice chips with how many items each category has; selected ones show a check. */
 @Composable
 private fun CategoryFilterRow(
     uiState: AllItemsUiState,
@@ -320,16 +350,20 @@ private fun CategoryFilterRow(
         FilterOptionChip(
             stringResource(Res.string.filter_all_categories),
             uiState.categoryFilter.isEmpty(),
+            count = uiState.totalCount,
             onClick = onClear
         )
         uiState.filterCategories.forEach { category ->
             val filter = CategoryFilter.Of(category.id)
-            FilterOptionChip(category.name, filter in uiState.categoryFilter, showCheck = true) { onToggle(filter) }
+            FilterOptionChip(category.name, filter in uiState.categoryFilter, count = uiState.categoryCounts[category.id], showCheck = true) {
+                onToggle(filter)
+            }
         }
         if (uiState.hasUncategorized) {
             FilterOptionChip(
                 stringResource(Res.string.category_none),
                 CategoryFilter.Uncategorized in uiState.categoryFilter,
+                count = uiState.categoryCounts[null],
                 showCheck = true
             ) { onToggle(CategoryFilter.Uncategorized) }
         }

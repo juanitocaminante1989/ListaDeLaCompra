@@ -11,6 +11,7 @@ import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
+import com.example.listadelacompra.data.local.entity.RecipeListEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
@@ -28,6 +29,7 @@ data class BackupTables(
     val purchases: List<PurchaseEntity> = emptyList(),
     val recipes: List<RecipeEntity> = emptyList(),
     val recipeIngredients: List<RecipeIngredientEntity> = emptyList(),
+    val recipeLists: List<RecipeListEntity> = emptyList(),
     val mealPlan: List<MealPlanEntryEntity> = emptyList(),
     val recurringMeals: List<RecurringMealEntity> = emptyList(),
     val recurringMealSkips: List<RecurringMealSkipEntity> = emptyList()
@@ -64,6 +66,9 @@ abstract class BackupDao {
     @Query("SELECT * FROM recipe_ingredients")
     abstract suspend fun getRecipeIngredients(): List<RecipeIngredientEntity>
 
+    @Query("SELECT * FROM recipe_lists")
+    abstract suspend fun getRecipeLists(): List<RecipeListEntity>
+
     @Query("SELECT * FROM meal_plan ORDER BY id ASC")
     abstract suspend fun getMealPlan(): List<MealPlanEntryEntity>
 
@@ -85,6 +90,7 @@ abstract class BackupDao {
         purchases = getPurchases(),
         recipes = getRecipes(),
         recipeIngredients = getRecipeIngredients(),
+        recipeLists = getRecipeLists(),
         mealPlan = getMealPlan(),
         recurringMeals = getRecurringMeals(),
         recurringMealSkips = getRecurringMealSkips()
@@ -118,6 +124,9 @@ abstract class BackupDao {
     abstract suspend fun insertRecipeIngredients(recipeIngredients: List<RecipeIngredientEntity>)
 
     @Insert
+    abstract suspend fun insertRecipeLists(recipeLists: List<RecipeListEntity>)
+
+    @Insert
     abstract suspend fun insertMealPlan(mealPlan: List<MealPlanEntryEntity>)
 
     @Insert
@@ -142,6 +151,9 @@ abstract class BackupDao {
 
     @Query("DELETE FROM meal_plan")
     abstract suspend fun deleteMealPlan()
+
+    @Query("DELETE FROM recipe_lists")
+    abstract suspend fun deleteRecipeLists()
 
     @Query("DELETE FROM recipe_ingredients")
     abstract suspend fun deleteRecipeIngredients()
@@ -179,6 +191,7 @@ abstract class BackupDao {
         deleteRecurringMealSkips()
         deleteRecurringMeals()
         deleteMealPlan()
+        deleteRecipeLists()
         deleteRecipeIngredients()
         deleteRecipes()
         deletePurchases()
@@ -213,6 +226,7 @@ abstract class BackupDao {
         insertPurchases(tables.purchases)
         insertRecipes(tables.recipes)
         insertRecipeIngredients(tables.recipeIngredients)
+        insertRecipeLists(tables.recipeLists)
         insertMealPlan(tables.mealPlan)
         insertRecurringMeals(tables.recurringMeals)
         insertRecurringMealSkips(tables.recurringMealSkips)

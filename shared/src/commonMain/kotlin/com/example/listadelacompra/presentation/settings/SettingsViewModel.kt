@@ -51,7 +51,7 @@ class SettingsViewModel(
     val backupState: StateFlow<BackupUiState> = _backupState.asStateFlow()
 
     val themeMode: StateFlow<ThemeMode> = getThemeMode()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.LIGHT)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.DARK)
 
     val themePalette: StateFlow<ThemePalette> = getThemePalette()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemePalette.DEFAULT)

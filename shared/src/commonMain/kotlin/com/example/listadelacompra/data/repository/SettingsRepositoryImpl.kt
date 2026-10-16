@@ -9,6 +9,7 @@ import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.repository.AppearanceSettingsRepository
 import com.example.listadelacompra.domain.repository.InitialDataRepository
+import com.example.listadelacompra.domain.repository.ListSettingsRepository
 import com.example.listadelacompra.domain.repository.RecipeSettingsRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -22,7 +23,7 @@ import kotlinx.coroutines.flow.map
 class SettingsRepositoryImpl(
     private val settingsDataStore: SettingsDataStore,
     private val localeStore: AppLocaleStore
-) : AppearanceSettingsRepository, ReminderSettingsRepository, RecipeSettingsRepository, InitialDataRepository {
+) : AppearanceSettingsRepository, ReminderSettingsRepository, RecipeSettingsRepository, ListSettingsRepository, InitialDataRepository {
 
     private val language = MutableStateFlow(readLanguage())
 
@@ -82,6 +83,12 @@ class SettingsRepositoryImpl(
 
     override suspend fun setReferenceListId(id: Long) {
         settingsDataStore.setReferenceListId(id)
+    }
+
+    override fun getPinnedListId(): Flow<Long?> = settingsDataStore.pinnedListId
+
+    override suspend fun setPinnedListId(id: Long?) {
+        settingsDataStore.setPinnedListId(id)
     }
 
     /**

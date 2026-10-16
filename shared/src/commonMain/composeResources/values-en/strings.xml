@@ -20,6 +20,7 @@
     <string name="palette_tide">Tide</string>
     <string name="palette_plum">Plum</string>
     <string name="palette_slate">Slate</string>
+    <string name="palette_night">Night</string>
     <string name="language">Language</string>
     <string name="language_spanish">Spanish</string>
     <string name="language_english">English</string>
@@ -339,6 +340,8 @@
     <string name="plan_recipe_title">Plan recipe</string>
     <string name="plan_recipe_action">Add to diet</string>
     <string name="planned_on">%1$s · %2$s</string>
+    <string name="recipe_without_list">This recipe has no shopping list</string>
+    <string name="create_recipe_list">Create list</string>
     <string name="no_lists_hint">Create a shopping list to see what you're missing</string>
 
     <string name="add_to_list_title">Add to a list</string>
@@ -404,4 +407,92 @@
     <string name="status_in_list_label">Status in %1$s</string>
     <string name="missing_will_be_added_bought">It isn't in %1$s: it will be added to the list already marked as bought.</string>
     <string name="item_existing_keeps_details">Existing item: it keeps its category and supermarkets</string>
+    <string name="home_pending_intro">You still have</string>
+    <plurals name="home_pending_things">
+        <item quantity="one">%1$d thing</item>
+        <item quantity="other">%1$d things</item>
+    </plurals>
+    <plurals name="home_pending_lists">
+        <item quantity="one">to buy in %1$d list</item>
+        <item quantity="other">to buy in %1$d lists</item>
+    </plurals>
+    <string name="list_in_progress">IN PROGRESS</string>
+    <string name="list_pinned">PINNED</string>
+    <string name="pin_list">Pin as featured</string>
+    <string name="unpin_list">Unpin</string>
+    <plurals name="list_pending_short">
+        <item quantity="one">%1$d to buy</item>
+        <item quantity="other">%1$d to buy</item>
+    </plurals>
+    <string name="list_complete">Done</string>
+    <string name="see_pending">See what's left</string>
+    <string name="no_lists_yet">You have no lists yet. Create one with the + button.</string>
+    <string name="label_with_count">%1$s · %2$d</string>
+    <string name="in_cart_title">IN THE CART · %1$d</string>
+    <string name="check_all_short">Check all</string>
+    <string name="uncheck_all_short">Uncheck all</string>
+    <plurals name="next_purchase_in">
+        <item quantity="one">Due in %1$d day</item>
+        <item quantity="other">Due in %1$d days</item>
+    </plurals>
+    <string name="next_purchase_today">Due today</string>
+    <plurals name="next_purchase_overdue">
+        <item quantity="one">Was due %1$d day ago</item>
+        <item quantity="other">Was due %1$d days ago</item>
+    </plurals>
+    <plurals name="bought_every">
+        <item quantity="one">You buy it every day</item>
+        <item quantity="other">You buy it every %1$d days</item>
+    </plurals>
+    <string name="forecast_unknown">Buy it a couple of times to learn how often it's due.</string>
+    <string name="days_ring_label">DAYS</string>
+    <string name="in_your_lists">In your lists</string>
+    <string name="this_list">This list</string>
+    <string name="purchases_last_weeks">Purchases · last %1$d weeks</string>
+    <string name="weekly_purchases_description">Purchases per week, oldest to this one: %1$s</string>
+    <string name="weeks_ago">%1$d weeks ago</string>
+    <plurals name="in_lists_count">
+        <item quantity="one">%1$d in lists</item>
+        <item quantity="other">%1$d in lists</item>
+    </plurals>
+    <string name="add_item_to_a_list">Add %1$s to a list</string>
+    <string name="item_in_lists">%1$s is in a list</string>
+    <string name="rename">Rename</string>
+    <string name="category_empty_short">Empty</string>
+    <string name="more_count">+%1$d</string>
+    <string name="remove_from_store">Remove %1$s from %2$s</string>
+    <string name="add_to_store">Add %1$s to %2$s</string>
+    <string name="today_short">TODAY</string>
+    <plurals name="recipes_label">
+        <item quantity="one">recipe</item>
+        <item quantity="other">recipes</item>
+    </plurals>
+    <plurals name="missing_ingredients_label">
+        <item quantity="one">ingredient missing</item>
+        <item quantity="other">ingredients missing</item>
+    </plurals>
+    <string name="add_short">Add</string>
+    <string name="add_recipe_to_date">Add a recipe on %1$s</string>
+    <string name="view_by_recipe">By recipe</string>
+    <string name="view_by_ingredient">By ingredient</string>
+    <string name="needs_ring_description">%1$d bought, %2$d in the list and %3$d missing</string>
+    <string name="today_meal">TODAY · %1$s</string>
+    <string name="tab_ingredients_count">Ingredients · %1$d</string>
+    <string name="tab_cook">Cook</string>
+    <string name="step_of">STEP %1$d OF %2$d</string>
+    <string name="in_this_step">In this step</string>
+    <string name="previous_step">Previous</string>
+    <string name="next_step">Next step</string>
+    <string name="finish_cooking">Done</string>
+    <string name="read_step">Read aloud</string>
+    <string name="stop_reading_short">Stop reading</string>
+    <string name="wizard_details">Details</string>
+    <string name="wizard_steps">Steps</string>
+    <string name="step_number">Step %1$d</string>
+    <string name="add_step">Add step</string>
+    <string name="remove_step">Remove step %1$d</string>
+    <string name="next">Next</string>
+    <string name="save">Save</string>
+    <string name="recipe_steps_hint">Each step is shown on its own in Cook mode.</string>
+    <string name="wizard_step_description">Step %1$d of %2$d: %3$s</string>
 </resources>

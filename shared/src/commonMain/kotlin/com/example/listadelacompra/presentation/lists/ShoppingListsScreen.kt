@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +22,10 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.presentation.common.AppSheet
@@ -28,9 +33,11 @@ import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.TextFieldSheet
-import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.lists.components.PendingItemLine
-import com.example.listadelacompra.presentation.lists.components.ShoppingListRow
+import com.example.listadelacompra.presentation.lists.components.CompletedListRow
+import com.example.listadelacompra.presentation.lists.components.FeaturedListTile
+import com.example.listadelacompra.presentation.lists.components.ListActions
+import com.example.listadelacompra.presentation.lists.components.ListTile
 import org.koin.compose.viewmodel.koinViewModel
 
 private sealed interface ListDialogState {
@@ -63,31 +70,50 @@ fun ShoppingListsTab(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            MenuButton(onMenuClick)
-            ScreenTitle(
-                title = stringResource(Res.string.shopping_lists_title),
-                subtitle = pluralStringResource(Res.plurals.home_list_count, lists.size, lists.size)
-            )
+    val actionsFor = { entry: ShoppingListEntry ->
+        val shoppingList = entry.shoppingList
+        ListActions(
+            onClick = { onListClick(shoppingList.id, shoppingList.name) },
+            onPendingClick = { dialogState = ListDialogState.PendingItems(shoppingList.id) },
+            onPinClick = { viewModel.togglePinned(shoppingList.id) },
+            onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
+            onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) }
+        )
+    }
+    // Lists still to buy go in two columns; finished ones in slim full-width rows after them.
+    val (completed, tiles) = uiState.others.partition { it.itemCount > 0 && it.pendingCount == 0 }
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        modifier = modifier.fillMaxSize()
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                MenuButton(onMenuClick)
+                PendingHeadline(uiState)
+            }
         }
-        LazyColumn(
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            itemsIndexed(lists, key = { _, entry -> entry.shoppingList.id }) { index, entry ->
-                val shoppingList = entry.shoppingList
-                ShoppingListRow(
-                    entry = entry,
-                    onClick = { onListClick(shoppingList.id, shoppingList.name) },
-                    onPendingClick = { dialogState = ListDialogState.PendingItems(shoppingList.id) },
-                    onEditClick = { dialogState = ListDialogState.Edit(shoppingList) },
-                    onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) },
-                    shape = cardShape(index, lists.size),
-                    showDivider = index > 0
+        uiState.featured?.let { featured ->
+            item(key = featured.shoppingList.id, span = { GridItemSpan(maxLineSpan) }) {
+                FeaturedListTile(featured, actionsFor(featured))
+            }
+        }
+        items(tiles, key = { it.shoppingList.id }) { entry ->
+            ListTile(entry, actionsFor(entry))
+        }
+        items(completed, key = { it.shoppingList.id }, span = { GridItemSpan(maxLineSpan) }) { entry ->
+            CompletedListRow(entry, actionsFor(entry))
+        }
+        if (lists.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = stringResource(Res.string.no_lists_yet),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 24.dp, horizontal = 4.dp)
                 )
             }
         }
@@ -138,6 +164,48 @@ fun ShoppingListsTab(
                 PendingItemsSheet(entry = entry, onDismiss = { dialogState = ListDialogState.None })
             }
         }
+    }
+}
+
+/** "You still have N things to buy in M lists", with the count in the primary color. */
+@Composable
+private fun PendingHeadline(uiState: ShoppingListsUiState) {
+    val colors = MaterialTheme.colorScheme
+    if (uiState.pendingTotal == 0) {
+        ScreenTitle(
+            title = stringResource(Res.string.shopping_lists_title),
+            subtitle = if (uiState.shoppingLists.isEmpty()) {
+                null
+            } else {
+                stringResource(Res.string.no_pending_items)
+            }
+        )
+        return
+    }
+    val things = pluralStringResource(Res.plurals.home_pending_things, uiState.pendingTotal, uiState.pendingTotal)
+    Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+        Text(
+            text = stringResource(Res.string.home_pending_intro),
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurfaceVariant
+        )
+        Text(
+            text = buildAnnotatedString {
+                val count = uiState.pendingTotal.toString()
+                val at = things.indexOf(count)
+                append(things)
+                if (at >= 0) addStyle(SpanStyle(color = colors.primary), at, at + count.length)
+            },
+            fontSize = 52.sp,
+            lineHeight = 56.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = (-2).sp
+        )
+        Text(
+            text = pluralStringResource(Res.plurals.home_pending_lists, uiState.listsWithPending, uiState.listsWithPending),
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurfaceVariant
+        )
     }
 }
 

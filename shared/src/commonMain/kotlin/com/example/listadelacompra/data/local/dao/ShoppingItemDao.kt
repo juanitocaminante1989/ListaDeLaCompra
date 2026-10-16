@@ -62,6 +62,9 @@ abstract class ShoppingItemDao {
     @Query("UPDATE list_items SET isChecked = :isChecked WHERE listId = :listId")
     abstract suspend fun updateAllChecked(listId: Long, isChecked: Boolean)
 
+    @Query("UPDATE list_items SET isChecked = 0 WHERE itemId IN (:itemIds)")
+    abstract suspend fun uncheckInAllLists(itemIds: Collection<Long>)
+
     @Query("SELECT * FROM list_items WHERE listId = :listId")
     abstract suspend fun getListItemsOf(listId: Long): List<ListItemEntity>
 

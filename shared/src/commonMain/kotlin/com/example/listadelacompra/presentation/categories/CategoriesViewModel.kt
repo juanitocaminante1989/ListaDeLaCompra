@@ -17,10 +17,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** A category together with how many items use it. */
+/** A category together with how many items use it and their names, sorted. */
 data class CategoryEntry(
     val category: Category,
-    val itemCount: Int
+    val itemCount: Int,
+    val itemNames: List<String> = emptyList()
 )
 
 /** Which categories the categories screen shows, by whether some item uses them. */
@@ -36,7 +37,9 @@ data class CategoriesUiState(
     val filtersVisible: Boolean = false,
     /** Counts over every category, ignoring the search and the filter. */
     val totalCount: Int = 0,
-    val withItemsCount: Int = 0
+    val withItemsCount: Int = 0,
+    /** Items of the fullest category, so each one can be shown in proportion to it. */
+    val maxItemCount: Int = 0
 ) {
     /** Whether the search or the filter may be hiding categories. */
     val hasActiveFilters: Boolean
@@ -70,8 +73,11 @@ class CategoriesViewModel(
         getItems(),
         filters
     ) { categories, items, (query, order, usage, visible) ->
-        val counts = items.groupingBy { it.categoryId }.eachCount()
-        val all = categories.map { CategoryEntry(it, counts[it.id] ?: 0) }
+        val namesByCategory = items.groupBy({ it.categoryId }, { it.name })
+        val all = categories.map { category ->
+            val names = namesByCategory[category.id].orEmpty().sortedWith(String.CASE_INSENSITIVE_ORDER)
+            CategoryEntry(category, names.size, names)
+        }
         val comparator = compareBy<CategoryEntry, String>(String.CASE_INSENSITIVE_ORDER) { it.category.name }
         val entries = all
             .filter { it.category.name.contains(query.trim(), ignoreCase = true) }
@@ -90,7 +96,8 @@ class CategoriesViewModel(
             usageFilter = usage,
             filtersVisible = visible,
             totalCount = all.size,
-            withItemsCount = all.count { it.itemCount > 0 }
+            withItemsCount = all.count { it.itemCount > 0 },
+            maxItemCount = all.maxOfOrNull { it.itemCount } ?: 0
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesUiState())
 

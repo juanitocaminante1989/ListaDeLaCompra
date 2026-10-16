@@ -10,6 +10,7 @@ import com.example.listadelacompra.domain.usecase.fakes.InMemorySupermarkets
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
@@ -59,7 +60,8 @@ class AllItemsViewModelTest {
             getSupermarkets = GetSupermarketsUseCase(supermarkets),
             createItem = CreateItemUseCase(items),
             updateItem = UpdateItemUseCase(items),
-            deleteItem = DeleteItemUseCase(items)
+            deleteItem = DeleteItemUseCase(items),
+            setItemLists = SetItemListsUseCase(items)
         )
         // The state is only computed while observed, as by the screen.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
@@ -83,6 +85,31 @@ class AllItemsViewModelTest {
         viewModel.toggleSupermarketFilter(SupermarketFilter.NoSupermarket)
         assertEquals(listOf("Pan"), viewModel.names)
         assertEquals(listOf(fruit, dairy), viewModel.uiState.value.filterCategories)
+    }
+
+    @Test
+    fun `each category counts its items, whatever the filters`() = runTest {
+        items.addItem("Manzana", categoryId = 1)
+        items.addItem("Pera", categoryId = 1)
+        items.addItem("Pan")
+        val viewModel = viewModel()
+
+        viewModel.toggleCategoryFilter(CategoryFilter.Of(1))
+
+        assertEquals(mapOf(1L to 2, null to 1), viewModel.uiState.value.categoryCounts)
+    }
+
+    @Test
+    fun `an item can be added to a list without leaving its other lists`() = runTest {
+        val weekly = lists.createShoppingList("Semanal")
+        val party = lists.createShoppingList("Fiesta")
+        val apple = items.addItem("Manzana")
+        items.putInList(weekly, apple)
+        val viewModel = viewModel()
+
+        viewModel.addToList(viewModel.uiState.value.entries.single().item, party)
+
+        assertEquals(setOf(weekly, party), viewModel.uiState.value.entries.single().item.listIds)
     }
 
     @Test

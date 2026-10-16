@@ -14,15 +14,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material.icons.outlined.Sell
@@ -31,12 +33,14 @@ import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -53,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,18 +68,19 @@ import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.presentation.common.BackButton
+import com.example.listadelacompra.presentation.common.CardShape
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.FiltersButton
 import com.example.listadelacompra.presentation.common.GroupHeader
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.SearchField
-import com.example.listadelacompra.presentation.common.SortToggleButton
+import com.example.listadelacompra.presentation.common.SectionLabel
+import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.TextFieldSheet
-import com.example.listadelacompra.presentation.common.cardShape
+import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
-import com.example.listadelacompra.presentation.detail.components.RoundCheck
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow
 import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
 import org.koin.compose.viewmodel.koinViewModel
@@ -108,7 +112,17 @@ fun ShoppingListDetailScreen(
 
     Scaffold(
         containerColor = colors.background,
-        floatingActionButton = { CreateMenuButton { dialogState = it } }
+        bottomBar = {
+            if (uiState.totalCount > 0) {
+                ShoppingBar(uiState, onAddPick = { dialogState = it }, onToggleAllChecked = viewModel::toggleAllChecked)
+            }
+        },
+        floatingActionButton = {
+            // An empty list has no progress bar to hold the add button.
+            if (uiState.totalCount == 0) {
+                AddMenuButton(large = true) { dialogState = it }
+            }
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -124,7 +138,6 @@ fun ShoppingListDetailScreen(
                 onSearchQueryChange = viewModel::onSearchQueryChange,
                 onCheckedFilterChange = viewModel::onCheckedFilterChange,
                 onToggleCategory = viewModel::toggleCategoryFilter,
-                onToggleAllChecked = viewModel::toggleAllChecked,
                 onClearCategories = viewModel::clearCategoryFilter,
                 onToggleSupermarket = viewModel::toggleSupermarketFilter,
                 onClearSupermarkets = viewModel::clearSupermarketFilter,
@@ -132,10 +145,11 @@ fun ShoppingListDetailScreen(
                 onToggleAllCategories = viewModel::toggleAllCategoriesExpanded
             )
             LazyColumn(
-                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Tells that the progress above counts the whole list, not only what is shown.
+                // Tells that the progress below counts the whole list, not only what is shown.
                 if (uiState.hasActiveFilters && uiState.items.isNotEmpty() && uiState.items.size < uiState.totalCount) {
                     item(key = "filter-summary") {
                         FilterSummary(uiState.items.size, uiState.totalCount, viewModel::clearFilters)
@@ -147,11 +161,28 @@ fun ShoppingListDetailScreen(
                     item(key = "no-filtered") { NoFilteredItems(uiState, viewModel::clearFilters) }
                 }
                 if (uiState.viewMode == ViewMode.FLAT) {
-                    itemsIndexed(uiState.items, key = { _, item -> item.id }) { index, item ->
+                    // What is still to buy comes first; what is already in the cart goes below it.
+                    val (inCart, toBuy) = uiState.items.partition { it.isChecked }
+                    items(toBuy, key = { it.id }) { item ->
                         // Without group headers, each row names its category.
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, index, uiState.items.size, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick) {
+                        ItemRow(item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick, Modifier.animateItem()) {
+                            dialogState = it
+                        }
+                    }
+                    if (inCart.isNotEmpty()) {
+                        item(key = "in-cart") {
+                            SectionLabel(
+                                stringResource(Res.string.in_cart_title, inCart.size),
+                                modifier = Modifier.padding(top = if (toBuy.isEmpty()) 0.dp else 12.dp).animateItem()
+                            )
+                        }
+                    }
+                    items(inCart, key = { it.id }) { item ->
+                        val categoryName = item.categoryId?.let(categoryNames::get)
+                            ?: stringResource(Res.string.category_none)
+                        ItemRow(item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick, Modifier.animateItem()) {
                             dialogState = it
                         }
                     }
@@ -166,13 +197,16 @@ fun ShoppingListDetailScreen(
                                 isFirst = groupIndex == 0,
                                 expanded = expanded,
                                 onToggle = { viewModel.toggleCategoryExpanded(categoryId) },
-                                modifier = Modifier.animateItem()
+                                modifier = Modifier.animateItem(),
+                                // The list already leaves a gap between its items; a little more sets
+                                // a group apart from the open one above it.
+                                spacingAbove = if (uiState.groups.getOrNull(groupIndex - 1)?.category?.id in uiState.expandedCategoryIds) 10.dp else 0.dp
                             )
                         }
                         if (expanded) {
-                            itemsIndexed(group.items, key = { _, item -> item.id }) { index, item ->
+                            items(group.items, key = { it.id }) { item ->
                                 ItemRow(
-                                    item, index, group.items.size, viewModel::toggleChecked, null, uiState.supermarketNames[item.id],
+                                    item, viewModel::toggleChecked, null, uiState.supermarketNames[item.id],
                                     onItemClick, Modifier.animateItem()
                                 ) {
                                     dialogState = it
@@ -250,22 +284,37 @@ fun ShoppingListDetailScreen(
 }
 
 /**
- * The create button of the list: everything but another list can be created from here, so it opens
- * a menu to add an item to this list or create a category or a supermarket.
+ * The add button of the list: everything but another list can be created from here, so it opens
+ * a menu to add an item to this list or create a category or a supermarket. [large] is the
+ * floating button of an empty list; otherwise it is the square button of the shopping bar.
  */
 @Composable
-private fun CreateMenuButton(onPick: (ItemDialogState) -> Unit) {
+private fun AddMenuButton(large: Boolean, onPick: (ItemDialogState) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     // The menu anchors to this box, so it opens over the button.
     Box {
-        ExtendedFloatingActionButton(
-            onClick = { expanded = true },
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text(stringResource(Res.string.create)) },
-            containerColor = colors.inverseSurface,
-            contentColor = colors.inverseOnSurface
-        )
+        if (large) {
+            ExtendedFloatingActionButton(
+                onClick = { expanded = true },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(stringResource(Res.string.create)) },
+                containerColor = colors.primary,
+                contentColor = colors.onPrimary
+            )
+        } else {
+            IconButton(
+                onClick = { expanded = true },
+                shape = RoundedCornerShape(16.dp),
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = colors.surfaceContainerHighest,
+                    contentColor = colors.onSurface
+                ),
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.create))
+            }
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             listOf(
                 Triple(Res.string.add_item_title, Icons.Outlined.ShoppingBasket, ItemDialogState.Create),
@@ -285,6 +334,67 @@ private fun CreateMenuButton(onPick: (ItemDialogState) -> Unit) {
     }
 }
 
+/**
+ * Floating bar at the bottom while shopping: the progress of the whole list, the add button and
+ * the shortcut that marks every item as bought, or none if all were.
+ */
+@Composable
+private fun ShoppingBar(
+    uiState: ShoppingListDetailUiState,
+    onAddPick: (ItemDialogState) -> Unit,
+    onToggleAllChecked: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val allChecked = uiState.checkedCount == uiState.totalCount
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainer,
+        shadowElevation = 12.dp,
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+            .fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(Res.string.list_progress, uiState.checkedCount, uiState.totalCount),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp
+                )
+                LinearProgressIndicator(
+                    progress = { uiState.checkedCount.toFloat() / uiState.totalCount },
+                    color = colors.primary,
+                    trackColor = colors.surfaceContainerHighest,
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                )
+            }
+            AddMenuButton(large = false, onPick = onAddPick)
+            Button(
+                onClick = onToggleAllChecked,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                modifier = Modifier.height(48.dp)
+            ) {
+                Text(
+                    stringResource(if (allChecked) Res.string.uncheck_all_short else Res.string.check_all_short),
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DetailHeader(
     listName: String,
@@ -295,67 +405,56 @@ private fun DetailHeader(
     onSearchQueryChange: (String) -> Unit,
     onCheckedFilterChange: (CheckedFilter) -> Unit,
     onToggleCategory: (CategoryFilter) -> Unit,
-    onToggleAllChecked: () -> Unit,
     onClearCategories: () -> Unit,
     onToggleSupermarket: (SupermarketFilter) -> Unit,
     onClearSupermarkets: () -> Unit,
     onToggleFilters: () -> Unit,
     onToggleAllCategories: () -> Unit
 ) {
+    // Filtering by category or supermarket only makes sense when the items span more than one;
+    // without either, there is nothing behind the filters button.
+    val categoryOptions = uiState.filterCategories.size + if (uiState.hasUncategorized) 1 else 0
+    val supermarketOptions = uiState.filterSupermarkets.size + if (uiState.hasWithoutSupermarket) 1 else 0
+    val hasMoreFilters = categoryOptions > 1 || supermarketOptions > 1
     // Padding goes on each child so the chip rows can scroll up to the screen edges.
     Column(
         modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenPadding),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             BackButton(onBackClick)
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-            ) {
-                if (uiState.totalCount > 0) {
-                    FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
-                }
-                SortToggleButton(uiState.sortOrder, onToggleSort)
-                IconButton(onClick = onToggleView, colors = headerButtonColors()) {
-                    Icon(
-                        if (uiState.viewMode == ViewMode.FLAT) Icons.Filled.ViewAgenda else Icons.Filled.ViewList,
-                        contentDescription = stringResource(
-                            if (uiState.viewMode == ViewMode.FLAT) Res.string.view_by_category else Res.string.view_flat
-                        )
-                    )
-                }
-            }
-        }
-
-        Column(
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
             Text(
                 text = listName,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 32.sp,
-                lineHeight = 36.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            if (uiState.totalCount > 0) {
-                CheckAllCard(uiState.checkedCount, uiState.totalCount, onToggleAllChecked)
+            if (hasMoreFilters) {
+                FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
             }
+            ViewOptionsMenu(uiState, onToggleSort, onToggleView)
         }
 
-        SearchField(
-            uiState.searchQuery,
-            onSearchQueryChange,
-            modifier = Modifier.padding(horizontal = ScreenPadding),
-            placeholder = stringResource(Res.string.search_items_or_categories_hint)
-        )
+        if (uiState.totalCount > 0) {
+            SearchField(
+                uiState.searchQuery,
+                onSearchQueryChange,
+                modifier = Modifier.padding(horizontal = ScreenPadding),
+                placeholder = stringResource(Res.string.search_items_or_categories_hint)
+            )
+        }
+        // Bought or not is the filter used while shopping, so it is always at hand.
+        if (uiState.totalCount > 0) {
+            CheckedFilterRow(uiState, onCheckedFilterChange)
+        }
         if (uiState.viewMode == ViewMode.BY_CATEGORY && uiState.groups.isNotEmpty()) {
             TextButton(
                 onClick = onToggleAllCategories,
@@ -374,19 +473,14 @@ private fun DetailHeader(
             }
         }
         AnimatedVisibility(
-            visible = uiState.totalCount > 0 && uiState.filtersVisible,
+            visible = hasMoreFilters && uiState.filtersVisible,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CheckedFilterRow(uiState, onCheckedFilterChange)
-                // Filtering by category only makes sense when the items span more than one.
-                val categoryOptions = uiState.filterCategories.size + if (uiState.hasUncategorized) 1 else 0
                 if (categoryOptions > 1) {
                     CategoryFilterRow(uiState, onToggleCategory, onClearCategories)
                 }
-                // Likewise, only when the items are spread over more than one supermarket option.
-                val supermarketOptions = uiState.filterSupermarkets.size + if (uiState.hasWithoutSupermarket) 1 else 0
                 if (supermarketOptions > 1) {
                     SupermarketFilterRow(uiState, onToggleSupermarket, onClearSupermarkets)
                 }
@@ -395,63 +489,33 @@ private fun DetailHeader(
     }
 }
 
-/**
- * Progress of the whole list with the check that marks every item as bought, or none if all were.
- * The whole card toggles; its check lines up with the checks of the item rows below.
- */
+/** The ⋮ of the header: how the list is grouped and in which order. */
 @Composable
-private fun CheckAllCard(checkedCount: Int, totalCount: Int, onToggleAll: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val allChecked = checkedCount == totalCount
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = colors.surfaceContainerLowest,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .toggleable(value = allChecked, role = Role.Checkbox, onValueChange = { onToggleAll() })
-                .padding(start = 8.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            RoundCheck(checked = allChecked, onCheckedChange = null)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (allChecked) Res.string.uncheck_all_items_action else Res.string.check_all_items_action
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = stringResource(Res.string.list_progress_bought, checkedCount, totalCount),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
+private fun ViewOptionsMenu(uiState: ShoppingListDetailUiState, onToggleSort: () -> Unit, onToggleView: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, colors = headerButtonColors(), shape = HeaderButtonShape) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.more_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            val flat = uiState.viewMode == ViewMode.FLAT
+            DropdownMenuItem(
+                text = { Text(stringResource(if (flat) Res.string.view_by_category else Res.string.view_flat)) },
+                leadingIcon = { Icon(if (flat) Icons.Filled.ViewAgenda else Icons.Filled.ViewList, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onToggleView()
                 }
-                LinearProgressIndicator(
-                    progress = { checkedCount.toFloat() / totalCount },
-                    color = colors.primary,
-                    trackColor = colors.outlineVariant,
-                    strokeCap = StrokeCap.Round,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                )
-            }
+            )
+            val ascending = uiState.sortOrder == SortOrder.ASCENDING
+            DropdownMenuItem(
+                text = { Text(stringResource(if (ascending) Res.string.sort_descending else Res.string.sort_ascending)) },
+                leadingIcon = { Icon(Icons.Filled.SortByAlpha, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onToggleSort()
+                }
+            )
         }
     }
 }
@@ -608,8 +672,6 @@ private fun NoFilteredItems(uiState: ShoppingListDetailUiState, onClearFilters: 
 @Composable
 private fun ItemRow(
     item: ShoppingItem,
-    index: Int,
-    count: Int,
     onCheckedChange: (itemId: Long, isChecked: Boolean) -> Unit,
     categoryName: String?,
     supermarketNames: List<String>?,
@@ -623,8 +685,8 @@ private fun ItemRow(
         onClick = { onItemClick(item.id) },
         onEditClick = { setDialog(ItemDialogState.Edit(item)) },
         onRemoveClick = { setDialog(ItemDialogState.ConfirmRemove(item)) },
-        shape = cardShape(index, count),
-        showDivider = index > 0,
+        shape = CardShape,
+        showDivider = false,
         modifier = modifier,
         categoryName = categoryName,
         supermarketNames = supermarketNames.orEmpty()

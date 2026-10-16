@@ -11,6 +11,8 @@ interface RecipeRepository {
      * quantity). Returns the recipe id.
      */
     suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, ingredients: Map<Long, Int>): Long
+    /** Makes [listId] the shopping list of the recipe [recipeId], replacing the one it had. */
+    suspend fun setRecipeList(recipeId: Long, listId: Long)
     /** Deletes the recipe and takes it out of the diet; its items are kept. */
     suspend fun deleteRecipe(id: Long)
 }

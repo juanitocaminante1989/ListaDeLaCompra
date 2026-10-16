@@ -1,14 +1,35 @@
 package com.example.listadelacompra.presentation.supermarkets
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,19 +38,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.presentation.common.ConfirmSheet
+import com.example.listadelacompra.presentation.common.MenuButton
+import com.example.listadelacompra.presentation.common.SearchField
+import com.example.listadelacompra.presentation.common.SectionLabel
+import com.example.listadelacompra.presentation.common.SegmentedTabs
+import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
+import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import com.example.listadelacompra.resources.*
-import com.example.listadelacompra.domain.model.Supermarket
-import com.example.listadelacompra.presentation.common.MenuButton
-import com.example.listadelacompra.presentation.common.ConfirmSheet
-import com.example.listadelacompra.presentation.common.ScreenTitle
-import com.example.listadelacompra.presentation.common.cardShape
-import com.example.listadelacompra.presentation.supermarkets.components.SupermarketRow
-import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
 import org.koin.compose.viewmodel.koinViewModel
 
 private sealed interface SupermarketDialogState {
@@ -39,12 +68,19 @@ private sealed interface SupermarketDialogState {
     data class ConfirmDelete(val supermarket: Supermarket) : SupermarketDialogState
 }
 
+private val ScreenPadding = 16.dp
+
+/**
+ * The supermarkets as cards to swipe through; under them, the items the picked one sells (or
+ * doesn't), each with the button that adds it to the supermarket or takes it out.
+ */
 @Composable
 fun SupermarketsTab(
     onMenuClick: () -> Unit,
     creating: Boolean,
     onCreatingHandled: () -> Unit,
     modifier: Modifier = Modifier,
+    sectionTabs: @Composable () -> Unit = {},
     viewModel: SupermarketsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -60,43 +96,101 @@ fun SupermarketsTab(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            MenuButton(onMenuClick)
-            ScreenTitle(
-                title = stringResource(Res.string.supermarkets_title),
-                subtitle = pluralStringResource(Res.plurals.supermarket_count, supermarkets.size, supermarkets.size)
-            )
-        }
-        LazyColumn(
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 96.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            if (supermarkets.isEmpty()) {
-                item(key = "empty") {
-                    Text(
-                        text = stringResource(Res.string.no_supermarkets_yet),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp, horizontal = 8.dp)
-                    )
-                }
-            }
-            itemsIndexed(supermarkets, key = { _, supermarket -> supermarket.id }) { index, supermarket ->
-                SupermarketRow(
-                    supermarket = supermarket,
-                    onEditClick = { dialogState = SupermarketDialogState.Edit(supermarket) },
-                    onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(supermarket) },
-                    shape = cardShape(index, supermarkets.size),
-                    showDivider = index > 0
+    LazyColumn(
+        contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+        modifier = modifier.fillMaxSize()
+    ) {
+        item(key = "header") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(horizontal = ScreenPadding)
+            ) {
+                MenuButton(onMenuClick)
+                Text(
+                    text = stringResource(Res.string.supermarkets_title),
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+        item(key = "sections") {
+            Box(modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp)) { sectionTabs() }
+        }
+        if (supermarkets.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    text = stringResource(Res.string.no_supermarkets_yet),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp, horizontal = 24.dp)
+                )
+            }
+            return@LazyColumn
+        }
+        item(key = "carousel") {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = ScreenPadding),
+                modifier = Modifier.padding(top = 18.dp)
+            ) {
+                items(supermarkets, key = { it.id }) { supermarket ->
+                    SupermarketCard(supermarket, selected = supermarket.id == uiState.selected?.id) {
+                        viewModel.select(supermarket.id)
+                    }
+                }
+            }
+        }
+        val selected = uiState.selected ?: return@LazyColumn
+        item(key = "store-header") {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionLabel(stringResource(Res.string.supermarket_items_sold), modifier = Modifier.weight(1f))
+                    StoreMenu(
+                        onEditClick = { dialogState = SupermarketDialogState.Edit(selected) },
+                        onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(selected) }
+                    )
+                }
+                SegmentedTabs(
+                    labels = listOf(
+                        stringResource(Res.string.label_with_count, stringResource(Res.string.filter_added_items), uiState.addedCount),
+                        stringResource(Res.string.label_with_count, stringResource(Res.string.filter_not_added_items), uiState.notAddedCount)
+                    ),
+                    selectedIndex = if (uiState.showingAdded) 0 else 1,
+                    onSelect = { viewModel.showAdded(it == 0) }
+                )
+                if (uiState.addedCount + uiState.notAddedCount > 0) {
+                    SearchField(uiState.searchQuery, viewModel::onSearchQueryChange)
+                }
+            }
+        }
+        if (uiState.storeItems.isEmpty()) {
+            item(key = "store-empty") {
+                Text(
+                    text = stringResource(
+                        when {
+                            uiState.addedCount + uiState.notAddedCount == 0 -> Res.string.supermarket_no_items_created
+                            uiState.searchQuery.isNotBlank() -> Res.string.no_items_match_filters
+                            uiState.showingAdded -> Res.string.supermarket_none_added
+                            else -> Res.string.supermarket_all_added
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = ScreenPadding + 4.dp, vertical = 16.dp)
+                )
+            }
+        }
+        items(uiState.storeItems, key = { it.item.id }) { storeItem ->
+            StoreItemRow(storeItem, selected.name, added = uiState.showingAdded) { viewModel.toggleItem(storeItem.item.id) }
         }
     }
 
@@ -138,5 +232,115 @@ fun SupermarketsTab(
             },
             onDismiss = { dialogState = SupermarketDialogState.None }
         )
+    }
+}
+
+/** A supermarket in the carousel; the selected one is filled with the primary color. */
+@Composable
+private fun SupermarketCard(supermarket: Supermarket, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val count = supermarket.itemIds.size
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(24.dp),
+        color = if (selected) colors.primary else colors.surfaceContainerLowest,
+        contentColor = if (selected) colors.onPrimary else colors.onSurface,
+        modifier = Modifier
+            .width(180.dp)
+            .height(132.dp)
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+            }
+    ) {
+        Column(verticalArrangement = Arrangement.SpaceBetween, modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = pluralStringResource(Res.plurals.item_count, count, count).uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) colors.onPrimary.copy(alpha = 0.7f) else colors.onSurfaceVariant
+            )
+            Text(
+                text = supermarket.name,
+                fontSize = 24.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** An item and the button that adds it to the supermarket ([added] false) or takes it out. */
+@Composable
+private fun StoreItemRow(storeItem: StoreItem, supermarketName: String, added: Boolean, onToggle: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val name = storeItem.item.name
+    Column(modifier = Modifier.padding(horizontal = ScreenPadding)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 60.dp)
+                .padding(start = 4.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    storeItem.categoryName ?: stringResource(Res.string.category_none),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            IconButton(
+                onClick = onToggle,
+                shape = RoundedCornerShape(14.dp),
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = if (added) colors.primaryContainer else colors.surfaceContainer,
+                    contentColor = if (added) colors.onPrimaryContainer else colors.onSurface
+                ),
+                modifier = Modifier.size(44.dp)
+            ) {
+                Icon(
+                    if (added) Icons.Filled.Check else Icons.Filled.Add,
+                    contentDescription = stringResource(
+                        if (added) Res.string.remove_from_store else Res.string.add_to_store,
+                        name,
+                        supermarketName
+                    ),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        HorizontalDivider(color = colors.surfaceContainer)
+    }
+}
+
+/** ⋮ with the actions on the selected supermarket: edit it (name and items at once) or delete it. */
+@Composable
+private fun StoreMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.more_options), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.modify)) },
+                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onEditClick()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.eliminate)) },
+                leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onDeleteClick()
+                }
+            )
+        }
     }
 }

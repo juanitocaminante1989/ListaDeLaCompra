@@ -25,7 +25,7 @@ class AppViewModel(
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = getThemeMode()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.LIGHT)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.DARK)
 
     val themePalette: StateFlow<ThemePalette> = getThemePalette()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemePalette.DEFAULT)

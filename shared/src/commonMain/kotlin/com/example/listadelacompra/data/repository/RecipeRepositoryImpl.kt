@@ -1,6 +1,7 @@
 package com.example.listadelacompra.data.repository
 
 import com.example.listadelacompra.data.local.dao.RecipeDao
+import com.example.listadelacompra.data.local.entity.RecipeListEntity
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.repository.RecipeRepository
@@ -14,9 +15,10 @@ class RecipeRepositoryImpl(
 ) : RecipeRepository {
 
     override fun getRecipes(): Flow<List<Recipe>> =
-        combine(dao.getRecipes(), dao.getIngredients()) { recipes, ingredients ->
+        combine(dao.getRecipes(), dao.getIngredients(), dao.getRecipeLists()) { recipes, ingredients, recipeLists ->
             val ingredientsByRecipe = ingredients.groupBy({ it.recipeId }, { it.toDomain() })
-            recipes.map { it.toDomain(ingredientsByRecipe[it.id].orEmpty()) }
+            val listByRecipe = recipeLists.associate { it.recipeId to it.listId }
+            recipes.map { it.toDomain(ingredientsByRecipe[it.id].orEmpty(), listByRecipe[it.id]) }
         }
 
     override suspend fun saveRecipe(
@@ -26,6 +28,9 @@ class RecipeRepositoryImpl(
         prepMinutes: Int?,
         ingredients: Map<Long, Int>
     ): Long = dao.saveRecipe(id, name, instructions, prepMinutes, ingredients, clock.now().toEpochMilliseconds())
+
+    override suspend fun setRecipeList(recipeId: Long, listId: Long) =
+        dao.insertRecipeList(RecipeListEntity(recipeId = recipeId, listId = listId))
 
     override suspend fun deleteRecipe(id: Long) =
         dao.deleteRecipe(id)

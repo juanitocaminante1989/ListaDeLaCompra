@@ -28,6 +28,9 @@ import kotlinx.datetime.LocalDate
 /** The needs of one category; [categoryName] is null for items without category, which go last. */
 data class NeedGroup(val categoryName: String?, val needs: List<IngredientNeed>)
 
+/** How the needs are shown: under the recipes that need them, or item by item by status. */
+enum class MissingView { BY_RECIPE, BY_INGREDIENT }
+
 data class MissingIngredientsUiState(
     val weekStart: LocalDate,
     val isLoaded: Boolean = false,
@@ -41,15 +44,16 @@ data class MissingIngredientsUiState(
     /** How many needs there are with each status. */
     val counts: Map<IngredientStatus, Int> = emptyMap(),
     /** Missing items the user unchecked, so they won't be added. */
-    val unchecked: Set<Long> = emptySet()
+    val unchecked: Set<Long> = emptySet(),
+    val view: MissingView = MissingView.BY_RECIPE,
+    /** Every need of the week under the recipes that need it, for [MissingView.BY_RECIPE]. */
+    val byRecipe: List<RecipeNeedGroup> = emptyList(),
+    /** Every item missing from the list, whatever [status] is shown. */
+    val missingNeeds: List<IngredientNeed> = emptyList()
 ) {
     /** Missing items that will be added to the list. */
     val checkedMissing: List<IngredientNeed>
-        get() = if (status != IngredientStatus.MISSING) {
-            emptyList()
-        } else {
-            groups.flatMap { it.needs }.filterNot { it.itemId in unchecked }
-        }
+        get() = missingNeeds.filterNot { it.itemId in unchecked }
 }
 
 /** What the recipes of the week starting on [weekStart] need, compared with the reference list. */
@@ -68,6 +72,7 @@ class MissingIngredientsViewModel(
     /** The tab the user is on; null until the first needs load and the starting tab is chosen. */
     private val status = MutableStateFlow<IngredientStatus?>(null)
     private val unchecked = MutableStateFlow(emptySet<Long>())
+    private val view = MutableStateFlow(MissingView.BY_RECIPE)
 
     private val needs = combine(
         getMealPlan(weekStart),
@@ -81,7 +86,7 @@ class MissingIngredientsViewModel(
         Triple(lists to list, planned.isNotEmpty(), ingredientNeeds(planned, recipes, items.filter { it.listId == list?.id }))
     }
 
-    private val selection = combine(status, unchecked, ::Pair)
+    private val selection = combine(status, unchecked, view, ::Triple)
 
     init {
         // The starting tab is chosen once, so it doesn't jump when the missing items get added.
@@ -92,7 +97,7 @@ class MissingIngredientsViewModel(
     }
 
     val uiState: StateFlow<MissingIngredientsUiState> = combine(needs, getCategories(), selection) {
-            (listInfo, hasPlanned, allNeeds), categories, (chosenStatus, uncheckedIds) ->
+            (listInfo, hasPlanned, allNeeds), categories, (chosenStatus, uncheckedIds, chosenView) ->
         val (lists, list) = listInfo
         val selectedStatus = chosenStatus ?: startingStatus(allNeeds)
         val categoryNames = categories.associate { it.id to it.name }
@@ -109,9 +114,16 @@ class MissingIngredientsViewModel(
                 .map { (name, needs) -> NeedGroup(name, needs) }
                 .sortedWith(compareBy<NeedGroup> { it.categoryName == null }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.categoryName.orEmpty() }),
             counts = IngredientStatus.entries.associateWith { option -> allNeeds.count { it.status == option } },
-            unchecked = uncheckedIds
+            unchecked = uncheckedIds,
+            view = chosenView,
+            byRecipe = needsByRecipe(allNeeds),
+            missingNeeds = allNeeds.filter { it.status == IngredientStatus.MISSING }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MissingIngredientsUiState(weekStart = weekStart))
+
+    fun onViewChange(view: MissingView) {
+        this.view.value = view
+    }
 
     fun onStatusChange(status: IngredientStatus) {
         this.status.value = status

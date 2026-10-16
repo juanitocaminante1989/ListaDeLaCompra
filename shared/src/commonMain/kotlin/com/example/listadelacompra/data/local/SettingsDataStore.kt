@@ -25,7 +25,7 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
     private val isDarkThemeKey = booleanPreferencesKey("is_dark_theme")
 
     val isDarkTheme: Flow<Boolean> = dataStore.data.map { preferences ->
-        preferences[isDarkThemeKey] ?: false
+        preferences[isDarkThemeKey] ?: true
     }
 
     private val themePaletteKey = stringPreferencesKey("theme_palette")
@@ -117,6 +117,19 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
     suspend fun setReferenceListId(id: Long) {
         dataStore.edit { preferences ->
             preferences[referenceListIdKey] = id
+        }
+    }
+
+    private val pinnedListIdKey = longPreferencesKey("pinned_list_id")
+
+    /** The list pinned to be always featured, or null if none is. */
+    val pinnedListId: Flow<Long?> = dataStore.data.map { preferences ->
+        preferences[pinnedListIdKey]
+    }
+
+    suspend fun setPinnedListId(id: Long?) {
+        dataStore.edit { preferences ->
+            if (id == null) preferences.remove(pinnedListIdKey) else preferences[pinnedListIdKey] = id
         }
     }
 }

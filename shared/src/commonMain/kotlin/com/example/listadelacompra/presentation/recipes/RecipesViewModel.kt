@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.recipes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.recipe.IngredientStatus
 import com.example.listadelacompra.domain.recipe.ingredientStatus
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /** Recipes that take at most this long count as quick. */
@@ -37,6 +40,26 @@ data class RecipeEntry(
     val plannedDates: List<LocalDate>
 )
 
+/** The recipe planned for the [meal] of today that comes next. */
+data class TodayRecipe(val entry: RecipeEntry, val meal: MealType)
+
+/** The meal of the day that is coming up at [hour] (0–23). */
+fun upcomingMeal(hour: Int): MealType = when {
+    hour < 10 -> MealType.BREAKFAST
+    hour < 16 -> MealType.LUNCH
+    hour < 19 -> MealType.SNACK
+    else -> MealType.DINNER
+}
+
+/**
+ * Which of today's planned meals to feature at [hour]: the first one from the upcoming meal on, or
+ * the last one of the day once they are all past. Null when nothing is planned today.
+ */
+fun featuredMeal(planned: Map<MealType, Long>, hour: Int): MealType? {
+    val upcoming = upcomingMeal(hour)
+    return planned.keys.filter { it >= upcoming }.minOrNull() ?: planned.keys.maxOrNull()
+}
+
 data class RecipesUiState(
     /** Entries already filtered by [filter] and [searchQuery], sorted by name. */
     val entries: List<RecipeEntry> = emptyList(),
@@ -44,7 +67,9 @@ data class RecipesUiState(
     /** How many different recipes this week's diet has. */
     val plannedCount: Int = 0,
     val filter: RecipeFilter = RecipeFilter.ALL,
-    val searchQuery: String = ""
+    val searchQuery: String = "",
+    /** The recipe planned for today's next meal; null when nothing is planned today. */
+    val today: TodayRecipe? = null
 ) {
     val hasActiveFilters: Boolean get() = filter != RecipeFilter.ALL || searchQuery.isNotBlank()
 }
@@ -68,7 +93,7 @@ class RecipesViewModel(
 
     private val entries = combine(getRecipes(), getMealPlan(clock.today().startOfWeek()), referenceItems) { recipes, plan, itemsInList ->
         val plannedDates = plan.groupBy({ it.recipeId }, { it.date })
-        recipes.map { recipe ->
+        val all = recipes.map { recipe ->
             RecipeEntry(
                 recipe = recipe,
                 missingCount = itemsInList?.let { items ->
@@ -77,9 +102,19 @@ class RecipesViewModel(
                 plannedDates = plannedDates[recipe.id].orEmpty()
             )
         }
+        val byId = all.associateBy { it.recipe.id }
+        // The first recipe of each meal planned today, of recipes that still exist.
+        val today = clock.today()
+        val todayMeals = plan
+            .filter { it.date == today && it.recipeId in byId }
+            .groupBy { it.meal }
+            .mapValues { (_, meals) -> meals.first().recipeId }
+        val hour = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+        val featured = featuredMeal(todayMeals, hour)?.let { meal -> TodayRecipe(byId.getValue(todayMeals.getValue(meal)), meal) }
+        all to featured
     }
 
-    val uiState: StateFlow<RecipesUiState> = combine(entries, filter, searchQuery) { all, selectedFilter, query ->
+    val uiState: StateFlow<RecipesUiState> = combine(entries, filter, searchQuery) { (all, featured), selectedFilter, query ->
         RecipesUiState(
             entries = all
                 .filter { entry ->
@@ -99,7 +134,8 @@ class RecipesViewModel(
             totalCount = all.size,
             plannedCount = all.count { it.plannedDates.isNotEmpty() },
             filter = selectedFilter,
-            searchQuery = query
+            searchQuery = query,
+            today = featured
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipesUiState())
 

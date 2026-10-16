@@ -19,6 +19,7 @@ import com.example.listadelacompra.domain.repository.InitialDataRepository
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.MealPlanRepository
 import com.example.listadelacompra.domain.repository.RecipeRepository
+import com.example.listadelacompra.domain.repository.ListSettingsRepository
 import com.example.listadelacompra.domain.repository.RecipeSettingsRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import com.example.listadelacompra.domain.repository.ShoppingItemRepository
@@ -40,6 +41,7 @@ val repositoryModule = module {
         bind<AppearanceSettingsRepository>()
         bind<ReminderSettingsRepository>()
         bind<RecipeSettingsRepository>()
+        bind<ListSettingsRepository>()
         bind<InitialDataRepository>()
     }
     singleOf(::BackupRepositoryImpl) { bind<BackupRepository>() }

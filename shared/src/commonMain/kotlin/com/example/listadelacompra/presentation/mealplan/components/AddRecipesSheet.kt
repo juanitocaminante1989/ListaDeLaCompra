@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Picks one or several [recipes] to plan for a meal of [date], that day only or the same day of
  * every week. Each recipe shows the days of the week it is already planned for ([plannedDates]).
- * Without recipes it offers to create one.
+ * Without recipes it offers to create one. The meal starts on [initialMeal].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -57,9 +57,10 @@ fun AddRecipesSheet(
     plannedDates: Map<Long, List<LocalDate>>,
     onConfirm: (meal: MealType, recipeIds: Set<Long>, repeatWeekly: Boolean) -> Unit,
     onCreateRecipe: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    initialMeal: MealType = MealType.LUNCH
 ) {
-    var meal by remember { mutableStateOf(MealType.LUNCH) }
+    var meal by remember { mutableStateOf(initialMeal) }
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(emptySet<Long>()) }
     var repeatWeekly by remember { mutableStateOf(false) }

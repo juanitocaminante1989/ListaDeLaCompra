@@ -157,6 +157,13 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
         changed()
     }
 
+    override suspend fun setUnboughtInAllLists(itemIds: Collection<Long>) {
+        lists.values.forEach { list ->
+            itemIds.forEach { itemId -> list[itemId]?.let { list[itemId] = it.copy(isChecked = false) } }
+        }
+        changed()
+    }
+
     override suspend fun removeShoppingItem(listId: Long, itemId: Long) {
         lists[listId]?.remove(itemId)
         changed()

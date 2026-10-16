@@ -3,22 +3,15 @@ package com.example.listadelacompra.presentation.catalog
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.listadelacompra.presentation.catalog.components.AppDrawerContent
+import com.example.listadelacompra.presentation.catalog.components.FloatingDock
+import com.example.listadelacompra.presentation.catalog.components.ItemSectionTabs
 import com.example.listadelacompra.presentation.categories.CategoriesTab
 import com.example.listadelacompra.presentation.items.AllItemsTab
 import com.example.listadelacompra.presentation.lists.ShoppingListsTab
@@ -45,7 +40,7 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The tabs of the catalogue screen. Those [inBottomBar] are in the tab bar, in this order; the
- * rest are opened from the side menu.
+ * rest are sections of the items tab (see [ItemSections]).
  */
 enum class CatalogTab(
     val icon: ImageVector,
@@ -61,11 +56,17 @@ enum class CatalogTab(
     SUPERMARKETS(Icons.Outlined.Storefront, Res.string.tab_supermarkets, Res.string.create_supermarket_title, inBottomBar = false)
 }
 
+/** The sections of the items tab, switched from tabs under its title, in this order. */
+val ItemSections = listOf(CatalogTab.ITEMS, CatalogTab.CATEGORIES, CatalogTab.SUPERMARKETS)
+
+/** The tab of the tab bar this one belongs to: the sections of the items tab belong to it. */
+val CatalogTab.barTab: CatalogTab get() = if (this in ItemSections) CatalogTab.ITEMS else this
+
 /**
- * The main screen: shopping lists, the weekly diet, recipes and items in the tab bar, and
- * categories and supermarkets from the side menu. The create button creates whatever the current
- * tab shows; each tab opens its own creation sheet or screen. The menu button of every tab opens
- * the side menu.
+ * The main screen: shopping lists, the weekly diet, recipes and items in the tab bar; categories
+ * and supermarkets are sections of the items tab. The create button in the middle of the tab bar
+ * creates whatever the current tab shows; each tab opens its own creation sheet or screen. The
+ * menu button of every tab opens the side menu, with the settings.
  */
 @Composable
 fun CatalogScreen(
@@ -89,11 +90,6 @@ fun CatalogScreen(
         drawerState = drawerState,
         drawerContent = {
             AppDrawerContent(
-                currentTab = tab,
-                onTabClick = { selected ->
-                    coroutineScope.launch { drawerState.close() }
-                    tabIndex = selected.ordinal
-                },
                 onSettingsClick = {
                     coroutineScope.launch { drawerState.close() }
                     onSettingsClick()
@@ -103,35 +99,20 @@ fun CatalogScreen(
     ) {
         Scaffold(
             containerColor = colors.background,
-            floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = { creatingTab = tab },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text(stringResource(tab.createLabel)) },
-                    containerColor = colors.inverseSurface,
-                    contentColor = colors.inverseOnSurface
-                )
-            },
             bottomBar = {
-                NavigationBar(containerColor = colors.surfaceContainerLow) {
-                    CatalogTab.entries.filter { it.inBottomBar }.forEach { entry ->
-                        NavigationBarItem(
-                            selected = entry == tab,
-                            onClick = { tabIndex = entry.ordinal },
-                            icon = { Icon(entry.icon, contentDescription = null) },
-                            label = { Text(stringResource(entry.label)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = colors.primaryContainer,
-                                selectedIconColor = colors.onPrimaryContainer
-                            )
-                        )
-                    }
-                }
+                FloatingDock(
+                    tabs = CatalogTab.entries.filter { it.inBottomBar },
+                    currentTab = tab.barTab,
+                    onTabClick = { tabIndex = it.ordinal },
+                    createLabel = stringResource(tab.createLabel),
+                    onCreateClick = { creatingTab = tab }
+                )
             }
         ) { innerPadding ->
             val modifier = Modifier.padding(innerPadding)
             val creating = creatingTab == tab
             val onCreatingHandled = { creatingTab = null }
+            val sectionTabs = @Composable { ItemSectionTabs(tab) { tabIndex = it.ordinal } }
             when (tab) {
                 CatalogTab.LISTS -> ShoppingListsTab(onMenuClick, creating, onCreatingHandled, modifier, onListClick)
                 CatalogTab.MEAL_PLAN -> MealPlanTab(
@@ -151,9 +132,9 @@ fun CatalogScreen(
                     onCreateRecipe = onCreateRecipe,
                     modifier = modifier
                 )
-                CatalogTab.CATEGORIES -> CategoriesTab(onMenuClick, creating, onCreatingHandled, modifier)
-                CatalogTab.SUPERMARKETS -> SupermarketsTab(onMenuClick, creating, onCreatingHandled, modifier)
-                CatalogTab.ITEMS -> AllItemsTab(onMenuClick, creating, onCreatingHandled, modifier)
+                CatalogTab.CATEGORIES -> CategoriesTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)
+                CatalogTab.SUPERMARKETS -> SupermarketsTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)
+                CatalogTab.ITEMS -> AllItemsTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)
             }
     }
     }

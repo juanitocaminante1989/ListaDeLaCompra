@@ -6,6 +6,9 @@ import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.repository.RecipeRepository
 import com.example.listadelacompra.domain.usecase.fakes.DirectTransactionRunner
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
+import com.example.listadelacompra.domain.usecase.fakes.InMemoryShoppingLists
+import com.example.listadelacompra.domain.usecase.fakes.ListEntry
+import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -13,12 +16,15 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private class FakeRecipeRepository : RecipeRepository {
     var name: String? = null
     var instructions: String? = null
     var prepMinutes: Int? = -1
     var ingredients: Map<Long, Int> = emptyMap()
+    /** Recipe id to the id of its shopping list. */
+    val recipeLists = mutableMapOf<Long, Long>()
 
     override fun getRecipes(): Flow<List<Recipe>> = flowOf(emptyList())
 
@@ -36,6 +42,10 @@ private class FakeRecipeRepository : RecipeRepository {
         return 7L
     }
 
+    override suspend fun setRecipeList(recipeId: Long, listId: Long) {
+        recipeLists[recipeId] = listId
+    }
+
     override suspend fun deleteRecipe(id: Long) = Unit
 }
 
@@ -43,7 +53,9 @@ class SaveRecipeUseCaseTest {
 
     private val recipes = FakeRecipeRepository()
     private val items = InMemoryItems()
-    private val saveRecipe = SaveRecipeUseCase(recipes, items, DirectTransactionRunner)
+    private val lists = InMemoryShoppingLists()
+    private val createRecipeList = CreateRecipeListUseCase(recipes, lists, items, DirectTransactionRunner)
+    private val saveRecipe = SaveRecipeUseCase(recipes, items, createRecipeList, DirectTransactionRunner)
 
     private fun ingredient(
         name: String,
@@ -115,5 +127,44 @@ class SaveRecipeUseCaseTest {
 
         assertEquals(1, items.items.size)
         assertEquals(mapOf(items.items.single().id to 3), recipes.ingredients)
+    }
+
+    @Test
+    fun `a new recipe gets a shopping list named after it with its ingredients`() = runTest {
+        val id = saveRecipe(
+            id = 0, name = " Salsa ", instructions = "", prepMinutes = null,
+            ingredients = listOf(ingredient("Tomate", quantity = 4), ingredient("Ajo", quantity = 2))
+        )
+
+        val list = lists.lists.value.single()
+        assertEquals("Salsa", list.name)
+        assertEquals(list.id, recipes.recipeLists[id])
+        assertEquals(recipes.ingredients.mapValues { ListEntry(it.value) }, items.lists.getValue(list.id).toMap())
+    }
+
+    @Test
+    fun `editing a recipe doesn't create another list`() = runTest {
+        saveRecipe(id = 7, name = "Salsa", instructions = "", prepMinutes = null, ingredients = listOf(ingredient("Tomate")))
+
+        assertTrue(lists.lists.value.isEmpty())
+        assertTrue(recipes.recipeLists.isEmpty())
+    }
+
+    @Test
+    fun `an ingredient bought in another list comes bought in the recipe list`() = runTest {
+        val mince = items.addItem("Carne picada")
+        val onion = items.addItem("Cebolla")
+        items.putInList(listId = 99, itemId = mince, isChecked = true)
+        items.putInList(listId = 99, itemId = onion)
+
+        saveRecipe(
+            id = 0, name = "Albóndigas", instructions = "", prepMinutes = null,
+            ingredients = listOf(ingredient("Carne picada", quantity = 500), ingredient("Cebolla"))
+        )
+
+        val list = items.lists.getValue(lists.lists.value.single().id)
+        assertEquals(ListEntry(500, isChecked = true), list[mince])
+        assertEquals(ListEntry(1), list[onion])
+        assertTrue(items.purchases.isEmpty())
     }
 }

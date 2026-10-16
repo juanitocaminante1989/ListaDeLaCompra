@@ -21,6 +21,7 @@ import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.SetAllShoppingItemsCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
+import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
@@ -30,14 +31,18 @@ import com.example.listadelacompra.domain.usecase.mealplan.GetUpcomingPlanUseCas
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveRecipeFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
+import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SetReferenceListIdUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.list.GetPinnedListIdUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.list.SetPinnedListIdUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurchaseCountUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
@@ -64,6 +69,8 @@ val useCaseModule = module {
     factoryOf(::CreateShoppingListUseCase)
     factoryOf(::RenameShoppingListUseCase)
     factoryOf(::DeleteShoppingListUseCase)
+    factoryOf(::GetPinnedListIdUseCase)
+    factoryOf(::SetPinnedListIdUseCase)
 
     factoryOf(::GetShoppingItemsUseCase)
     factoryOf(::GetAllShoppingItemsUseCase)
@@ -77,6 +84,7 @@ val useCaseModule = module {
     factoryOf(::GetItemsUseCase)
     factoryOf(::CreateItemUseCase)
     factoryOf(::UpdateItemUseCase)
+    factoryOf(::SetItemListsUseCase)
     factoryOf(::DeleteItemUseCase)
     factoryOf(::GetItemPurchasesUseCase)
     factoryOf(::DeletePurchaseUseCase)
@@ -93,6 +101,7 @@ val useCaseModule = module {
 
     factoryOf(::GetRecipesUseCase)
     factoryOf(::SaveRecipeUseCase)
+    factoryOf(::CreateRecipeListUseCase)
     factoryOf(::DeleteRecipeUseCase)
     factoryOf(::GetReferenceListIdUseCase)
     factoryOf(::SetReferenceListIdUseCase)
@@ -114,6 +123,7 @@ val useCaseModule = module {
     factoryOf(::SetLanguageUseCase)
 
     factoryOf(::GetNotificationSettingsUseCase)
+    factoryOf(::GetItemReminderUseCase)
     factoryOf(::SetNotificationsEnabledUseCase)
     factoryOf(::SetNotificationPurchaseCountUseCase)
     factoryOf(::SyncReminderScheduleUseCase)

@@ -56,11 +56,17 @@ val viewModelModule = module {
             listId = listId,
             itemId = itemId,
             getShoppingItems = get(),
+            getItems = get(),
             getShoppingLists = get(),
             getCategories = get(),
             getSupermarkets = get(),
             getItemPurchases = get(),
-            deletePurchase = get()
+            getItemReminder = get(),
+            deletePurchase = get(),
+            setItemLists = get(),
+            updateShoppingItem = get(),
+            removeShoppingItem = get(),
+            clock = get()
         )
     }
     viewModel { (recipeId: Long) ->
@@ -73,6 +79,7 @@ val viewModelModule = module {
             getMealPlan = get(),
             setReferenceListId = get(),
             addItemsToList = get(),
+            createRecipeList = get(),
             toggleShoppingItemChecked = get(),
             addToMealPlan = get(),
             removeFromMealPlan = get(),

@@ -1,0 +1,79 @@
+package com.example.listadelacompra.presentation.lists
+
+import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.ShoppingList
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ShoppingListsUiStateTest {
+
+    private fun entry(id: Long, pending: Int, checked: Int = 0) = ShoppingListEntry(
+        shoppingList = ShoppingList(id = id, name = "Lista $id", createdAt = 0),
+        itemCount = pending + checked,
+        checkedCount = checked
+    )
+
+    @Test
+    fun `the first list with something to buy is featured and the rest follow in order`() {
+        val done = entry(1, pending = 0, checked = 3)
+        val weekly = entry(2, pending = 4, checked = 1)
+        val party = entry(3, pending = 2)
+        val state = ShoppingListsUiState(listOf(done, weekly, party))
+
+        assertEquals(weekly, state.featured)
+        assertEquals(listOf(done, party), state.others)
+    }
+
+    @Test
+    fun `nothing is featured when every list is bought or empty`() {
+        val state = ShoppingListsUiState(listOf(entry(1, pending = 0, checked = 2), entry(2, pending = 0)))
+
+        assertNull(state.featured)
+        assertEquals(2, state.others.size)
+    }
+
+    @Test
+    fun `pending items are added up across lists`() {
+        val state = ShoppingListsUiState(listOf(entry(1, pending = 3), entry(2, pending = 0, checked = 1), entry(3, pending = 5)))
+
+        assertEquals(8, state.pendingTotal)
+        assertEquals(2, state.listsWithPending)
+    }
+
+    @Test
+    fun `an item bought in one list counts as bought in every list it is in`() {
+        val lists = listOf(ShoppingList(id = 1, name = "Lista 1", createdAt = 0), ShoppingList(id = 2, name = "Lista 2", createdAt = 0))
+        val items = listOf(
+            ShoppingItem(id = 10, listId = 1, name = "Carne picada", quantity = 1, isChecked = true),
+            ShoppingItem(id = 10, listId = 2, name = "Carne picada", quantity = 1),
+            ShoppingItem(id = 11, listId = 2, name = "Tomate", quantity = 2)
+        )
+
+        val (first, second) = shoppingListEntries(lists, items)
+
+        assertEquals(1, first.checkedCount)
+        assertEquals(2, second.itemCount)
+        assertEquals(1, second.checkedCount)
+        assertEquals(listOf(11L), second.pendingItems.map { it.id })
+    }
+
+    @Test
+    fun `the pinned list is featured even with nothing to buy`() {
+        val weekly = entry(1, pending = 4)
+        val pinned = entry(2, pending = 0, checked = 2).copy(isPinned = true)
+        val state = ShoppingListsUiState(listOf(weekly, pinned))
+
+        assertEquals(pinned, state.featured)
+        assertEquals(listOf(weekly), state.others)
+    }
+
+    @Test
+    fun `only the pinned list is marked as pinned`() {
+        val lists = listOf(ShoppingList(id = 1, name = "Lista 1", createdAt = 0), ShoppingList(id = 2, name = "Lista 2", createdAt = 0))
+
+        val entries = shoppingListEntries(lists, emptyList(), pinnedListId = 2)
+
+        assertEquals(listOf(false, true), entries.map { it.isPinned })
+    }
+}

@@ -1,15 +1,17 @@
 package com.example.listadelacompra.domain.model
 
 /**
- * A recipe: the [ingredients] it needs, how it is made ([instructions], free text) and how long
- * the user estimates it takes ([prepMinutes], null if they didn't say).
+ * A recipe: the [ingredients] it needs, how it is made ([instructions], free text), how long the
+ * user estimates it takes ([prepMinutes], null if they didn't say) and the shopping list made for
+ * it ([listId], null if it has none, e.g. because the list was deleted).
  */
 data class Recipe(
     val id: Long = 0,
     val name: String,
     val instructions: String = "",
     val prepMinutes: Int? = null,
-    val ingredients: List<RecipeIngredient> = emptyList()
+    val ingredients: List<RecipeIngredient> = emptyList(),
+    val listId: Long? = null
 )
 
 /** An item a recipe needs, [quantity] of it in the item's [unit]. */

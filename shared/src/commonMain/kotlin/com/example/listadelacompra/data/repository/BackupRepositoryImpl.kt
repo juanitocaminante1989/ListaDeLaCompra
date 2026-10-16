@@ -32,6 +32,7 @@ class BackupRepositoryImpl(
             purchases = tables.purchases.map { it.toBackup() },
             recipes = tables.recipes.map { it.toBackup() },
             recipeIngredients = tables.recipeIngredients.map { it.toBackup() },
+            recipeLists = tables.recipeLists.map { it.toBackup() },
             mealPlan = tables.mealPlan.map { it.toBackup() },
             recurringMeals = tables.recurringMeals.map { it.toBackup() },
             recurringMealSkips = tables.recurringMealSkips.map { it.toBackup() }
@@ -57,6 +58,7 @@ class BackupRepositoryImpl(
         purchases = purchases.map { it.toEntity() },
         recipes = recipes.map { it.toEntity() },
         recipeIngredients = recipeIngredients.map { it.toEntity() },
+        recipeLists = recipeLists.map { it.toEntity() },
         mealPlan = mealPlan.map { it.toEntity() },
         recurringMeals = recurringMeals.map { it.toEntity() },
         recurringMealSkips = recurringMealSkips.map { it.toEntity() }

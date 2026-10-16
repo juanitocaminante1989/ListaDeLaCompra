@@ -8,6 +8,7 @@ import com.example.listadelacompra.data.backup.BackupMealPlanEntry
 import com.example.listadelacompra.data.backup.BackupPurchase
 import com.example.listadelacompra.data.backup.BackupRecipe
 import com.example.listadelacompra.data.backup.BackupRecipeIngredient
+import com.example.listadelacompra.data.backup.BackupRecipeList
 import com.example.listadelacompra.data.backup.BackupRecurringMeal
 import com.example.listadelacompra.data.backup.BackupRecurringMealSkip
 import com.example.listadelacompra.data.backup.BackupSupermarket
@@ -19,6 +20,7 @@ import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
+import com.example.listadelacompra.data.local.entity.RecipeListEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
@@ -58,6 +60,9 @@ fun BackupRecipe.toEntity() = RecipeEntity(id, name, instructions, prepMinutes, 
 
 fun RecipeIngredientEntity.toBackup() = BackupRecipeIngredient(recipeId, itemId, quantity)
 fun BackupRecipeIngredient.toEntity() = RecipeIngredientEntity(recipeId, itemId, quantity)
+
+fun RecipeListEntity.toBackup() = BackupRecipeList(recipeId, listId)
+fun BackupRecipeList.toEntity() = RecipeListEntity(recipeId, listId)
 
 fun MealPlanEntryEntity.toBackup() = BackupMealPlanEntry(id, date, meal.name, recipeId)
 /** Throws [IllegalArgumentException] if [BackupMealPlanEntry.meal] isn't a known meal. */
