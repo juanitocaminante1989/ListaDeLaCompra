@@ -21,6 +21,7 @@ import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.SetAllShoppingItemsCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
+import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
@@ -38,6 +39,7 @@ import com.example.listadelacompra.domain.usecase.recipe.SetReferenceListIdUseCa
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurchaseCountUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
@@ -77,6 +79,7 @@ val useCaseModule = module {
     factoryOf(::GetItemsUseCase)
     factoryOf(::CreateItemUseCase)
     factoryOf(::UpdateItemUseCase)
+    factoryOf(::SetItemListsUseCase)
     factoryOf(::DeleteItemUseCase)
     factoryOf(::GetItemPurchasesUseCase)
     factoryOf(::DeletePurchaseUseCase)
@@ -114,6 +117,7 @@ val useCaseModule = module {
     factoryOf(::SetLanguageUseCase)
 
     factoryOf(::GetNotificationSettingsUseCase)
+    factoryOf(::GetItemReminderUseCase)
     factoryOf(::SetNotificationsEnabledUseCase)
     factoryOf(::SetNotificationPurchaseCountUseCase)
     factoryOf(::SyncReminderScheduleUseCase)

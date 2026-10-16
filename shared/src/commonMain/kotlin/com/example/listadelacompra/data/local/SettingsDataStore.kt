@@ -25,7 +25,7 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
     private val isDarkThemeKey = booleanPreferencesKey("is_dark_theme")
 
     val isDarkTheme: Flow<Boolean> = dataStore.data.map { preferences ->
-        preferences[isDarkThemeKey] ?: false
+        preferences[isDarkThemeKey] ?: true
     }
 
     private val themePaletteKey = stringPreferencesKey("theme_palette")

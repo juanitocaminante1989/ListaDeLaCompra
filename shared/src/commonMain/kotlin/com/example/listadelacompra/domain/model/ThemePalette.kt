@@ -6,9 +6,10 @@ enum class ThemePalette {
     CITRUS,
     TIDE,
     PLUM,
-    SLATE;
+    SLATE,
+    NIGHT;
 
     companion object {
-        val DEFAULT = PLUM
+        val DEFAULT = NIGHT
     }
 }

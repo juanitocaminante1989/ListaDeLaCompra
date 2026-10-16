@@ -1,6 +1,8 @@
 package com.example.listadelacompra.presentation.itemdetail
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -8,25 +10,29 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Category
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Scale
+import androidx.compose.material.icons.outlined.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,12 +42,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.presentation.common.BackButton
+import com.example.listadelacompra.presentation.common.CardShape
 import com.example.listadelacompra.presentation.common.ConfirmSheet
-import com.example.listadelacompra.presentation.common.ScreenTitle
+import com.example.listadelacompra.presentation.common.ProgressRing
+import com.example.listadelacompra.presentation.common.SectionLabel
 import com.example.listadelacompra.presentation.common.Tag
+import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.itemdetail.components.PurchasesSheet
 import com.example.listadelacompra.resources.*
@@ -52,9 +65,12 @@ import org.koin.core.parameter.parametersOf
 
 private val ScreenPadding = 20.dp
 
+private enum class ItemSheetState { NONE, PURCHASES, EDIT, CONFIRM_REMOVE }
+
 /**
- * Detail of an item of a list: its category, supermarkets, quantity and when it was last bought,
- * with a button to see every purchase. Goes back by itself if the item leaves the list.
+ * Detail of an item of a list: when it is due again, which lists it is in, how often it was bought
+ * lately and where it is sold. It can be edited or taken out of the list from here; the screen goes
+ * back by itself once the item leaves the list.
  */
 @Composable
 fun ItemDetailScreen(
@@ -64,151 +80,331 @@ fun ItemDetailScreen(
     viewModel: ItemDetailViewModel = koinViewModel(parameters = { parametersOf(listId, itemId) })
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var showPurchases by remember { mutableStateOf(false) }
+    var sheet by remember { mutableStateOf(ItemSheetState.NONE) }
     // While a record is being confirmed for deletion, it replaces the purchases sheet.
     var purchaseToDelete by remember { mutableStateOf<PurchaseRecord?>(null) }
+    val colors = MaterialTheme.colorScheme
 
     val itemGone = uiState.isLoaded && uiState.item == null
     LaunchedEffect(itemGone) {
         if (itemGone) onBackClick()
     }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
+    Scaffold(
+        containerColor = colors.background,
+        bottomBar = {
+            if (uiState.item != null) {
+                ItemActions(
+                    onRemoveClick = { sheet = ItemSheetState.CONFIRM_REMOVE },
+                    onEditClick = { sheet = ItemSheetState.EDIT }
+                )
+            }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(start = ScreenPadding, end = ScreenPadding, top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             BackButton(onBackClick)
             val item = uiState.item ?: return@Column
-            ScreenTitle(title = item.name, subtitle = uiState.listName.ifEmpty { null })
-            DetailsCard(uiState)
-            FilledTonalButton(
-                onClick = { showPurchases = true },
-                enabled = uiState.purchases.isNotEmpty(),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-            ) {
-                Icon(Icons.Outlined.History, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(Res.string.see_all_purchases), modifier = Modifier.padding(start = 8.dp))
+            ForecastHeader(uiState)
+
+            SectionLabel(stringResource(Res.string.in_your_lists), modifier = Modifier.padding(top = 8.dp))
+            ListsCard(uiState.lists, viewModel::onListToggle)
+
+            SectionLabel(
+                stringResource(Res.string.purchases_last_weeks, PURCHASE_WEEKS),
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            PurchaseStrip(uiState.weeklyPurchases)
+            if (uiState.purchases.isNotEmpty()) {
+                TextButton(onClick = { sheet = ItemSheetState.PURCHASES }, modifier = Modifier.padding(start = 0.dp)) {
+                    Text(
+                        stringResource(Res.string.see_all_purchases) + " · " + uiState.purchases.size,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            } else {
+                Text(
+                    text = stringResource(Res.string.item_never_bought),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
             }
+
+            SectionLabel(stringResource(Res.string.item_supermarkets_hint), modifier = Modifier.padding(top = 8.dp))
+            SupermarketTags(uiState.supermarketNames)
+
+            Text(
+                text = stringResource(Res.string.item_detail_created) + " · " + formatPurchaseDate(item.createdAt),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+            )
         }
     }
 
+    val item = uiState.item
     val pendingDelete = purchaseToDelete
-    if (pendingDelete != null) {
-        ConfirmSheet(
+    when {
+        pendingDelete != null -> ConfirmSheet(
             title = stringResource(Res.string.delete_purchase_title),
             message = stringResource(Res.string.delete_purchase_message, formatPurchaseDate(pendingDelete.purchasedAt)),
             onConfirm = {
                 viewModel.onDeletePurchase(pendingDelete.id)
                 purchaseToDelete = null
                 // Nothing left to show once the last record is gone.
-                if (uiState.purchases.size <= 1) showPurchases = false
+                if (uiState.purchases.size <= 1) sheet = ItemSheetState.NONE
             },
             onDismiss = { purchaseToDelete = null }
         )
-    } else if (showPurchases && uiState.purchases.isNotEmpty()) {
-        PurchasesSheet(
+
+        item == null -> Unit
+
+        sheet == ItemSheetState.PURCHASES && uiState.purchases.isNotEmpty() -> PurchasesSheet(
             purchases = uiState.purchases,
             onDeleteClick = { purchaseToDelete = it },
-            onDismiss = { showPurchases = false }
+            onDismiss = { sheet = ItemSheetState.NONE }
         )
+
+        sheet == ItemSheetState.EDIT -> ItemSheet(
+            title = stringResource(Res.string.edit_item_title),
+            initialName = item.name,
+            initialQuantity = item.quantity.toString(),
+            initialUnit = item.unit,
+            categories = uiState.categories,
+            initialCategoryId = item.categoryId,
+            onConfirm = { input ->
+                viewModel.onEdit(input)
+                sheet = ItemSheetState.NONE
+            },
+            onDismiss = { sheet = ItemSheetState.NONE }
+        )
+
+        sheet == ItemSheetState.CONFIRM_REMOVE -> ConfirmSheet(
+            title = stringResource(Res.string.remove_item_title),
+            message = stringResource(Res.string.remove_item_message, item.name),
+            confirmLabel = stringResource(Res.string.remove),
+            onConfirm = {
+                sheet = ItemSheetState.NONE
+                viewModel.onRemoveFromList()
+            },
+            onDismiss = { sheet = ItemSheetState.NONE }
+        )
+    }
+}
+
+/**
+ * The ring counting down the days until the item is due again, next to its name, category and
+ * quantity, and a line telling how often it is bought.
+ */
+@Composable
+private fun ForecastHeader(uiState: ItemDetailUiState) {
+    val item = uiState.item ?: return
+    val forecast = uiState.forecast
+    val colors = MaterialTheme.colorScheme
+    val dueText = when {
+        forecast == null -> null
+        forecast.daysLeft > 0 -> pluralStringResource(Res.plurals.next_purchase_in, forecast.daysLeft, forecast.daysLeft)
+        forecast.daysLeft == 0 -> stringResource(Res.string.next_purchase_today)
+        else -> pluralStringResource(Res.plurals.next_purchase_overdue, -forecast.daysLeft, -forecast.daysLeft)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        ProgressRing(
+            progress = forecast?.elapsed ?: 0f,
+            // Overdue items turn the ring to the warning color.
+            color = if (forecast != null && forecast.daysLeft < 0) colors.secondary else colors.primary,
+            track = colors.surfaceContainerHigh,
+            size = 76.dp,
+            strokeWidth = 7.dp,
+            modifier = Modifier.semantics { contentDescription = dueText.orEmpty() }
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = forecast?.daysLeft?.coerceAtLeast(0)?.toString() ?: "–",
+                    fontSize = 22.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = stringResource(Res.string.days_ring_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 9.sp,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.name,
+                fontSize = 28.sp,
+                lineHeight = 32.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stringResource(
+                    Res.string.item_quantity_category,
+                    uiState.categoryName ?: stringResource(Res.string.category_none),
+                    pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant
+            )
+        }
+    }
+    Surface(shape = CardShape, color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (forecast == null || dueText == null) {
+                Text(stringResource(Res.string.forecast_unknown), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            } else {
+                Text(dueText, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                Text(
+                    pluralStringResource(Res.plurals.bought_every, forecast.intervalDays, forecast.intervalDays),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/** A switch per list to put the item in it or take it out. */
+@Composable
+private fun ListsCard(lists: List<ListMembership>, onToggle: (Long, Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = CardShape, color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            lists.forEachIndexed { index, list ->
+                if (index > 0) HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(list.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        if (list.isCurrent) {
+                            Text(stringResource(Res.string.this_list), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        }
+                    }
+                    Switch(
+                        checked = list.inList,
+                        onCheckedChange = { onToggle(list.listId, it) },
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = colors.primary,
+                            checkedThumbColor = colors.onPrimary,
+                            uncheckedTrackColor = colors.surfaceContainerHigh,
+                            uncheckedBorderColor = colors.surfaceContainerHigh
+                        ),
+                        modifier = Modifier.semantics { contentDescription = list.name }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One cell per week, brighter the more times the item was bought that week, with the span it
+ * covers underneath.
+ */
+@Composable
+private fun PurchaseStrip(weeks: List<Int>) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(Res.string.weekly_purchases_description, weeks.joinToString(", "))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = description }
+        ) {
+            weeks.forEach { count ->
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(16.dp)
+                        .background(
+                            when (count) {
+                                0 -> colors.surfaceContainerHigh
+                                1 -> colors.primary.copy(alpha = 0.5f)
+                                else -> colors.primary
+                            },
+                            RoundedCornerShape(5.dp)
+                        )
+                )
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(Res.string.weeks_ago, weeks.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(stringResource(Res.string.this_week), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailsCard(uiState: ItemDetailUiState) {
-    val item = uiState.item ?: return
+private fun SupermarketTags(names: List<String>) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = colors.surfaceContainerLowest,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            DetailRow(Icons.Outlined.Category, stringResource(Res.string.item_category_hint), showDivider = false) {
-                DetailValue(uiState.categoryName ?: stringResource(Res.string.category_none))
-            }
-            DetailRow(Icons.Outlined.Storefront, stringResource(Res.string.item_supermarkets_hint)) {
-                if (uiState.supermarketNames.isEmpty()) {
-                    DetailValue(stringResource(Res.string.supermarket_none))
-                } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(top = 4.dp)
-                    ) {
-                        uiState.supermarketNames.forEach { name ->
-                            Tag(name, Icons.Outlined.Storefront, colors.tertiaryContainer, colors.onTertiaryContainer)
-                        }
-                    }
-                }
-            }
-            DetailRow(Icons.Outlined.Scale, stringResource(Res.string.item_detail_units)) {
-                DetailValue(pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity))
-            }
-            DetailRow(Icons.Outlined.History, stringResource(Res.string.item_detail_last_purchase)) {
-                val last = uiState.lastPurchase
-                if (last == null) {
-                    DetailValue(stringResource(Res.string.item_never_bought))
-                } else {
-                    DetailValue(formatPurchaseDate(last.purchasedAt))
-                    Text(
-                        text = stringResource(
-                            Res.string.purchase_in_list,
-                            last.listName ?: stringResource(Res.string.purchase_list_deleted),
-                            pluralStringResource(Res.plurals.purchase_count, uiState.purchases.size, uiState.purchases.size)
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-            }
-            DetailRow(Icons.Outlined.Event, stringResource(Res.string.item_detail_created)) {
-                DetailValue(formatPurchaseDate(item.createdAt))
-            }
-        }
+    if (names.isEmpty()) {
+        Text(
+            stringResource(Res.string.supermarket_none),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
+        return
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        names.forEach { Tag(it, Icons.Outlined.Storefront, colors.surfaceContainer, colors.onSurface) }
     }
 }
 
-/** One labelled section of the details card, with its icon on the left. */
+/** Take the item out of the list, or edit it. */
 @Composable
-private fun DetailRow(
-    icon: ImageVector,
-    label: String,
-    showDivider: Boolean = true,
-    content: @Composable () -> Unit
-) {
+private fun ItemActions(onRemoveClick: () -> Unit, onEditClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    if (showDivider) {
-        HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
-    }
     Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
+            .navigationBarsPadding()
+            .padding(start = ScreenPadding, end = ScreenPadding, bottom = 16.dp, top = 8.dp)
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp).size(20.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            content()
+        IconButton(
+            onClick = onRemoveClick,
+            shape = RoundedCornerShape(16.dp),
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = colors.secondaryContainer,
+                contentColor = colors.onSecondaryContainer
+            ),
+            modifier = Modifier.size(52.dp)
+        ) {
+            Icon(Icons.Outlined.RemoveShoppingCart, contentDescription = stringResource(Res.string.remove_item_title))
+        }
+        Button(
+            onClick = onEditClick,
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+            modifier = Modifier
+                .weight(1f)
+                .height(52.dp)
+        ) {
+            Text(stringResource(Res.string.modify), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
         }
     }
-}
-
-@Composable
-private fun DetailValue(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodyLarge)
 }

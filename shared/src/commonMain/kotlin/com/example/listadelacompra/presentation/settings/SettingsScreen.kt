@@ -9,29 +9,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +64,6 @@ import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.model.ThemePalette
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
-import com.example.listadelacompra.presentation.common.ScreenTitle
 import com.example.listadelacompra.presentation.common.areRemindersSupported
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.rememberDatabaseFileOpener
@@ -81,16 +74,16 @@ import com.example.listadelacompra.presentation.common.rememberNotificationPermi
 import com.example.listadelacompra.ui.theme.colorSchemeFor
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-
-private class Option(
-    val label: String,
-    val selected: Boolean,
-    val leading: @Composable () -> Unit,
-    val onClick: () -> Unit
-) {
-    constructor(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) :
-        this(label, selected, { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }, onClick)
-}
+import com.example.listadelacompra.presentation.common.SectionLabel
+import com.example.listadelacompra.presentation.common.SegmentedTabs
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
 
 private class Action(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
 
@@ -160,44 +153,23 @@ fun SettingsScreen(
                 .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            BackButton(onBackClick)
-            ScreenTitle(title = stringResource(Res.string.settings))
-            OptionGroup(
-                title = stringResource(Res.string.theme),
-                options = listOf(
-                    Option(stringResource(Res.string.light), Icons.Outlined.LightMode, themeMode == ThemeMode.LIGHT) {
-                        viewModel.onThemeModeSelected(ThemeMode.LIGHT)
-                    },
-                    Option(stringResource(Res.string.dark), Icons.Outlined.DarkMode, themeMode == ThemeMode.DARK) {
-                        viewModel.onThemeModeSelected(ThemeMode.DARK)
-                    }
-                )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BackButton(onBackClick)
+                Text(stringResource(Res.string.settings), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            GroupTitle(stringResource(Res.string.theme))
+            SegmentedTabs(
+                labels = listOf(stringResource(Res.string.light), stringResource(Res.string.dark)),
+                selectedIndex = if (themeMode == ThemeMode.DARK) 1 else 0,
+                onSelect = { viewModel.onThemeModeSelected(if (it == 1) ThemeMode.DARK else ThemeMode.LIGHT) }
             )
-            OptionGroup(
-                title = stringResource(Res.string.theme_colors),
-                options = ThemePalette.entries.map { palette ->
-                    Option(
-                        label = stringResource(palette.labelRes()),
-                        selected = palette == themePalette,
-                        leading = { PaletteSwatch(palette, darkTheme = themeMode == ThemeMode.DARK) },
-                        onClick = { viewModel.onThemePaletteSelected(palette) }
-                    )
-                }
-            )
-            OptionGroup(
-                title = stringResource(Res.string.language),
-                options = listOf(
-                    Option(
-                        stringResource(Res.string.language_spanish),
-                        Icons.Outlined.Translate,
-                        currentLanguage == AppLanguage.SPANISH
-                    ) { viewModel.onLanguageSelected(AppLanguage.SPANISH) },
-                    Option(
-                        stringResource(Res.string.language_english),
-                        Icons.Outlined.Translate,
-                        currentLanguage == AppLanguage.ENGLISH
-                    ) { viewModel.onLanguageSelected(AppLanguage.ENGLISH) }
-                )
+            GroupTitle(stringResource(Res.string.theme_colors))
+            PalettePicker(selected = themePalette, darkTheme = themeMode == ThemeMode.DARK, onSelect = viewModel::onThemePaletteSelected)
+            GroupTitle(stringResource(Res.string.language))
+            SegmentedTabs(
+                labels = listOf(stringResource(Res.string.language_spanish), stringResource(Res.string.language_english)),
+                selectedIndex = if (currentLanguage == AppLanguage.ENGLISH) 1 else 0,
+                onSelect = { viewModel.onLanguageSelected(if (it == 1) AppLanguage.ENGLISH else AppLanguage.SPANISH) }
             )
             if (areRemindersSupported) {
                 NotificationGroup(
@@ -272,28 +244,73 @@ private fun ThemePalette.labelRes() = when (this) {
     ThemePalette.TIDE -> Res.string.palette_tide
     ThemePalette.PLUM -> Res.string.palette_plum
     ThemePalette.SLATE -> Res.string.palette_slate
+    ThemePalette.NIGHT -> Res.string.palette_night
 }
 
-/** The main colors of [palette] in the current mode, as overlapping dots in an icon's space. */
+/**
+ * Every palette as a small screen drawn in its own colors, in the current mode, to swipe through;
+ * the chosen one is outlined. Tapping one picks it.
+ */
 @Composable
-private fun PaletteSwatch(palette: ThemePalette, darkTheme: Boolean) {
-    val scheme = colorSchemeFor(palette, darkTheme)
-    val dots = listOf(scheme.background, scheme.tertiary, scheme.primary)
-    Box(modifier = Modifier.size(width = 24.dp + 8.dp * (dots.size - 1), height = 24.dp)) {
-        dots.forEachIndexed { index, color ->
-            Dot(color, modifier = Modifier.offset(x = 8.dp * index))
+private fun PalettePicker(selected: ThemePalette, darkTheme: Boolean, onSelect: (ThemePalette) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    // Reaches the screen edges past the column's padding, as the chip rows do.
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        modifier = Modifier
+            .layout { measurable, constraints ->
+                val extra = 40.dp.roundToPx()
+                val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + extra))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+            }
+            .selectableGroup()
+    ) {
+        items(ThemePalette.entries) { palette ->
+            val scheme = colorSchemeFor(palette, darkTheme)
+            val isSelected = palette == selected
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(palette) })
+                    .padding(4.dp)
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .size(width = 84.dp, height = 118.dp)
+                        .border(
+                            width = if (isSelected) 2.5.dp else 1.dp,
+                            color = if (isSelected) colors.primary else colors.outlineVariant,
+                            shape = RoundedCornerShape(18.dp)
+                        )
+                        .padding(4.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(scheme.background)
+                        .padding(9.dp)
+                ) {
+                    PreviewBar(scheme.onBackground, widthFraction = 0.6f)
+                    Box(modifier = Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(8.dp)).background(scheme.primary))
+                    PreviewBar(scheme.surfaceContainerHigh)
+                    PreviewBar(scheme.surfaceContainerHigh, widthFraction = 0.7f)
+                    PreviewBar(scheme.secondary, widthFraction = 0.4f)
+                }
+                Text(
+                    stringResource(palette.labelRes()),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
+                    color = if (isSelected) colors.onSurface else colors.onSurfaceVariant
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun Dot(color: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(24.dp)
-            .background(color, CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-    )
+private fun PreviewBar(color: Color, widthFraction: Float = 1f) {
+    Box(modifier = Modifier.fillMaxWidth(widthFraction).height(8.dp).clip(RoundedCornerShape(4.dp)).background(color))
 }
 
 private fun BackupMessage.textRes() = when (this) {
@@ -309,12 +326,7 @@ private fun BackupMessage.textRes() = when (this) {
 
 @Composable
 private fun GroupTitle(title: String) {
-    Text(
-        text = title,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 19.sp,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
-    )
+    SectionLabel(title, modifier = Modifier.padding(top = 8.dp))
 }
 
 /** Purchase reminders on or off and how many purchases they are computed from. */
@@ -431,87 +443,32 @@ private fun PurchaseCountRow(count: Int, enabled: Boolean, onCountChange: (Int) 
     }
 }
 
-/** A titled card of actions, each with a short description below its label. */
+/** A titled grid of actions as tiles: icon, label and a short description. */
 @Composable
 private fun ActionGroup(title: String, enabled: Boolean, actions: List<Action>) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GroupTitle(title)
-        Column {
-            actions.forEachIndexed { index, action ->
-                Surface(
-                    shape = cardShape(index, actions.size),
-                    color = colors.surfaceContainerLowest,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column {
-                        if (index > 0) {
-                            HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 60.dp)
-                                .clickable(enabled = enabled, role = Role.Button, onClick = action.onClick)
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            Icon(action.icon, contentDescription = null, tint = colors.onSurfaceVariant)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = action.label, style = MaterialTheme.typography.bodyLarge)
-                                Text(
-                                    text = action.description,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.onSurfaceVariant
-                                )
-                            }
+        actions.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.height(IntrinsicSize.Max)) {
+                row.forEachIndexed { index, action ->
+                    Surface(
+                        onClick = action.onClick,
+                        enabled = enabled,
+                        shape = RoundedCornerShape(22.dp),
+                        color = colors.surfaceContainerLowest,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Icon(action.icon, contentDescription = null, tint = if (index == 0) colors.primary else colors.tertiary)
+                            Text(text = action.label, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(text = action.description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-/** A titled card of mutually exclusive options. */
-@Composable
-private fun OptionGroup(title: String, options: List<Option>) {
-    val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupTitle(title)
-        Column(modifier = Modifier.selectableGroup()) {
-            options.forEachIndexed { index, option ->
-                Surface(
-                    shape = cardShape(index, options.size),
-                    color = colors.surfaceContainerLowest,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column {
-                        if (index > 0) {
-                            HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 60.dp)
-                                .selectable(selected = option.selected, role = Role.RadioButton, onClick = option.onClick)
-                                .padding(start = 16.dp, end = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            option.leading()
-                            Text(
-                                text = option.label,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (option.selected) FontWeight.SemiBold else FontWeight.Normal,
-                                modifier = Modifier.weight(1f)
-                            )
-                            // The whole row is the selectable target, so the radio itself takes no clicks.
-                            RadioButton(selected = option.selected, onClick = null)
-                        }
-                    }
-                }
+                if (row.size == 1) Box(modifier = Modifier.weight(1f))
             }
         }
     }

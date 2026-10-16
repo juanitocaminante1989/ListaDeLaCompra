@@ -51,6 +51,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.background
+import androidx.compose.ui.unit.Dp
 
 fun MealType.labelRes(): StringResource = when (this) {
     MealType.BREAKFAST -> Res.string.meal_breakfast
@@ -247,5 +249,24 @@ fun RepeatWeeklySwitch(subtitle: String, checked: Boolean, onCheckedChange: (Boo
             // The whole row toggles, so the switch only shows the state.
             Switch(checked = checked, onCheckedChange = null)
         }
+    }
+}
+
+/**
+ * The picture spot of a recipe until recipes have photos: a block in one of the palette's soft
+ * colors, picked by [recipeId] so each recipe keeps its own, with the recipe icon in the middle.
+ */
+@Composable
+fun RecipeArt(recipeId: Long, modifier: Modifier = Modifier, iconSize: Dp = 28.dp) {
+    val colors = MaterialTheme.colorScheme
+    val tones = listOf(
+        colors.secondaryContainer to colors.onSecondaryContainer,
+        colors.tertiaryContainer to colors.onTertiaryContainer,
+        colors.primaryContainer to colors.onPrimaryContainer,
+        colors.surfaceContainerHighest to colors.onSurfaceVariant
+    )
+    val (container, content) = tones[(recipeId % tones.size).toInt()]
+    Box(contentAlignment = Alignment.Center, modifier = modifier.background(container)) {
+        Icon(Icons.Outlined.Restaurant, contentDescription = null, tint = content, modifier = Modifier.size(iconSize))
     }
 }

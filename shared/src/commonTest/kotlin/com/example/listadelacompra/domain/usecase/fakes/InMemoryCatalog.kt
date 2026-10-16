@@ -68,7 +68,7 @@ class InMemorySupermarkets : SupermarketRepository {
 }
 
 class InMemoryAppearance : AppearanceSettingsRepository {
-    val themeMode = MutableStateFlow(ThemeMode.LIGHT)
+    val themeMode = MutableStateFlow(ThemeMode.DARK)
     val themePalette = MutableStateFlow(ThemePalette.DEFAULT)
     val viewMode = MutableStateFlow(ViewMode.FLAT)
     val language = MutableStateFlow(AppLanguage.SPANISH)

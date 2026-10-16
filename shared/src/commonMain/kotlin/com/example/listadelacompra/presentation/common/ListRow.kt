@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
@@ -174,8 +175,8 @@ fun RowOptionsMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
 }
 
 /**
- * Header of a group of rows (e.g. a category) with its [progress] text.
- * Tapping it collapses the group, hiding its rows, or expands it again.
+ * Header of a group of rows (e.g. a category) with its [progress] text, [spacingAbove] it unless
+ * it is the first. Tapping it collapses the group, hiding its rows, or expands it again.
  */
 @Composable
 fun GroupHeader(
@@ -184,14 +185,15 @@ fun GroupHeader(
     isFirst: Boolean,
     expanded: Boolean,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    spacingAbove: Dp = 14.dp
 ) {
     val chevronRotation by animateFloatAsState(if (expanded) 0f else -90f)
     val stateLabel = stringResource(if (expanded) Res.string.category_expanded else Res.string.category_collapsed)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = if (isFirst) 0.dp else 14.dp, bottom = 4.dp)
+            .padding(top = if (isFirst) 0.dp else spacingAbove, bottom = 4.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { stateDescription = stateLabel }
@@ -200,9 +202,10 @@ fun GroupHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = title,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 19.sp,
+            text = title.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)

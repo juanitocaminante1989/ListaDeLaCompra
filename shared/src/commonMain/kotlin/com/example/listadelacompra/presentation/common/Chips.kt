@@ -49,7 +49,7 @@ fun Tag(text: String, icon: ImageVector, container: Color, content: Color) {
 }
 
 /**
- * Filter chip filled with the primary color when selected, with an optional [count] and, with
+ * Filled filter chip, with the primary color when selected, with an optional [count] and, with
  * [showCheck], [selectedIcon] while selected.
  */
 @Composable
@@ -82,12 +82,16 @@ fun FilterOptionChip(
         } else {
             null
         },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = FilterChipDefaults.filterChipColors(
+            containerColor = colors.surfaceContainerLowest,
+            labelColor = colors.onSurfaceVariant,
             selectedContainerColor = colors.primary,
             selectedLabelColor = colors.onPrimary,
             selectedLeadingIconColor = colors.onPrimary
         ),
+        // Filled tiles, as the cards: no outline.
+        border = null,
         modifier = Modifier.height(40.dp)
     )
 }

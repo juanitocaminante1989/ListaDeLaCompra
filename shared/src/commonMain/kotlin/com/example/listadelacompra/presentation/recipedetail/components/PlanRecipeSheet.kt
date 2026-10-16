@@ -37,6 +37,7 @@ import com.example.listadelacompra.presentation.common.RepeatWeeklySwitch
 import com.example.listadelacompra.presentation.common.SheetButtons
 import com.example.listadelacompra.presentation.common.dayShortName
 import com.example.listadelacompra.presentation.common.everyDayName
+import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.weekRangeText
@@ -129,7 +130,8 @@ fun PlanRecipeSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = { weekStart = weekStart.minus(DatePeriod(days = 7)) },
-                    colors = headerButtonColors()
+                    colors = headerButtonColors(),
+                    shape = HeaderButtonShape
                 ) { Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(Res.string.previous_week)) }
                 Text(
                     text = weekRangeText(weekStart),
@@ -139,7 +141,8 @@ fun PlanRecipeSheet(
                 )
                 IconButton(
                     onClick = { weekStart = weekStart.plus(DatePeriod(days = 7)) },
-                    colors = headerButtonColors()
+                    colors = headerButtonColors(),
+                    shape = HeaderButtonShape
                 ) { Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(Res.string.next_week)) }
             }
             val slots = weekStart.weekDays().map { PlanSlot(it, meal) }

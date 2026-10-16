@@ -1,10 +1,13 @@
 package com.example.listadelacompra.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.domain.model.ThemePalette
 
 private fun PaletteColors.toColorScheme(dark: Boolean): ColorScheme {
@@ -51,12 +54,22 @@ private val schemes: Map<Pair<ThemePalette, Boolean>, ColorScheme> = ThemePalett
         ThemePalette.TIDE -> TideLight to TideDark
         ThemePalette.PLUM -> PlumLight to PlumDark
         ThemePalette.SLATE -> SlateLight to SlateDark
+        ThemePalette.NIGHT -> NightLight to NightDark
     }
     listOf((palette to false) to light.toColorScheme(dark = false), (palette to true) to dark.toColorScheme(dark = true))
 }.toMap()
 
 /** The colors of [palette] in light or dark mode; the settings also use it to preview each one. */
 fun colorSchemeFor(palette: ThemePalette, darkTheme: Boolean): ColorScheme = schemes.getValue(palette to darkTheme)
+
+/** Soft, generous corners: chips and buttons at 14dp, cards at 20–24dp, sheets at 30dp. */
+private val appShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
+)
 
 @Composable
 fun ListaDelaCompraTheme(
@@ -67,6 +80,7 @@ fun ListaDelaCompraTheme(
     MaterialTheme(
         colorScheme = colorSchemeFor(palette, darkTheme),
         typography = appTypography(),
+        shapes = appShapes,
         content = content
     )
 }

@@ -61,10 +61,12 @@ data class ShoppingListDetailUiState(
     /** Every item, sorted by name, offered when creating a supermarket. */
     val catalogItems: List<Item> = emptyList()
 ) {
-    /** How many of the three filters (bought state, category, supermarket) are narrowing the list. */
+    /**
+     * How many of the filters behind the filters button (category, supermarket) are narrowing the
+     * list; the bought-state chips are always shown, so they don't count.
+     */
     val activeFilterCount: Int
-        get() = listOf(checkedFilter != CheckedFilter.ALL, categoryFilter.isNotEmpty(), supermarketFilter.isNotEmpty())
-            .count { it }
+        get() = listOf(categoryFilter.isNotEmpty(), supermarketFilter.isNotEmpty()).count { it }
 
     /** Whether every group shown is expanded, so the shortcut collapses them instead. */
     val allGroupsExpanded: Boolean

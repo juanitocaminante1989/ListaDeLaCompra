@@ -20,6 +20,7 @@
     <string name="palette_tide">Marea</string>
     <string name="palette_plum">Ciruela</string>
     <string name="palette_slate">Pizarra</string>
+    <string name="palette_night">Nocturno</string>
     <string name="language">Idioma</string>
     <string name="language_spanish">Español</string>
     <string name="language_english">Inglés</string>
@@ -404,4 +405,89 @@
     <string name="status_in_list_label">Estado en %1$s</string>
     <string name="missing_will_be_added_bought">No está en %1$s: se añadirá a la lista ya marcado como comprado.</string>
     <string name="item_existing_keeps_details">Elemento existente: conserva su categoría y supermercados</string>
+    <string name="home_pending_intro">Te quedan</string>
+    <plurals name="home_pending_things">
+        <item quantity="one">%1$d cosa</item>
+        <item quantity="other">%1$d cosas</item>
+    </plurals>
+    <plurals name="home_pending_lists">
+        <item quantity="one">por comprar en %1$d lista</item>
+        <item quantity="other">por comprar en %1$d listas</item>
+    </plurals>
+    <string name="list_in_progress">EN CURSO</string>
+    <plurals name="list_pending_short">
+        <item quantity="one">%1$d pendiente</item>
+        <item quantity="other">%1$d pendientes</item>
+    </plurals>
+    <string name="list_complete">Completa</string>
+    <string name="see_pending">Ver lo que falta</string>
+    <string name="no_lists_yet">Aún no tienes listas. Crea una con el botón +.</string>
+    <string name="label_with_count">%1$s · %2$d</string>
+    <string name="in_cart_title">EN EL CARRO · %1$d</string>
+    <string name="check_all_short">Marcar todo</string>
+    <string name="uncheck_all_short">Desmarcar</string>
+    <plurals name="next_purchase_in">
+        <item quantity="one">Toca comprar en %1$d día</item>
+        <item quantity="other">Toca comprar en %1$d días</item>
+    </plurals>
+    <string name="next_purchase_today">Toca comprar hoy</string>
+    <plurals name="next_purchase_overdue">
+        <item quantity="one">Tocaba comprar hace %1$d día</item>
+        <item quantity="other">Tocaba comprar hace %1$d días</item>
+    </plurals>
+    <plurals name="bought_every">
+        <item quantity="one">Lo compras cada día</item>
+        <item quantity="other">Lo compras cada %1$d días</item>
+    </plurals>
+    <string name="forecast_unknown">Cómpralo un par de veces para saber cada cuánto te toca.</string>
+    <string name="days_ring_label">DÍAS</string>
+    <string name="in_your_lists">En tus listas</string>
+    <string name="this_list">Esta lista</string>
+    <string name="purchases_last_weeks">Compras · últimas %1$d semanas</string>
+    <string name="weekly_purchases_description">Compras por semana, de la más antigua a esta: %1$s</string>
+    <string name="weeks_ago">hace %1$d semanas</string>
+    <plurals name="in_lists_count">
+        <item quantity="one">%1$d en listas</item>
+        <item quantity="other">%1$d en listas</item>
+    </plurals>
+    <string name="add_item_to_a_list">Añadir %1$s a una lista</string>
+    <string name="item_in_lists">%1$s está en una lista</string>
+    <string name="rename">Renombrar</string>
+    <string name="category_empty_short">Vacía</string>
+    <string name="more_count">+%1$d</string>
+    <string name="remove_from_store">Quitar %1$s de %2$s</string>
+    <string name="add_to_store">Añadir %1$s a %2$s</string>
+    <string name="today_short">HOY</string>
+    <plurals name="recipes_label">
+        <item quantity="one">receta</item>
+        <item quantity="other">recetas</item>
+    </plurals>
+    <plurals name="missing_ingredients_label">
+        <item quantity="one">ingrediente falta</item>
+        <item quantity="other">ingredientes faltan</item>
+    </plurals>
+    <string name="add_short">Añadir</string>
+    <string name="add_recipe_to_date">Añadir receta el %1$s</string>
+    <string name="view_by_recipe">Por receta</string>
+    <string name="view_by_ingredient">Por ingrediente</string>
+    <string name="needs_ring_description">%1$d comprados, %2$d en la lista y %3$d faltan</string>
+    <string name="today_meal">HOY · %1$s</string>
+    <string name="tab_ingredients_count">Ingredientes · %1$d</string>
+    <string name="tab_cook">Cocinar</string>
+    <string name="step_of">PASO %1$d DE %2$d</string>
+    <string name="in_this_step">En este paso</string>
+    <string name="previous_step">Anterior</string>
+    <string name="next_step">Siguiente paso</string>
+    <string name="finish_cooking">Terminar</string>
+    <string name="read_step">Leer en voz alta</string>
+    <string name="stop_reading_short">Dejar de leer</string>
+    <string name="wizard_details">Datos</string>
+    <string name="wizard_steps">Pasos</string>
+    <string name="step_number">Paso %1$d</string>
+    <string name="add_step">Añadir paso</string>
+    <string name="remove_step">Quitar el paso %1$d</string>
+    <string name="next">Siguiente</string>
+    <string name="save">Guardar</string>
+    <string name="recipe_steps_hint">Cada paso se verá por separado en el modo Cocinar.</string>
+    <string name="wizard_step_description">Paso %1$d de %2$d: %3$s</string>
 </resources>

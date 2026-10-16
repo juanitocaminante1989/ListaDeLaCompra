@@ -48,12 +48,17 @@ data class PlannedRecipe(val entry: MealPlanEntry, val recipe: Recipe, val notBo
 /** The recipes of one meal of the selected day. */
 data class MealSection(val meal: MealType, val recipes: List<PlannedRecipe>)
 
+/** A day of the week in the agenda, with its meals that have recipes; [isPast] is before today. */
+data class DayPlan(val date: LocalDate, val isToday: Boolean, val isPast: Boolean, val sections: List<MealSection>)
+
 data class MealPlanUiState(
     val weekStart: LocalDate,
     val selectedDate: LocalDate,
     val days: List<DaySummary> = emptyList(),
     /** Meals of the selected day that have recipes, in the order they happen. */
     val sections: List<MealSection> = emptyList(),
+    /** Every day of the week with its meals, Monday first. */
+    val agenda: List<DayPlan> = emptyList(),
     val plannedCount: Int = 0,
     val isCurrentWeek: Boolean = true,
     /** The list the week's ingredients are compared with; null when there are no lists. */
@@ -106,19 +111,22 @@ class MealPlanViewModel(
         } else {
             ingredients.count { ingredientStatus(it.itemId, itemsInList) != IngredientStatus.BOUGHT }
         }
-        val dayEntries = planned.filter { it.date == selected }
+        fun sectionsOf(date: LocalDate) = MealType.entries.mapNotNull { meal ->
+            planned
+                .filter { it.date == date && it.meal == meal }
+                .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).notBoughtCount()) }
+                .takeIf { it.isNotEmpty() }
+                ?.let { MealSection(meal, it) }
+        }
         MealPlanUiState(
             weekStart = start,
             selectedDate = selected,
             days = start.weekDays().map { day ->
                 DaySummary(day, planned.count { it.date == day }, isToday = day == today)
             },
-            sections = MealType.entries.mapNotNull { meal ->
-                dayEntries
-                    .filter { it.meal == meal }
-                    .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).notBoughtCount()) }
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { MealSection(meal, it) }
+            sections = sectionsOf(selected),
+            agenda = start.weekDays().map { day ->
+                DayPlan(day, isToday = day == today, isPast = day < today, sections = sectionsOf(day))
             },
             plannedCount = planned.size,
             isCurrentWeek = start == today.startOfWeek(),

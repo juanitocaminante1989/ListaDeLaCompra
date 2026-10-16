@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,16 +42,50 @@ import com.example.listadelacompra.resources.*
 
 private val CardCorner = 20.dp
 
-/** Filled round style for the header buttons (back, view toggle). */
+/** A card on its own, separated from the next one by a gap rather than a divider. */
+val CardShape: Shape = RoundedCornerShape(CardCorner)
+
+/** Small all-caps label over a section, e.g. "IN THE CART". */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (trailing != null) {
+            Text(
+                text = trailing,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** Rounded square of the header buttons (back, menu, filters…). */
+val HeaderButtonShape: Shape = RoundedCornerShape(14.dp)
+
+/** Filled style for the header buttons (back, view toggle), like a small card. */
 @Composable
 fun headerButtonColors(): IconButtonColors = IconButtonDefaults.iconButtonColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     contentColor = MaterialTheme.colorScheme.onSurface
 )
 
 @Composable
 fun BackButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, colors = headerButtonColors()) {
+    IconButton(onClick = onClick, colors = headerButtonColors(), shape = HeaderButtonShape) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
     }
 }
@@ -58,7 +93,7 @@ fun BackButton(onClick: () -> Unit) {
 /** Opens the side menu (settings) from the main screen, where there is nowhere to go back to. */
 @Composable
 fun MenuButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, colors = headerButtonColors()) {
+    IconButton(onClick = onClick, colors = headerButtonColors(), shape = HeaderButtonShape) {
         Icon(Icons.Filled.Menu, contentDescription = stringResource(Res.string.open_menu))
     }
 }
@@ -69,8 +104,8 @@ fun SortToggleButton(sortOrder: SortOrder, onClick: () -> Unit) {
     val ascending = sortOrder == SortOrder.ASCENDING
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = HeaderButtonShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.height(48.dp)
     ) {
@@ -91,15 +126,16 @@ fun SortToggleButton(sortOrder: SortOrder, onClick: () -> Unit) {
     }
 }
 
-/** Large serif screen title with an optional muted line underneath. */
+/** Large, heavy screen title with an optional muted line underneath. */
 @Composable
 fun ScreenTitle(title: String, subtitle: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = title,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.ExtraBold,
             fontSize = 32.sp,
             lineHeight = 36.sp,
+            letterSpacing = (-0.5).sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -134,11 +170,11 @@ fun SearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceContainerLowest,
             unfocusedContainerColor = colors.surfaceContainerLowest,
-            unfocusedBorderColor = colors.outlineVariant
+            unfocusedBorderColor = Color.Transparent
         ),
         modifier = modifier.fillMaxWidth()
     )
@@ -202,6 +238,7 @@ fun FiltersButton(visible: Boolean, activeCount: Int, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     IconButton(
         onClick = onClick,
+        shape = HeaderButtonShape,
         colors = if (visible) {
             IconButtonDefaults.iconButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
         } else {

@@ -308,3 +308,59 @@ internal val SlateDark = PaletteColors(
     surfaceHighest = Color(0xFF383F46),
     inverseOnSurface = Color(0xFF1C2024)
 )
+
+// "Nocturno": near-black blue with electric lime, coral and periwinkle; designed dark first.
+internal val NightLight = PaletteColors(
+    primary = Color(0xFF3F6212),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFC8F169),
+    onPrimaryContainer = Color(0xFF0F1217),
+    inversePrimary = Color(0xFFC8F169),
+    secondary = Color(0xFFB3412A),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE1D9),
+    onSecondaryContainer = Color(0xFF4A1408),
+    tertiary = Color(0xFF2457C5),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDCE6FF),
+    onTertiaryContainer = Color(0xFF0B2350),
+    background = Color(0xFFF2F4F7),
+    onBackground = Color(0xFF0F1217),
+    onSurfaceVariant = Color(0xFF515A69),
+    outline = Color(0xFF8A93A3),
+    outlineVariant = Color(0xFFDDE1E8),
+    surfaceLowest = Color.White,
+    surfaceLow = Color(0xFFEBEEF2),
+    surface = Color(0xFFE4E8ED),
+    surfaceHigh = Color(0xFFDDE1E8),
+    surfaceHighest = Color(0xFFD5DAE2),
+    inverseOnSurface = Color(0xFFF2F4F7)
+)
+
+internal val NightDark = PaletteColors(
+    primary = Color(0xFFC8F169),
+    onPrimary = Color(0xFF0F1217),
+    primaryContainer = Color(0xFF22301A),
+    onPrimaryContainer = Color(0xFFD9F5A2),
+    inversePrimary = Color(0xFF3F6212),
+    secondary = Color(0xFFFF9B85),
+    onSecondary = Color(0xFF3A1208),
+    secondaryContainer = Color(0xFF3A2620),
+    onSecondaryContainer = Color(0xFFFFD3C8),
+    tertiary = Color(0xFF8AB4FF),
+    onTertiary = Color(0xFF0B2350),
+    tertiaryContainer = Color(0xFF1D2A40),
+    onTertiaryContainer = Color(0xFFBCD3FF),
+    background = Color(0xFF0F1217),
+    onBackground = Color(0xFFF2F4F7),
+    onSurfaceVariant = Color(0xFF9AA3B2),
+    outline = Color(0xFF5B6474),
+    outlineVariant = Color(0xFF262C38),
+    // Cards are lighter than the background, as in the design.
+    surfaceLowest = Color(0xFF181C24),
+    surfaceLow = Color(0xFF1C212A),
+    surface = Color(0xFF222834),
+    surfaceHigh = Color(0xFF2A303C),
+    surfaceHighest = Color(0xFF2E3543),
+    inverseOnSurface = Color(0xFF181C24)
+)

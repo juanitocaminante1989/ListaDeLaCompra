@@ -3,8 +3,8 @@ package com.example.listadelacompra.presentation.detail.components
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Storefront
@@ -71,8 +71,10 @@ fun ShoppingItemRow(
     )
 }
 
+private val CheckShape = RoundedCornerShape(9.dp)
+
 /**
- * Round check used for items; [contentDescription] labels it when there's no text next to it.
+ * Soft-cornered check used for items; [contentDescription] labels it when there's no text next to it.
  * With a null [onCheckedChange] it only draws the state, for a parent that handles the toggle.
  */
 @Composable
@@ -97,7 +99,7 @@ fun RoundCheck(
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription }
     ) {
         if (checked) {
-            Surface(shape = CircleShape, color = colors.primary, contentColor = colors.onPrimary, modifier = Modifier.size(26.dp)) {
+            Surface(shape = CheckShape, color = colors.primary, contentColor = colors.onPrimary, modifier = Modifier.size(26.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
@@ -106,7 +108,7 @@ fun RoundCheck(
             Box(
                 modifier = Modifier
                     .size(26.dp)
-                    .border(2.dp, colors.outline, CircleShape)
+                    .border(2.dp, colors.outline, CheckShape)
             )
         }
     }

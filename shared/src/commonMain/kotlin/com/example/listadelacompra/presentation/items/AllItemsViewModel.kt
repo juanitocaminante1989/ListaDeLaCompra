@@ -10,6 +10,7 @@ import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
@@ -65,6 +66,8 @@ data class AllItemsUiState(
     val filterCategories: List<Category> = emptyList(),
     /** Whether some item has no category, so that option is offered. */
     val hasUncategorized: Boolean = false,
+    /** How many items each category has, by category id (null for no category), ignoring the filters. */
+    val categoryCounts: Map<Long?, Int> = emptyMap(),
     /** Selected supermarket options; empty means all supermarkets. */
     val supermarketFilter: Set<SupermarketFilter> = emptySet(),
     /** Supermarkets offered by the supermarket filter: those that have some item. */
@@ -105,7 +108,8 @@ class AllItemsViewModel(
     getSupermarkets: GetSupermarketsUseCase,
     private val createItem: CreateItemUseCase,
     private val updateItem: UpdateItemUseCase,
-    private val deleteItem: DeleteItemUseCase
+    private val deleteItem: DeleteItemUseCase,
+    private val setItemLists: SetItemListsUseCase
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -183,6 +187,7 @@ class AllItemsViewModel(
             categoryFilter = selectedCategories,
             filterCategories = options.filterCategories,
             hasUncategorized = options.hasUncategorized,
+            categoryCounts = items.groupingBy { options.validCategoryId(it) }.eachCount(),
             supermarketFilter = selectedSupermarkets,
             filterSupermarkets = options.filterSupermarkets,
             hasWithoutSupermarket = options.hasWithoutSupermarket,
@@ -250,6 +255,11 @@ class AllItemsViewModel(
 
     fun update(id: Long, input: ItemInput) {
         viewModelScope.launch { updateItem(id, input.name, input.unit, input.categoryId, input.listIds, input.supermarketIds) }
+    }
+
+    /** Adds [item] to the list [listId], as one pending unit, keeping it in its other lists. */
+    fun addToList(item: Item, listId: Long) {
+        viewModelScope.launch { setItemLists(item, item.listIds + listId) }
     }
 
     /** Deletes the item everywhere, taking it out of all its lists. */

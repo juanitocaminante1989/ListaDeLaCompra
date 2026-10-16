@@ -25,4 +25,16 @@ data class ShoppingListEntry(
 
 data class ShoppingListsUiState(
     val shoppingLists: List<ShoppingListEntry> = emptyList()
-)
+) {
+    /** Items still to buy across every list. */
+    val pendingTotal: Int get() = shoppingLists.sumOf { it.pendingCount }
+
+    /** How many lists have something still to buy. */
+    val listsWithPending: Int get() = shoppingLists.count { it.pendingCount > 0 }
+
+    /** The list shown first and large: the first one with something still to buy, if any. */
+    val featured: ShoppingListEntry? get() = shoppingLists.firstOrNull { it.pendingCount > 0 }
+
+    /** Every list but [featured], in their order. */
+    val others: List<ShoppingListEntry> get() = shoppingLists.filter { it != featured }
+}

@@ -95,9 +95,9 @@ class AppViewModelTest {
     fun `the theme follows the saved setting`() {
         val viewModel = viewModel()
 
-        appearance.themeMode.value = ThemeMode.DARK
+        appearance.themeMode.value = ThemeMode.LIGHT
 
-        assertEquals(ThemeMode.DARK, viewModel.themeMode.value)
+        assertEquals(ThemeMode.LIGHT, viewModel.themeMode.value)
     }
 
     @Test

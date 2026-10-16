@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,12 +51,11 @@ import com.example.listadelacompra.presentation.common.ListRow
 import com.example.listadelacompra.presentation.common.ListSelector
 import com.example.listadelacompra.presentation.common.RowIcon
 import com.example.listadelacompra.presentation.common.ScreenTitle
-import com.example.listadelacompra.presentation.common.SectionHeader
 import com.example.listadelacompra.presentation.common.StatusChip
 import com.example.listadelacompra.presentation.common.Tag
-import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.common.dayLongName
 import com.example.listadelacompra.presentation.common.everyDayName
+import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.rememberTextReader
@@ -71,14 +69,25 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import com.example.listadelacompra.presentation.common.CardShape
+import com.example.listadelacompra.presentation.common.SectionLabel
+import com.example.listadelacompra.presentation.common.SegmentedTabs
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.ButtonDefaults
 
 private val ScreenPadding = 20.dp
 
 private enum class RecipeSheet { NONE, ADD_TO_LIST, PLAN, CONFIRM_DELETE }
 
 /**
- * A recipe: when it is planned this week, its ingredients compared with a shopping list, and how
- * it is made. From here its missing ingredients are added to a list and it is planned in the diet.
+ * A recipe in two tabs. Ingredients: when it is planned this week, its ingredients compared with
+ * a shopping list and how it is made; from here its missing ingredients are added to a list and it
+ * is planned in the diet. Cook: the preparation one step at a time, in large type, with the
+ * ingredients each step mentions and the step read aloud on request.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,6 +104,11 @@ fun RecipeDetailScreen(
     var markingItemId by remember { mutableStateOf<Long?>(null) }
     val colors = MaterialTheme.colorScheme
     val textReader = rememberTextReader()
+    var cooking by rememberSaveable { mutableStateOf(false) }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    val steps = remember(uiState.recipe?.instructions) { cookingSteps(uiState.recipe?.instructions.orEmpty()) }
+    // A step that no longer exists after an edit falls back to the last one.
+    val step = stepIndex.coerceIn(0, (steps.size - 1).coerceAtLeast(0))
 
     val recipeGone = uiState.isLoaded && uiState.recipe == null
     LaunchedEffect(recipeGone) {
@@ -104,9 +118,27 @@ fun RecipeDetailScreen(
     Scaffold(
         containerColor = colors.background,
         bottomBar = {
-            // Only shown when something is missing; having every ingredient needs no notice.
             val list = uiState.referenceList
-            if (list != null && uiState.missingCount > 0) {
+            if (cooking && steps.isNotEmpty()) {
+                StepButtons(
+                    isFirst = step == 0,
+                    isLast = step == steps.lastIndex,
+                    onPrevious = {
+                        textReader.stop()
+                        stepIndex = step - 1
+                    },
+                    onNext = {
+                        textReader.stop()
+                        if (step == steps.lastIndex) {
+                            cooking = false
+                            stepIndex = 0
+                        } else {
+                            stepIndex = step + 1
+                        }
+                    }
+                )
+            } else if (!cooking && list != null && uiState.missingCount > 0) {
+                // Only shown when something is missing; having every ingredient needs no notice.
                 AddToListBar(
                     missingCount = uiState.missingCount,
                     listName = list.name,
@@ -126,17 +158,17 @@ fun RecipeDetailScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BackButton(onBackClick)
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { onEditClick(recipeId) }, colors = headerButtonColors()) {
+                IconButton(onClick = { onEditClick(recipeId) }, colors = headerButtonColors(), shape = HeaderButtonShape) {
                     Icon(Icons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_recipe))
                 }
-                IconButton(onClick = { sheet = RecipeSheet.CONFIRM_DELETE }, colors = headerButtonColors()) {
+                IconButton(onClick = { sheet = RecipeSheet.CONFIRM_DELETE }, colors = headerButtonColors(), shape = HeaderButtonShape) {
                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.delete_recipe))
                 }
                 Surface(
                     onClick = { sheet = RecipeSheet.PLAN },
-                    shape = RoundedCornerShape(24.dp),
-                    color = colors.surfaceContainer,
-                    contentColor = colors.onSurface,
+                    shape = HeaderButtonShape,
+                    color = colors.primary,
+                    contentColor = colors.onPrimary,
                     modifier = Modifier.height(48.dp)
                 ) {
                     Row(
@@ -152,6 +184,28 @@ fun RecipeDetailScreen(
 
             val recipe = uiState.recipe ?: return@Column
             ScreenTitle(title = recipe.name, subtitle = recipeMeta(recipe))
+            SegmentedTabs(
+                labels = listOf(
+                    stringResource(Res.string.tab_ingredients_count, recipe.ingredients.size),
+                    stringResource(Res.string.tab_cook)
+                ),
+                selectedIndex = if (cooking) 1 else 0,
+                onSelect = {
+                    textReader.stop()
+                    cooking = it == 1
+                }
+            )
+
+            if (cooking) {
+                CookingStep(
+                    steps = steps,
+                    index = step,
+                    lines = uiState.lines,
+                    isSpeaking = textReader.isSpeaking,
+                    onReadClick = { if (textReader.isSpeaking) textReader.stop() else textReader.speak(steps[step]) }
+                )
+                return@Column
+            }
 
             if (uiState.plannedEntries.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -170,9 +224,9 @@ fun RecipeDetailScreen(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionHeader(stringResource(Res.string.ingredients_title), modifier = Modifier.weight(1f))
+                    SectionLabel(stringResource(Res.string.ingredients_title), modifier = Modifier.weight(1f))
                     val list = uiState.referenceList
                     if (list != null && recipe.ingredients.isNotEmpty()) {
                         ListSelector(
@@ -194,14 +248,14 @@ fun RecipeDetailScreen(
                 if (recipe.ingredients.isEmpty()) {
                     MutedCard(stringResource(Res.string.no_ingredients))
                 }
-                Column {
-                    uiState.lines.forEachIndexed { index, line ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    uiState.lines.forEach { line ->
                         val ingredient = line.ingredient
                         val bought = line.status == IngredientStatus.BOUGHT
                         ListRow(
                             title = ingredient.name,
-                            shape = cardShape(index, uiState.lines.size),
-                            showDivider = index > 0,
+                            shape = CardShape,
+                            showDivider = false,
                             // Without a list there is nowhere to mark it as bought.
                             onClick = if (uiState.referenceList != null) ({ markingItemId = ingredient.itemId }) else null,
                             meta = pluralStringResource(ingredient.unit.quantityPluralsRes(), ingredient.quantity, ingredient.quantity),
@@ -223,13 +277,14 @@ fun RecipeDetailScreen(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionHeader(stringResource(Res.string.preparation_title), modifier = Modifier.weight(1f))
+                    SectionLabel(stringResource(Res.string.preparation_title), modifier = Modifier.weight(1f))
                     if (recipe.instructions.isNotBlank()) {
                         IconButton(
                             onClick = { if (textReader.isSpeaking) textReader.stop() else textReader.speak(recipe.instructions) },
-                            colors = headerButtonColors()
+                            colors = headerButtonColors(),
+                            shape = HeaderButtonShape
                         ) {
                             if (textReader.isSpeaking) {
                                 Icon(Icons.Filled.Stop, contentDescription = stringResource(Res.string.stop_reading_instructions))
@@ -242,7 +297,7 @@ fun RecipeDetailScreen(
                 if (recipe.instructions.isBlank()) {
                     MutedCard(stringResource(Res.string.no_instructions))
                 } else {
-                    Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = CardShape, color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = recipe.instructions,
                             style = MaterialTheme.typography.bodyLarge,
@@ -328,41 +383,158 @@ fun RecipeDetailScreen(
 @Composable
 private fun AddToListBar(missingCount: Int, listName: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Surface(color = colors.background) {
-        Column {
-            HorizontalDivider(color = colors.surfaceContainer)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainer,
+        shadowElevation = 12.dp,
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(start = ScreenPadding, end = ScreenPadding, bottom = 16.dp)
+            .fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = pluralStringResource(Res.plurals.missing_ingredients_footer, missingCount, missingCount),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = stringResource(Res.string.in_list_name, listName),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            Button(
+                onClick = onClick,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                modifier = Modifier.height(48.dp)
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(Res.string.add_to_list), fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
+/**
+ * One step of the preparation in large type: the progress through the steps, the step itself, the
+ * ingredients it mentions (with their status in the list) and the button to read it aloud.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CookingStep(steps: List<String>, index: Int, lines: List<IngredientLine>, isSpeaking: Boolean, onReadClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    if (steps.isEmpty()) {
+        MutedCard(stringResource(Res.string.no_instructions))
+        return
+    }
+    val step = steps[index]
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+            steps.indices.forEach { i ->
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(if (i <= index) colors.primary else colors.surfaceContainerHigh)
+                )
+            }
+        }
+        Text(
+            text = stringResource(Res.string.step_of, index + 1, steps.size),
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 13.sp,
+            color = colors.primary
+        )
+        Text(text = step, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
+        val mentioned = stepIngredients(step, lines.map { it.ingredient })
+        if (mentioned.isNotEmpty()) {
+            SectionLabel(stringResource(Res.string.in_this_step))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                mentioned.forEach { ingredient ->
+                    val missing = lines.firstOrNull { it.ingredient.itemId == ingredient.itemId }?.status == IngredientStatus.MISSING
+                    val quantity = pluralStringResource(ingredient.unit.quantityPluralsRes(), ingredient.quantity, ingredient.quantity)
                     Text(
-                        text = pluralStringResource(Res.plurals.missing_ingredients_footer, missingCount, missingCount),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold
+                        text = "${ingredient.name} · $quantity",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (missing) colors.onSecondaryContainer else colors.onSurface,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (missing) colors.secondaryContainer else colors.surfaceContainer)
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                     )
-                    Text(
-                        text = stringResource(Res.string.in_list_name, listName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant
-                    )
-                }
-                Button(onClick = onClick, modifier = Modifier.height(52.dp)) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(Res.string.add_to_list), modifier = Modifier.padding(start = 8.dp))
                 }
             }
+        }
+        Button(
+            onClick = onReadClick,
+            shape = RoundedCornerShape(28.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceContainer, contentColor = colors.onSurface),
+            modifier = Modifier
+                .height(56.dp)
+                .align(Alignment.CenterHorizontally)
+        ) {
+            Icon(
+                if (isSpeaking) Icons.Filled.Stop else Icons.AutoMirrored.Outlined.VolumeUp,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                stringResource(if (isSpeaking) Res.string.stop_reading_short else Res.string.read_step),
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+}
+
+/** Big buttons to move through the steps; the last step's ends the cooking. */
+@Composable
+private fun StepButtons(isFirst: Boolean, isLast: Boolean, onPrevious: () -> Unit, onNext: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(start = ScreenPadding, end = ScreenPadding, bottom = 16.dp, top = 8.dp)
+            .fillMaxWidth()
+    ) {
+        Button(
+            onClick = onPrevious,
+            enabled = !isFirst,
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceContainerLowest, contentColor = colors.onSurface),
+            modifier = Modifier
+                .weight(1f)
+                .height(64.dp)
+        ) { Text(stringResource(Res.string.previous_step), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+        Button(
+            onClick = onNext,
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+            modifier = Modifier
+                .weight(2f)
+                .height(64.dp)
+        ) {
+            Text(
+                stringResource(if (isLast) Res.string.finish_cooking else Res.string.next_step),
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp
+            )
         }
     }
 }
 
 @Composable
 private fun MutedCard(text: String) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
