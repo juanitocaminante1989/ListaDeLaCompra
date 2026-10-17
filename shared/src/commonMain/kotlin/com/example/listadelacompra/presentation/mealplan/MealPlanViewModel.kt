@@ -51,6 +51,7 @@ data class MealSection(val meal: MealType, val recipes: List<PlannedRecipe>)
 /** A day of the week in the agenda, with its meals that have recipes; [isPast] is before today. */
 data class DayPlan(val date: LocalDate, val isToday: Boolean, val isPast: Boolean, val sections: List<MealSection>)
 
+/** What the diet tab shows: the week, its days and the recipes planned on the selected one. */
 data class MealPlanUiState(
     val weekStart: LocalDate,
     val selectedDate: LocalDate,
@@ -71,6 +72,7 @@ data class MealPlanUiState(
     val plannedDates: Map<Long, List<LocalDate>> = emptyMap()
 )
 
+/** State and actions of the diet tab: moves between weeks and plans or removes recipes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanViewModel(
     private val getMealPlan: GetMealPlanUseCase,

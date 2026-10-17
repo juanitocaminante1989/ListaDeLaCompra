@@ -30,9 +30,11 @@ data class BackupData(
     }
 }
 
+/** A shopping list in an export file. */
 @Serializable
 data class BackupList(val id: Long, val name: String, val createdAt: Long)
 
+/** A category in an export file. */
 @Serializable
 data class BackupCategory(val id: Long, val name: String)
 
@@ -49,18 +51,23 @@ data class BackupItem(
     val createdAt: Long? = null
 )
 
+/** The membership of an item in a list in an export file, with its quantity and bought state. */
 @Serializable
 data class BackupListItem(val listId: Long, val itemId: Long, val quantity: Int, val isChecked: Boolean)
 
+/** A supermarket in an export file. */
 @Serializable
 data class BackupSupermarket(val id: Long, val name: String)
 
+/** An item being available in a supermarket, in an export file. */
 @Serializable
 data class BackupSupermarketItem(val supermarketId: Long, val itemId: Long)
 
+/** A purchase record in an export file; [listId] is null if its list was deleted. */
 @Serializable
 data class BackupPurchase(val id: Long, val itemId: Long, val listId: Long? = null, val purchasedAt: Long)
 
+/** A recipe in an export file. */
 @Serializable
 data class BackupRecipe(
     val id: Long,
@@ -70,9 +77,11 @@ data class BackupRecipe(
     val createdAt: Long
 )
 
+/** An item a recipe needs, in an export file. */
 @Serializable
 data class BackupRecipeIngredient(val recipeId: Long, val itemId: Long, val quantity: Int)
 
+/** The shopping list made for a recipe, in an export file. */
 @Serializable
 data class BackupRecipeList(val recipeId: Long, val listId: Long)
 
@@ -91,5 +100,6 @@ data class BackupRecurringMeal(
     val endDate: Long? = null
 )
 
+/** A day a recurring meal is skipped, in an export file; [date] is in days since 1970-01-01. */
 @Serializable
 data class BackupRecurringMealSkip(val recurringId: Long, val date: Long)

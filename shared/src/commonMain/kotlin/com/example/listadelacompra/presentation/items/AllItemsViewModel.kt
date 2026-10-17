@@ -44,6 +44,7 @@ sealed interface ListFilter {
     data class Of(val listId: Long) : ListFilter
 }
 
+/** What the items screen shows. */
 data class AllItemsUiState(
     /**
      * Entries already filtered by [listFilter], [categoryFilter], [supermarketFilter] and
@@ -93,6 +94,7 @@ data class AllItemsUiState(
             categoryFilter.isNotEmpty() || supermarketFilter.isNotEmpty()
 }
 
+/** What the user typed and chose to find items, combined with the data to build the state. */
 private data class Filters(
     val query: String,
     val sort: ItemSort,
@@ -101,6 +103,7 @@ private data class Filters(
     val supermarkets: Set<SupermarketFilter>
 )
 
+/** State and actions of the items screen: the whole catalogue with its search, filters and sort. */
 class AllItemsViewModel(
     getItems: GetItemsUseCase,
     getShoppingLists: GetShoppingListsUseCase,

@@ -98,6 +98,7 @@ class ItemDetailViewModel(
     }
 }
 
+/** The lists, categories, supermarkets and items the item detail needs, read together. */
 private data class Catalog(
     val lists: List<ShoppingList>,
     val categories: List<Category>,

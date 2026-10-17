@@ -3,6 +3,7 @@ package com.example.listadelacompra.domain.repository
 import com.example.listadelacompra.domain.model.Supermarket
 import kotlinx.coroutines.flow.Flow
 
+/** Supermarkets and the items that can be bought in each. */
 interface SupermarketRepository {
     /** Every supermarket with its items, sorted by name. */
     fun getSupermarkets(): Flow<List<Supermarket>>

@@ -61,6 +61,7 @@ internal val MarketLight = PaletteColors(
     inverseOnSurface = Color(0xFFF6F3EC)
 )
 
+/** The dark version of the Market palette. */
 internal val MarketDark = PaletteColors(
     primary = Color(0xFF9CC9A9),
     onPrimary = Color(0xFF0F2017),
@@ -116,6 +117,7 @@ internal val CitrusLight = PaletteColors(
     inverseOnSurface = Color(0xFFFFF8EE)
 )
 
+/** The dark version of the Citrus palette. */
 internal val CitrusDark = PaletteColors(
     primary = Color(0xFFFFB68F),
     onPrimary = Color(0xFF5A1C00),
@@ -171,6 +173,7 @@ internal val TideLight = PaletteColors(
     inverseOnSurface = Color(0xFFF4F7FB)
 )
 
+/** The dark version of the Tide palette. */
 internal val TideDark = PaletteColors(
     primary = Color(0xFFB3C8FF),
     onPrimary = Color(0xFF0A2470),
@@ -226,6 +229,7 @@ internal val PlumLight = PaletteColors(
     inverseOnSurface = Color(0xFFFBF6F8)
 )
 
+/** The dark version of the Plum palette. */
 internal val PlumDark = PaletteColors(
     primary = Color(0xFFF0B3DC),
     onPrimary = Color(0xFF3B0D2E),
@@ -281,6 +285,7 @@ internal val SlateLight = PaletteColors(
     inverseOnSurface = Color(0xFFF5F7F8)
 )
 
+/** The dark version of the Slate palette. */
 internal val SlateDark = PaletteColors(
     primary = Color(0xFFBEF264),
     onPrimary = Color(0xFF1A2E05),
@@ -337,6 +342,7 @@ internal val NightLight = PaletteColors(
     inverseOnSurface = Color(0xFFF2F4F7)
 )
 
+/** The dark version of the Night palette. */
 internal val NightDark = PaletteColors(
     primary = Color(0xFFC8F169),
     onPrimary = Color(0xFF0F1217),

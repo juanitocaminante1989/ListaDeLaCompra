@@ -53,6 +53,7 @@ data class PlanWeek(val weekStart: LocalDate, val entries: List<MealPlanEntry>)
 /** An ingredient and where it stands in the list it is compared with. */
 data class IngredientLine(val ingredient: RecipeIngredient, val status: IngredientStatus)
 
+/** What the recipe detail shows. */
 data class RecipeDetailUiState(
     val isLoaded: Boolean = false,
     /** Null once loaded means the recipe was deleted. */
@@ -75,6 +76,10 @@ data class RecipeDetailUiState(
     }
 }
 
+/**
+ * State and actions of the recipe [recipeId]: compares its ingredients with the reference list,
+ * adds them to a list, plans it in the diet and deletes it.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailViewModel(
     private val recipeId: Long,

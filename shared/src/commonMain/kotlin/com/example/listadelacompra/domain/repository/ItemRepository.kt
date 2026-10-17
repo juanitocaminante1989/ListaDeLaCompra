@@ -5,6 +5,10 @@ import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.Purchase
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Items on their own (the catalogue) and the record of when they were bought. Items as members of
+ * lists are handled by [ShoppingItemRepository].
+ */
 interface ItemRepository {
     fun getItems(): Flow<List<Item>>
     /** Ids of the items called [name], ignoring case, the oldest first. */

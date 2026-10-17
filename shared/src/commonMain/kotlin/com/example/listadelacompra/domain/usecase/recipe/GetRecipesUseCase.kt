@@ -4,6 +4,7 @@ import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.repository.RecipeRepository
 import kotlinx.coroutines.flow.Flow
 
+/** Every recipe with its ingredients, sorted by name. */
 class GetRecipesUseCase(
     private val repository: RecipeRepository
 ) {

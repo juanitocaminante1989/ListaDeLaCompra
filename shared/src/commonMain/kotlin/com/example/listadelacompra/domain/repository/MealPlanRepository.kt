@@ -5,6 +5,10 @@ import com.example.listadelacompra.domain.model.MealType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
+/**
+ * The weekly diet: which recipes are planned for which meal of which day, one-off or repeated
+ * every week.
+ */
 interface MealPlanRepository {
     /** The recipes planned from [from] to [to], both included, by date, recurring ones included. */
     fun getEntries(from: LocalDate, to: LocalDate): Flow<List<MealPlanEntry>>

@@ -17,9 +17,17 @@ import okio.Path.Companion.toPath
 /** File name of the settings DataStore; each platform decides the directory it lives in. */
 const val SETTINGS_DATASTORE_FILE = "settings.preferences_pb"
 
+/**
+ * Creates the settings DataStore in the file [producePath] returns; each platform decides the
+ * directory.
+ */
 fun createSettingsDataStore(producePath: () -> String): DataStore<Preferences> =
     PreferenceDataStoreFactory.createWithPath(produceFile = { producePath().toPath() })
 
+/**
+ * Typed access to the settings kept in a [DataStore]: a key, a flow and a setter for each one.
+ * Enums are saved by name.
+ */
 class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
 
     private val isDarkThemeKey = booleanPreferencesKey("is_dark_theme")

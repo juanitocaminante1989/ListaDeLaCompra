@@ -15,6 +15,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/**
+ * State and actions of the lists tab: every list with its progress, and creating, renaming,
+ * pinning and deleting them.
+ */
 class ShoppingListsViewModel(
     getShoppingLists: GetShoppingListsUseCase,
     getAllShoppingItems: GetAllShoppingItemsUseCase,

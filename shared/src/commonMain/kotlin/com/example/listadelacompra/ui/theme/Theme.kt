@@ -71,6 +71,10 @@ private val appShapes = Shapes(
     extraLarge = RoundedCornerShape(30.dp)
 )
 
+/**
+ * Wraps [content] in the Material theme of the app: the colors of [palette] in light or dark, its
+ * typography and shapes.
+ */
 @Composable
 fun ListaDelaCompraTheme(
     darkTheme: Boolean,

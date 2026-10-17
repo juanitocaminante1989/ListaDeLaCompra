@@ -83,6 +83,7 @@ fun headerButtonColors(): IconButtonColors = IconButtonDefaults.iconButtonColors
     contentColor = MaterialTheme.colorScheme.onSurface
 )
 
+/** The header button that goes back to the previous screen. */
 @Composable
 fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick, colors = headerButtonColors(), shape = HeaderButtonShape) {
@@ -149,6 +150,7 @@ fun ScreenTitle(title: String, subtitle: String? = null) {
     }
 }
 
+/** The search box at the top of a list of things; [query] is what is typed. */
 @Composable
 fun SearchField(
     query: String,
@@ -180,6 +182,7 @@ fun SearchField(
     )
 }
 
+/** Message shown when nothing matches the search [query]. */
 @Composable
 fun NoSearchResults(query: String) {
     Text(

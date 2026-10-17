@@ -61,6 +61,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Which dialog the supermarkets screen has open, if any. */
 private sealed interface SupermarketDialogState {
     data object None : SupermarketDialogState
     data object Create : SupermarketDialogState

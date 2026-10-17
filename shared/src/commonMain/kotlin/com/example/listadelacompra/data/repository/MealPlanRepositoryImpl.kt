@@ -13,6 +13,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 
+/**
+ * The weekly diet over [MealPlanDao]: joins the one-day entries with the recurring meals and
+ * their skipped days.
+ */
 class MealPlanRepositoryImpl(
     private val dao: MealPlanDao
 ) : MealPlanRepository {

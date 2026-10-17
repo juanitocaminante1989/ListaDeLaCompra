@@ -82,6 +82,7 @@ import androidx.compose.material3.ButtonDefaults
 
 private val ScreenPadding = 20.dp
 
+/** Which sheet or dialog the recipe detail has open, if any. */
 private enum class RecipeSheet { NONE, ADD_TO_LIST, PLAN, CONFIRM_DELETE }
 
 /**

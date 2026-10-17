@@ -1,0 +1,149 @@
+# 4. Dominio y reglas de negocio
+
+Aquí está **lo que la app hace y por qué**, función por función, con el archivo donde vive cada
+regla. Si vas a cambiar un comportamiento, casi seguro está en uno de estos casos de uso o funciones
+puras (`domain/`), y tiene un test al lado en `commonTest`.
+
+Ruta base de los casos de uso: `shared/src/commonMain/kotlin/com/example/listadelacompra/domain/usecase/`
+
+## Vocabulario mínimo
+
+- **Elemento (`Item`)**: producto del catálogo ("Leche"). Tiene nombre, unidad, categoría opcional,
+  supermercados donde se compra y las listas en las que está.
+- **Elemento de lista (`ShoppingItem`)**: ese elemento dentro de una lista concreta, con cantidad y
+  estado de comprado. Ver [modelo de datos](03-modelo-de-datos.md).
+- **Unidades (`ItemUnit`)**: `UNITS`, `GRAMS`, `KILOGRAMS`, `PACKS`. La **cantidad es un entero**.
+- **Comida (`MealType`)**: `BREAKFAST`, `LUNCH`, `SNACK`, `DINNER`.
+
+## Listas y elementos
+
+### Añadir un elemento a una lista — `AddShoppingItemUseCase`
+- Si el usuario **eligió una sugerencia** (`itemId`), se reutiliza ese elemento.
+- Si **escribió el nombre a mano** y existe un elemento con ese nombre (sin distinguir mayúsculas)
+  que **aún no está en la lista**, se reutiliza (evita duplicados).
+- Si no, se crea uno nuevo (sin listas ni supermercados todavía).
+- En cualquier caso el elemento toma el nombre, unidad y categoría indicados; si ya estaba en la
+  lista conserva su cantidad. Todo en una transacción.
+
+### Comprado es compartido entre listas — `ToggleShoppingItemCheckedUseCase`, `SetAllShoppingItemsCheckedUseCase`
+Como un elemento es el mismo en todas sus listas, **estar comprado es una propiedad del elemento**:
+- **Marcar** como comprado: se registra una `Purchase` **solo** si el elemento no estaba ya comprado en
+  alguna lista (marcarlo dos veces no duplica). Después se marca en esa lista.
+- **Desmarcar**: se desmarca **en todas las listas** (`setUnboughtInAllLists`). El historial de
+  compras **no se borra**.
+- "Marcar/desmarcar todo" aplica lo mismo a cada elemento de la lista.
+- La UI refleja esto en listados con `withSharedBoughtState` (`domain/item/SharedBoughtState.kt`):
+  un elemento cuenta como comprado si lo está en cualquier lista.
+
+### Otras operaciones
+| Caso de uso | Regla |
+|-------------|-------|
+| `CreateItemUseCase` | Recorta el nombre; crea con cantidad 1 en cada lista dada. |
+| `SetItemListsUseCase` | Deja el elemento en **exactamente** esas listas (entra en las nuevas con 1 unidad, pendiente; sale de las demás). |
+| `AddItemsToListUseCase` | Añade varios (id → cantidad); ignora cantidades ≤ 0; los que ya están no se tocan. |
+| `RemoveShoppingItemUseCase` | Saca de la lista sin borrar el elemento. |
+| `DeleteItemUseCase` | Borra el elemento de todas partes. |
+| `UpdateShoppingItemUseCase` | Cambia nombre/unidad/categoría (globales) y cantidad (de esa lista). |
+| `DeletePurchaseUseCase` | Borra un registro del historial. |
+| Listas, categorías, supermercados | CRUD con `trim()` del nombre. Las categorías tienen nombre único (índice). |
+
+## Lista destacada / fijada
+`SetPinnedListIdUseCase` / `GetPinnedListIdUseCase`: el usuario puede **fijar** una lista. En la
+pantalla de listas (`ShoppingListsUiState.featured`) se muestra grande la fijada (aunque no tenga
+nada pendiente) o, si no hay, la primera con elementos pendientes. El id fijado puede apuntar a una
+lista ya borrada; entonces simplemente no coincide con ninguna.
+
+## Recetas
+
+### Guardar una receta — `SaveRecipeUseCase`
+- Recorta textos; descarta ingredientes sin nombre o con cantidad ≤ 0; `prepMinutes` ≤ 0 → `null`.
+- Cada ingrediente (`RecipeIngredientInput`) se resuelve a un elemento:
+  - con `itemId` → ese; sin él → el elemento con ese nombre si existe; si no, **se crea** con la
+    unidad, categoría y supermercados indicados.
+  - Un elemento existente conserva su categoría y supermercados; **solo toma la unidad** del
+    ingrediente (la cantidad va en esa unidad).
+- Dos ingredientes que acaban siendo el mismo elemento: gana el último.
+- **Receta nueva** (`id == 0`) ⇒ además se crea **su lista de la compra** (`CreateRecipeListUseCase`).
+
+### Lista de la receta — `CreateRecipeListUseCase`
+Crea una lista con el nombre de la receta, añade sus ingredientes y la enlaza (`recipe_lists`). Los
+ingredientes que **ya estén comprados en otra lista entran marcados** como comprados, **sin registrar
+nueva compra** (ya se registró cuando se compraron).
+
+### Qué falta para una receta/dieta — `domain/recipe/RecipeNeeds.kt`
+Se compara con una **lista de referencia** (`ingredientStatus`):
+
+| Estado (`IngredientStatus`) | Significado |
+|-----------------------------|-------------|
+| `MISSING`  | No está en la lista de referencia: hay que añadirlo. |
+| `IN_LIST`  | Está en la lista pero sin comprar. |
+| `BOUGHT`   | Está en la lista y comprado. |
+
+- **Lista de referencia** (`referenceList`): la elegida por el usuario si aún existe; si no, la más
+  reciente (primera de la lista); `null` si no hay listas. Se guarda con `SetReferenceListIdUseCase`.
+- `ingredientNeeds(entries, recipes, listItems)`: para las recetas planificadas suma las cantidades
+  por elemento (una receta planificada dos veces cuenta dos veces), indica de qué recetas y fechas
+  viene cada necesidad, y las ordena por nombre.
+
+## Dieta semanal
+
+La semana va de **lunes a domingo** (`Week.kt`: `startOfWeek`, `weekDays`, `endOfWeek`).
+
+| Caso de uso | Regla |
+|-------------|-------|
+| `GetMealPlanUseCase(weekStart)` | Entradas de esa semana (puntuales + repeticiones expandidas por `mealPlanBetween`). |
+| `AddToMealPlanUseCase` | Planifica varias recetas en un día/comida; con `repeatWeekly` crea una repetición semanal desde ese día. Lo ya planificado no se duplica. |
+| `RemoveFromMealPlanUseCase` | Quita **una** entrada. Si era una repetición, se **omite ese día** (fila en `skips`); la repetición sigue. |
+| `StopRecurringMealUseCase(recurringId, from)` | Deja de repetir desde `from`: si empezó antes, se pone `endDate = from − 1 día`; si aún no había empezado (`from <= start`), se borra entera. |
+| `GetUpcomingPlanUseCase(recipeId, from)` | Cuántos días puntuales y si hay repetición activa desde `from` (`UpcomingPlan`). |
+| `RemoveRecipeFromMealPlanUseCase(recipeId, from)` | Quita la receta de la dieta **desde `from` inclusive** (borra días puntuales y detiene repeticiones); lo anterior se conserva. Se usa al editar una receta y el usuario acepta quitarla. |
+
+## Recordatorios de compra
+
+Objetivo: avisar de que "toca volver a comprar X" a partir del historial.
+
+### Cálculo — `purchaseReminders` (`domain/reminder/PurchaseReminders.kt`)
+Para cada elemento, con sus últimas `purchaseCount` compras (entre **2 y 50**, por defecto **5**):
+
+```
+intervalo = (última_compra − compra_más_antigua_considerada) / (n − 1)
+vence_el  = última_compra + intervalo
+```
+
+Sin recordatorio si hay menos de 2 compras o si el intervalo es ≤ 0 (todas en el mismo instante).
+
+### Aviso — `TakeDueRemindersUseCase`
+Devuelve los recordatorios **vencidos y aún no notificados**, y los marca como notificados. La clave
+de "ya notificado" es `"itemId:lastPurchaseAt"`: **se notifica una vez por compra**; una compra nueva
+genera clave nueva. Solo se conservan las claves de las compras vigentes (limpieza). Si los
+recordatorios están desactivados, devuelve vacío.
+
+### Programación — `SyncReminderScheduleUseCase`
+Al arrancar, alinea el planificador con el ajuste guardado (programa o cancela). Así sigue funcionando
+tras restaurar datos del dispositivo.
+
+### Pantalla de detalle — `GetItemReminderUseCase` + `ItemForecast`
+Calcula el recordatorio de un elemento **aunque las notificaciones estén desactivadas**, y la UI lo
+muestra como previsión (`itemForecast`: días restantes —redondeo hacia arriba mientras es futuro—,
+intervalo en días y fracción transcurrida 0..1).
+
+## Datos iniciales — `LoadInitialDataUseCase`
+Una sola vez por instalación y solo si no hay datos: importa `initial_data.json`. Si el archivo está
+corrupto no impide arrancar (se reintenta el siguiente arranque). Detalle en
+[datos y ajustes](07-datos-y-ajustes.md#datos-iniciales).
+
+## Casos de uso "pasarela"
+Muchos solo delegan (`GetItemsUseCase`, `SetThemeModeUseCase`…). Es **intencionado** — ver
+[ARCHITECTURE.md](../ARCHITECTURE.md#casos-de-uso-pasarela). Si necesitas uno nuevo que solo delega,
+créalo igualmente.
+
+## Lógica de presentación con reglas propias (no es dominio)
+Viven en `presentation/` porque dependen de cómo se muestra:
+
+| Archivo | Qué hace |
+|---------|----------|
+| `common/ItemFilterOptions.kt` | Filtros por categoría/supermercado compartidos por el detalle de lista y la pantalla de elementos. Una categoría borrada cuenta como "sin categoría"; un supermercado borrado se ignora; un elemento en varios supermercados pasa si **alguno** está seleccionado; opciones sin elementos se olvidan. |
+| `recipedetail/CookingSteps.kt` | Divide el texto libre de preparación en pasos (quita números/viñetas, admite "1. … 2. …" en una sola línea) y detecta qué ingredientes menciona cada paso (ignora acentos, mayúsculas y plural simple). |
+| `itemdetail/ItemForecast.kt` | Ver arriba. |
+| `lists/ShoppingListsUiState.kt` | Resumen por lista, pendientes (máx. 5 en la vista previa; hoja inferior si hay más), lista destacada. |
+| `recipes/RecipesViewModel.kt` (`featuredMeal`) | Qué comida del día se destaca en la pantalla de recetas según la hora y lo planificado hoy. |

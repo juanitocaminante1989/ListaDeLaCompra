@@ -31,6 +31,7 @@ data class NeedGroup(val categoryName: String?, val needs: List<IngredientNeed>)
 /** How the needs are shown: under the recipes that need them, or item by item by status. */
 enum class MissingView { BY_RECIPE, BY_INGREDIENT }
 
+/** What the missing ingredients screen shows. */
 data class MissingIngredientsUiState(
     val weekStart: LocalDate,
     val isLoaded: Boolean = false,

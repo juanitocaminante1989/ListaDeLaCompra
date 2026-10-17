@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.presentation.categories.components.CategoryCard
 import androidx.compose.foundation.layout.Box
 
+/** Which dialog the categories screen has open, if any. */
 private sealed interface CategoryDialogState {
     data object None : CategoryDialogState
     data object Create : CategoryDialogState
@@ -54,6 +55,7 @@ private sealed interface CategoryDialogState {
     data class ConfirmDelete(val category: Category) : CategoryDialogState
 }
 
+/** The categories section of the items tab: search, usage filter, and create, rename and delete. */
 @Composable
 fun CategoriesTab(
     onMenuClick: () -> Unit,

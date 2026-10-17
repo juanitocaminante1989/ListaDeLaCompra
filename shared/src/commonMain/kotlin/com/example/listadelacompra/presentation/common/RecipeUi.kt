@@ -54,6 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.Dp
 
+/** The string resource with the name of the meal. */
 fun MealType.labelRes(): StringResource = when (this) {
     MealType.BREAKFAST -> Res.string.meal_breakfast
     MealType.LUNCH -> Res.string.meal_lunch

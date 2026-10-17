@@ -14,6 +14,10 @@ import androidx.core.content.ContextCompat
 
 actual val areRemindersSupported: Boolean = true
 
+/**
+ * Android: asks for `POST_NOTIFICATIONS` (Android 13+); before that, or if already granted,
+ * reports the permission as given right away.
+ */
 @Composable
 actual fun rememberNotificationPermissionRequester(onResult: (granted: Boolean) -> Unit): () -> Unit {
     val context = LocalContext.current

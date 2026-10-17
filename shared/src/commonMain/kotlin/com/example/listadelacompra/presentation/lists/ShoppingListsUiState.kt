@@ -51,6 +51,7 @@ fun shoppingListEntries(
     }
 }
 
+/** What the lists tab shows. */
 data class ShoppingListsUiState(
     val shoppingLists: List<ShoppingListEntry> = emptyList()
 ) {

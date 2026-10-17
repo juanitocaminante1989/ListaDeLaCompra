@@ -3,6 +3,7 @@ package com.example.listadelacompra.domain.usecase.item
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.repository.ItemRepository
 
+/** Creates an item (name trimmed) in each of the given lists and supermarkets. Returns its id. */
 class CreateItemUseCase(
     private val repository: ItemRepository
 ) {

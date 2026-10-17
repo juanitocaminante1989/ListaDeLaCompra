@@ -40,6 +40,7 @@ import com.example.listadelacompra.presentation.lists.components.ListActions
 import com.example.listadelacompra.presentation.lists.components.ListTile
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Which dialog or sheet the lists tab has open, if any. */
 private sealed interface ListDialogState {
     data object None : ListDialogState
     data object Create : ListDialogState
@@ -48,6 +49,10 @@ private sealed interface ListDialogState {
     data class PendingItems(val listId: Long) : ListDialogState
 }
 
+/**
+ * The lists tab: a summary of what is left to buy, the featured list and the others, and
+ * creating, renaming, pinning and deleting.
+ */
 @Composable
 fun ShoppingListsTab(
     onMenuClick: () -> Unit,

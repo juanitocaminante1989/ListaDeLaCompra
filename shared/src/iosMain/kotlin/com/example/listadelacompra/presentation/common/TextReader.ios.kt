@@ -17,6 +17,7 @@ import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
 import platform.darwin.NSObject
 
+/** iOS: a [TextReader] backed by `AVSpeechSynthesizer`. */
 @Composable
 actual fun rememberTextReader(): TextReader {
     val reader = remember { IosTextReader() }
@@ -26,6 +27,7 @@ actual fun rememberTextReader(): TextReader {
     return reader
 }
 
+/** A [TextReader] over `AVSpeechSynthesizer`. */
 private class IosTextReader : TextReader {
     override var isSpeaking by mutableStateOf(false)
         private set

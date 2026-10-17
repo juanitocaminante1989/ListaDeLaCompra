@@ -61,6 +61,7 @@ import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.SectionLabel
 import com.example.listadelacompra.presentation.items.components.ItemTile
 
+/** Which dialog the items screen has open, if any. */
 private sealed interface EntryDialogState {
     data object None : EntryDialogState
     data object Create : EntryDialogState
@@ -68,6 +69,10 @@ private sealed interface EntryDialogState {
     data class ConfirmDelete(val item: Item) : EntryDialogState
 }
 
+/**
+ * The items section of the items tab: every item with search, filters and sort, and creating,
+ * editing and deleting.
+ */
 @Composable
 fun AllItemsTab(
     onMenuClick: () -> Unit,

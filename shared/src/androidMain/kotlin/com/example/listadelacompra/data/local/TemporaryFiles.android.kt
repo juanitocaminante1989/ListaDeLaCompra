@@ -6,6 +6,7 @@ import java.io.File
 actual fun temporaryFilePath(name: String): String =
     File(System.getProperty("java.io.tmpdir"), name).absolutePath
 
+/** Deletes the file at [path]; nothing happens if it does not exist. */
 actual fun deleteFile(path: String) {
     File(path).delete()
 }

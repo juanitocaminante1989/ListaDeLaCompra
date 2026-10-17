@@ -2,6 +2,7 @@ package com.example.listadelacompra.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 
+/** Settings about recipes and the diet. */
 interface RecipeSettingsRepository {
     /**
      * The list the ingredients of recipes and of the diet are compared with, to know what is

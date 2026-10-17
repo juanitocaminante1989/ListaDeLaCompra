@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlin.time.Clock
 
+/**
+ * Recipes, their ingredients and their shopping list over [RecipeDao]; new recipes are stamped
+ * with the injected clock.
+ */
 class RecipeRepositoryImpl(
     private val dao: RecipeDao,
     private val clock: Clock

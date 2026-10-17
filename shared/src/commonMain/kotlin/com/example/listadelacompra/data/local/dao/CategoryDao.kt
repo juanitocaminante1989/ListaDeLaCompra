@@ -7,6 +7,7 @@ import androidx.room.Query
 import com.example.listadelacompra.data.local.entity.CategoryEntity
 import kotlinx.coroutines.flow.Flow
 
+/** Categories (the `categories` table), sorted by name ignoring case. */
 @Dao
 interface CategoryDao {
 

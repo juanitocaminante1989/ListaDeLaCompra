@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
+/** Shopping lists over [ShoppingListDao]; new lists are stamped with the injected clock. */
 class ShoppingListRepositoryImpl(
     private val dao: ShoppingListDao,
     private val clock: Clock

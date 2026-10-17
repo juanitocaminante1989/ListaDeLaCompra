@@ -18,6 +18,10 @@ data class ListMembership(
     val isCurrent: Boolean
 )
 
+/**
+ * What the item detail shows: the item as it is in the list, its lists, purchases and when it is
+ * due again.
+ */
 data class ItemDetailUiState(
     /** False until the data is first read, so a missing [item] isn't taken for a removed one. */
     val isLoaded: Boolean = false,

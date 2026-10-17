@@ -276,6 +276,7 @@ private fun moreSuffix(entry: ShoppingListEntry): String {
     return if (remaining > 0) " · +$remaining" else ""
 }
 
+/** One item still to buy, in the summary of a list. */
 @Composable
 fun PendingItemLine(item: ShoppingItem) {
     val colors = MaterialTheme.colorScheme
