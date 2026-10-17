@@ -164,7 +164,8 @@ class ShoppingListDetailViewModel(
             },
             viewMode = mode,
             totalCount = items.size,
-            checkedCount = items.count { it.isChecked }
+            checkedCount = items.count { it.isChecked },
+            supermarkets = supermarkets
         )
     }.onEach { state ->
         // Selected options that no longer have items are forgotten, not just hidden.

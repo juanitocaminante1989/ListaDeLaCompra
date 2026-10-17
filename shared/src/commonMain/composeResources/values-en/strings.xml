@@ -141,6 +141,7 @@
     <string name="filter_all_categories">All categories</string>
     <string name="no_filtered_items">No items in the selected categories match the filter</string>
     <string name="search_items_or_categories_hint">Search items or categories</string>
+    <string name="search_items_hint_detail">Search items</string>
     <string name="item_existing_picked">The existing item will be added</string>
     <string name="item_lists_hint">Lists</string>
     <string name="list_none">No list</string>

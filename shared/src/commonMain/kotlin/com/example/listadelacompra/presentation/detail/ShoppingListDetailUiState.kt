@@ -49,6 +49,8 @@ data class ShoppingListDetailUiState(
     val hasWithoutSupermarket: Boolean = false,
     /** Names of the supermarkets of each item of the list, by item id, sorted; missing if it has none. */
     val supermarketNames: Map<Long, List<String>> = emptyMap(),
+    /** List of supermarkets ordered by name. */
+    val supermarkets: List<Supermarket> = emptyList(),
     /** Whether the filter chips are shown; they start hidden to keep the screen light. */
     val filtersVisible: Boolean = false,
     val viewMode: ViewMode = ViewMode.FLAT,

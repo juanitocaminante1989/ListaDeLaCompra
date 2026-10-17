@@ -235,7 +235,9 @@ fun ShoppingListDetailScreen(
                 viewModel.addItem(input)
                 dialogState = ItemDialogState.None
             },
-            onDismiss = { dialogState = ItemDialogState.None }
+            onDismiss = { dialogState = ItemDialogState.None },
+            keepExistingItemDetails = true,
+            supermarkets = uiState.supermarkets
         )
 
         is ItemDialogState.CreateCategory -> TextFieldSheet(
@@ -453,7 +455,7 @@ private fun DetailHeader(
                 uiState.searchQuery,
                 onSearchQueryChange,
                 modifier = Modifier.padding(horizontal = ScreenPadding),
-                placeholder = stringResource(Res.string.search_items_or_categories_hint)
+                placeholder = stringResource(Res.string.search_items_hint_detail)
             )
         }
         // Bought or not is the filter used while shopping, so it is always at hand.
