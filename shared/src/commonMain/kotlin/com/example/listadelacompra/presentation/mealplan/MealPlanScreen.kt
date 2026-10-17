@@ -91,12 +91,11 @@ fun MealPlanTab(
     viewModel: MealPlanViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    // The meal the add sheet opens on, or null while it is closed.
-    var addingMeal by remember { mutableStateOf<MealType?>(null) }
+    var adding by remember { mutableStateOf(false) }
 
     LaunchedEffect(creating) {
         if (creating) {
-            addingMeal = MealType.LUNCH
+            adding = true
             onCreatingHandled()
         }
     }
@@ -137,9 +136,9 @@ fun MealPlanTab(
             AgendaDay(
                 day = day,
                 onRecipeClick = onRecipeClick,
-                onAdd = { meal ->
+                onAdd = {
                     viewModel.selectDate(day.date)
-                    addingMeal = meal
+                    adding = true
                 },
                 onRemove = viewModel::removeEntry,
                 onStopRepeating = viewModel::stopRepeating
@@ -147,22 +146,20 @@ fun MealPlanTab(
         }
     }
 
-    val meal = addingMeal
-    if (meal != null) {
+    if (adding) {
         AddRecipesSheet(
             date = uiState.selectedDate,
             recipes = uiState.recipes,
             plannedDates = uiState.plannedDates,
-            initialMeal = meal,
             onConfirm = { chosenMeal, recipeIds, repeatWeekly ->
                 viewModel.addRecipes(chosenMeal, recipeIds, repeatWeekly)
-                addingMeal = null
+                adding = false
             },
             onCreateRecipe = {
-                addingMeal = null
+                adding = false
                 onCreateRecipe()
             },
-            onDismiss = { addingMeal = null }
+            onDismiss = { adding = false }
         )
     }
 }
@@ -238,7 +235,7 @@ private fun SummaryTile(
 private fun AgendaDay(
     day: DayPlan,
     onRecipeClick: (Long) -> Unit,
-    onAdd: (MealType) -> Unit,
+    onAdd: () -> Unit,
     onRemove: (MealPlanEntry) -> Unit,
     onStopRepeating: (MealPlanEntry) -> Unit
 ) {
@@ -286,9 +283,7 @@ private fun AgendaDay(
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp)
                 )
             }
-            // Offers the first meal of the day still without recipes.
-            val nextMeal = MealType.entries.firstOrNull { meal -> day.sections.none { it.meal == meal } } ?: MealType.DINNER
-            AddToDayButton(day.date, onClick = { onAdd(nextMeal) })
+            AddToDayButton(day.date, onClick = onAdd)
         }
     }
 }
