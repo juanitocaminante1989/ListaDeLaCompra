@@ -18,6 +18,7 @@ data class PendingExport(val fileName: String, val content: String)
 /** A copy of the database, in the temporary file at [path], ready to be saved as [fileName]. */
 data class PendingDatabaseExport(val fileName: String, val path: String)
 
+/** Where the exports and imports of the settings screen are. */
 data class BackupUiState(
     /** True while the data is being read or replaced, so no other export or import starts. */
     val isWorking: Boolean = false,

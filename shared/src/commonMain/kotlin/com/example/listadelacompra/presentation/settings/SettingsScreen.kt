@@ -85,8 +85,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
 
+/** A tappable entry of the settings: its [label], a [description], its [icon] and what [onClick] does. */
 private class Action(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
 
+/** Settings: theme, colors, language, purchase reminders, and exporting and importing the data. */
 @Composable
 fun SettingsScreen(
     onBackClick: () -> Unit,

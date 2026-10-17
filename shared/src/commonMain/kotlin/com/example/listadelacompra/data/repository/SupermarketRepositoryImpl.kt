@@ -7,6 +7,7 @@ import com.example.listadelacompra.domain.repository.SupermarketRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+/** Supermarkets and their items over [SupermarketDao]. */
 class SupermarketRepositoryImpl(
     private val dao: SupermarketDao
 ) : SupermarketRepository {

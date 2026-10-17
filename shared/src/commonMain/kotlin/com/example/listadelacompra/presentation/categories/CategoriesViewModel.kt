@@ -27,6 +27,7 @@ data class CategoryEntry(
 /** Which categories the categories screen shows, by whether some item uses them. */
 enum class CategoryUsageFilter { ALL, WITH_ITEMS, EMPTY }
 
+/** What the categories screen shows. */
 data class CategoriesUiState(
     /** Entries already filtered by [searchQuery] and [usageFilter], and sorted by [sortOrder]. */
     val entries: List<CategoryEntry> = emptyList(),
@@ -46,6 +47,7 @@ data class CategoriesUiState(
         get() = searchQuery.isNotBlank() || usageFilter != CategoryUsageFilter.ALL
 }
 
+/** What the user typed and chose to find categories, combined with the data to build the state. */
 private data class Filters(
     val query: String,
     val order: SortOrder,
@@ -53,6 +55,10 @@ private data class Filters(
     val visible: Boolean
 )
 
+/**
+ * State and actions of the categories screen: lists the categories with the items that use them,
+ * filtered, searched and sorted.
+ */
 class CategoriesViewModel(
     getCategories: GetCategoriesUseCase,
     getItems: GetItemsUseCase,

@@ -16,6 +16,10 @@ import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
 import kotlinx.datetime.LocalDate
 
+/**
+ * The navigation graph: connects every [Screen] route with its screen and the navigation
+ * callbacks between them.
+ */
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
     NavHost(navController = navController, startDestination = Screen.Catalog()) {

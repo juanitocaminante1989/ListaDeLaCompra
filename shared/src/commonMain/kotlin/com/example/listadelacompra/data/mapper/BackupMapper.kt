@@ -29,12 +29,17 @@ import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.MealType
 
+/** The [ShoppingListEntity] row as it is written in an export file. */
 fun ShoppingListEntity.toBackup() = BackupList(id, name, createdAt)
+/** The [ShoppingListEntity] row to insert for this entry of an export file. */
 fun BackupList.toEntity() = ShoppingListEntity(id, name, createdAt)
 
+/** The [CategoryEntity] row as it is written in an export file. */
 fun CategoryEntity.toBackup() = BackupCategory(id, name)
+/** The [CategoryEntity] row to insert for this entry of an export file. */
 fun BackupCategory.toEntity() = CategoryEntity(id, name)
 
+/** The [ItemEntity] row as it is written in an export file. */
 fun ItemEntity.toBackup() = BackupItem(id, name, unit.name, categoryId, createdAt)
 /**
  * Items from files without creation date get [fallbackCreatedAt].
@@ -43,31 +48,47 @@ fun ItemEntity.toBackup() = BackupItem(id, name, unit.name, categoryId, createdA
 fun BackupItem.toEntity(fallbackCreatedAt: Long) =
     ItemEntity(id, name, ItemUnit.valueOf(unit), categoryId, createdAt ?: fallbackCreatedAt)
 
+/** The [ListItemEntity] row as it is written in an export file. */
 fun ListItemEntity.toBackup() = BackupListItem(listId, itemId, quantity, isChecked)
+/** The [ListItemEntity] row to insert for this entry of an export file. */
 fun BackupListItem.toEntity() = ListItemEntity(listId, itemId, quantity, isChecked)
 
+/** The [SupermarketEntity] row as it is written in an export file. */
 fun SupermarketEntity.toBackup() = BackupSupermarket(id, name)
+/** The [SupermarketEntity] row to insert for this entry of an export file. */
 fun BackupSupermarket.toEntity() = SupermarketEntity(id, name)
 
+/** The [SupermarketItemEntity] row as it is written in an export file. */
 fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(supermarketId, itemId)
+/** The [SupermarketItemEntity] row to insert for this entry of an export file. */
 fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(supermarketId, itemId)
 
+/** The [PurchaseEntity] row as it is written in an export file. */
 fun PurchaseEntity.toBackup() = BackupPurchase(id, itemId, listId, purchasedAt)
+/** The [PurchaseEntity] row to insert for this entry of an export file. */
 fun BackupPurchase.toEntity() = PurchaseEntity(id, itemId, listId, purchasedAt)
 
+/** The [RecipeEntity] row as it is written in an export file. */
 fun RecipeEntity.toBackup() = BackupRecipe(id, name, instructions, prepMinutes, createdAt)
+/** The [RecipeEntity] row to insert for this entry of an export file. */
 fun BackupRecipe.toEntity() = RecipeEntity(id, name, instructions, prepMinutes, createdAt)
 
+/** The [RecipeIngredientEntity] row as it is written in an export file. */
 fun RecipeIngredientEntity.toBackup() = BackupRecipeIngredient(recipeId, itemId, quantity)
+/** The [RecipeIngredientEntity] row to insert for this entry of an export file. */
 fun BackupRecipeIngredient.toEntity() = RecipeIngredientEntity(recipeId, itemId, quantity)
 
+/** The [RecipeListEntity] row as it is written in an export file. */
 fun RecipeListEntity.toBackup() = BackupRecipeList(recipeId, listId)
+/** The [RecipeListEntity] row to insert for this entry of an export file. */
 fun BackupRecipeList.toEntity() = RecipeListEntity(recipeId, listId)
 
+/** The [MealPlanEntryEntity] row as it is written in an export file. */
 fun MealPlanEntryEntity.toBackup() = BackupMealPlanEntry(id, date, meal.name, recipeId)
 /** Throws [IllegalArgumentException] if [BackupMealPlanEntry.meal] isn't a known meal. */
 fun BackupMealPlanEntry.toEntity() = MealPlanEntryEntity(id, date, MealType.valueOf(meal), recipeId)
 
+/** The [RecurringMealEntity] row as it is written in an export file. */
 fun RecurringMealEntity.toBackup() = BackupRecurringMeal(id, dayOfWeek, meal.name, recipeId, startDate, endDate)
 /** Throws [IllegalArgumentException] if the meal or the day of the week isn't valid. */
 fun BackupRecurringMeal.toEntity(): RecurringMealEntity {
@@ -75,5 +96,7 @@ fun BackupRecurringMeal.toEntity(): RecurringMealEntity {
     return RecurringMealEntity(id, dayOfWeek, MealType.valueOf(meal), recipeId, startDate, endDate)
 }
 
+/** The [RecurringMealSkipEntity] row as it is written in an export file. */
 fun RecurringMealSkipEntity.toBackup() = BackupRecurringMealSkip(recurringId, date)
+/** The [RecurringMealSkipEntity] row to insert for this entry of an export file. */
 fun BackupRecurringMealSkip.toEntity() = RecurringMealSkipEntity(recurringId, date)

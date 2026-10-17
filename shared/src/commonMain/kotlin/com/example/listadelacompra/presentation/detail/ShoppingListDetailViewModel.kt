@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** What the user typed and chose to find items in the list, combined with the data to build the state. */
 private data class Filters(
     val query: String,
     val order: SortOrder,
@@ -41,6 +42,10 @@ private data class Filters(
     val supermarkets: Set<SupermarketFilter>
 )
 
+/**
+ * State and actions of the list [listId]: combines its items with the filters, search and view
+ * mode, and runs the use cases that change them.
+ */
 class ShoppingListDetailViewModel(
     private val listId: Long,
     getShoppingItems: GetShoppingItemsUseCase,

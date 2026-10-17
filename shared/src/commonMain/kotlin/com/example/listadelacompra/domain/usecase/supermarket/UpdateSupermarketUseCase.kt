@@ -2,6 +2,7 @@ package com.example.listadelacompra.domain.usecase.supermarket
 
 import com.example.listadelacompra.domain.repository.SupermarketRepository
 
+/** Renames a supermarket and makes it have exactly the given items. */
 class UpdateSupermarketUseCase(
     private val repository: SupermarketRepository
 ) {

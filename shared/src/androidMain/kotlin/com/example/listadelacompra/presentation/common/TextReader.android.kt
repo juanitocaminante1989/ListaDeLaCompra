@@ -14,6 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
+/**
+ * Android: a [TextReader] backed by `TextToSpeech`, shut down when the composable leaves the
+ * composition.
+ */
 @Composable
 actual fun rememberTextReader(): TextReader {
     val context = LocalContext.current
@@ -24,6 +28,7 @@ actual fun rememberTextReader(): TextReader {
     return reader
 }
 
+/** A [TextReader] over Android's `TextToSpeech`. Text asked for before the engine has started is read once it is ready, and long texts are read in parts. */
 private class AndroidTextReader(context: Context) : TextReader {
     override var isSpeaking by mutableStateOf(false)
         private set

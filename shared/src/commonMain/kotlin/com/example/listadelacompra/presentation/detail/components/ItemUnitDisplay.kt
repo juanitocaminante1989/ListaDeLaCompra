@@ -5,6 +5,7 @@ import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 
+/** The string resource with the name of the unit. */
 fun ItemUnit.labelRes(): StringResource = when (this) {
     ItemUnit.UNITS -> Res.string.unit_units_label
     ItemUnit.GRAMS -> Res.string.unit_grams_label
@@ -12,6 +13,7 @@ fun ItemUnit.labelRes(): StringResource = when (this) {
     ItemUnit.PACKS -> Res.string.unit_packs_label
 }
 
+/** The plurals resource that writes a quantity in this unit. */
 fun ItemUnit.quantityPluralsRes(): PluralStringResource = when (this) {
     ItemUnit.UNITS -> Res.plurals.unit_units_quantity
     ItemUnit.GRAMS -> Res.plurals.unit_grams_quantity

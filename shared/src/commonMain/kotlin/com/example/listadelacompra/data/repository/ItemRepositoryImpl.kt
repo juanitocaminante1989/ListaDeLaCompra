@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
+/** Items and their purchases over [ShoppingItemDao]; new items are stamped with the injected clock. */
 class ItemRepositoryImpl(
     private val dao: ShoppingItemDao,
     private val clock: Clock

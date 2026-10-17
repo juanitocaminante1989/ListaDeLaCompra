@@ -8,6 +8,7 @@ import com.example.listadelacompra.domain.repository.CategoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/** Categories over [CategoryDao]. Names are unique ignoring case. */
 class CategoryRepositoryImpl(
     private val dao: CategoryDao
 ) : CategoryRepository {

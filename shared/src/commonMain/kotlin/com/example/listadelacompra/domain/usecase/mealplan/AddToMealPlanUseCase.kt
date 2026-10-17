@@ -4,6 +4,7 @@ import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.repository.MealPlanRepository
 import kotlinx.datetime.LocalDate
 
+/** Plans recipes for the meal of a day. Nothing happens if there are none. */
 class AddToMealPlanUseCase(
     private val repository: MealPlanRepository
 ) {

@@ -3,6 +3,7 @@ package com.example.listadelacompra.domain.repository
 import com.example.listadelacompra.domain.model.Recipe
 import kotlinx.coroutines.flow.Flow
 
+/** Recipes and the items they need. */
 interface RecipeRepository {
     /** Every recipe with its ingredients, sorted by name. */
     fun getRecipes(): Flow<List<Recipe>>

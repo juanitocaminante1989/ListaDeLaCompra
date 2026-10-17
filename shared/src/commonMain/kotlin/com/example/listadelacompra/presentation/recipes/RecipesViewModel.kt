@@ -60,6 +60,7 @@ fun featuredMeal(planned: Map<MealType, Long>, hour: Int): MealType? {
     return planned.keys.filter { it >= upcoming }.minOrNull() ?: planned.keys.maxOrNull()
 }
 
+/** What the recipes tab shows. */
 data class RecipesUiState(
     /** Entries already filtered by [filter] and [searchQuery], sorted by name. */
     val entries: List<RecipeEntry> = emptyList(),
@@ -74,6 +75,10 @@ data class RecipesUiState(
     val hasActiveFilters: Boolean get() = filter != RecipeFilter.ALL || searchQuery.isNotBlank()
 }
 
+/**
+ * State and actions of the recipes tab: the recipes with their filter and search, and the one
+ * planned for today.
+ */
 class RecipesViewModel(
     getRecipes: GetRecipesUseCase,
     getMealPlan: GetMealPlanUseCase,

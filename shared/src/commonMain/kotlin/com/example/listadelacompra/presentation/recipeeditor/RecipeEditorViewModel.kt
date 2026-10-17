@@ -49,6 +49,7 @@ private data class RecipeForm(
     val ingredients: List<IngredientDraft> = emptyList()
 )
 
+/** What the recipe editor shows. */
 data class RecipeEditorUiState(
     val isNew: Boolean = true,
     /** False while an existing recipe is being read, so the form isn't shown empty. */

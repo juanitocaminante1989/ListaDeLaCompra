@@ -2,6 +2,7 @@ package com.example.listadelacompra.domain.usecase.list
 
 import com.example.listadelacompra.domain.repository.ShoppingListRepository
 
+/** Renames a shopping list. */
 class RenameShoppingListUseCase(
     private val repository: ShoppingListRepository
 ) {

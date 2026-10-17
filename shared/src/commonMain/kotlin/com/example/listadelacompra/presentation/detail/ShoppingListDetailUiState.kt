@@ -20,6 +20,10 @@ data class CategoryGroup(
     val totalCount: Int = items.size
 )
 
+/**
+ * What the list detail screen shows: the visible items (flat or in [groups]), the filters with
+ * their options, and the counters of the whole list.
+ */
 data class ShoppingListDetailUiState(
     /**
      * Items already filtered by [searchQuery] (item or category name), [checkedFilter],

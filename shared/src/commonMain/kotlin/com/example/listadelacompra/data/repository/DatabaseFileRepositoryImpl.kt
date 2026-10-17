@@ -9,6 +9,7 @@ import com.example.listadelacompra.data.local.deleteFile
 import com.example.listadelacompra.data.local.temporaryFilePath
 import com.example.listadelacompra.domain.repository.DatabaseFileRepository
 
+/** SQLite file export (`VACUUM INTO`) and import (`ATTACH` and copy) over the open [AppDatabase]. */
 class DatabaseFileRepositoryImpl(
     private val database: AppDatabase
 ) : DatabaseFileRepository {

@@ -14,6 +14,10 @@ import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
+/**
+ * The only activity. Draws the edge-to-edge shared UI ([App]) and keeps the launch window theme
+ * in sync with the in-app theme.
+ */
 class MainActivity : ComponentActivity() {
 
     private val getThemeMode: GetThemeModeUseCase by inject()

@@ -65,6 +65,7 @@ import org.koin.core.parameter.parametersOf
 
 private val ScreenPadding = 20.dp
 
+/** Which sheet the item detail has open, if any. */
 private enum class ItemSheetState { NONE, PURCHASES, EDIT, CONFIRM_REMOVE }
 
 /**

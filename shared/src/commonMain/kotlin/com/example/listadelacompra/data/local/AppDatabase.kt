@@ -26,6 +26,10 @@ import com.example.listadelacompra.data.local.entity.ShoppingListEntity
 import com.example.listadelacompra.data.local.entity.SupermarketEntity
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 
+/**
+ * The Room database: every table of the app and the DAO of each area. Schema changes need a new
+ * version, a migration in `Migrations.kt` and its registration in `DatabaseModule`.
+ */
 @Database(
     entities = [
         ShoppingListEntity::class,

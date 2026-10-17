@@ -26,6 +26,10 @@ val appModules = listOf(
     viewModelModule
 )
 
+/**
+ * Starts Koin with every module of the app. [config] lets each platform add its own setup
+ * (Android context and logger).
+ */
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)

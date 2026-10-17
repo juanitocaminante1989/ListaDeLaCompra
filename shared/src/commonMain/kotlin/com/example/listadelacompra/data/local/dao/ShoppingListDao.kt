@@ -6,6 +6,7 @@ import androidx.room.Query
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
 import kotlinx.coroutines.flow.Flow
 
+/** Shopping lists (the `shopping_lists` table), the newest first. */
 @Dao
 interface ShoppingListDao {
 

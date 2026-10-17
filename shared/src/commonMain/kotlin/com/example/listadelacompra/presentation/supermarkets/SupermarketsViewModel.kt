@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 /** An item as seen from a supermarket, with the name of its category (null without one). */
 data class StoreItem(val item: Item, val categoryName: String?)
 
+/** What the supermarkets screen shows. */
 data class SupermarketsUiState(
     /** Every supermarket, sorted by name. */
     val supermarkets: List<Supermarket> = emptyList(),
@@ -40,8 +41,10 @@ data class SupermarketsUiState(
     val notAddedCount: Int = 0
 )
 
+/** What the user is looking at in the supermarkets screen: the selected supermarket, whether its added items are shown, and the search typed. */
 private data class StoreView(val selectedId: Long?, val showingAdded: Boolean, val query: String)
 
+/** State and actions of the supermarkets screen. */
 class SupermarketsViewModel(
     getSupermarkets: GetSupermarketsUseCase,
     getItems: GetItemsUseCase,

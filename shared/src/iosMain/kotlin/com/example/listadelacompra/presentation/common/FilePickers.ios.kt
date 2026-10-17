@@ -24,6 +24,7 @@ import platform.UniformTypeIdentifiers.UTTypeData
 import platform.UniformTypeIdentifiers.UTTypeJSON
 import platform.darwin.NSObject
 
+/** iOS: shows the document picker in export mode to save a JSON file. */
 @OptIn(BetaInteropApi::class, ExperimentalForeignApi::class)
 @Composable
 actual fun rememberJsonFileSaver(onResult: (Result<Boolean>) -> Unit): (fileName: String, content: String) -> Unit {
@@ -47,6 +48,10 @@ actual fun rememberJsonFileSaver(onResult: (Result<Boolean>) -> Unit): (fileName
     }
 }
 
+/**
+ * iOS: shows the document picker to open a JSON file and returns its content as text; `null` if
+ * cancelled.
+ */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 actual fun rememberJsonFileOpener(onResult: (Result<String?>) -> Unit): () -> Unit {
@@ -70,6 +75,7 @@ actual fun rememberJsonFileOpener(onResult: (Result<String?>) -> Unit): () -> Un
     }
 }
 
+/** iOS: shows the document picker in export mode to save the exported SQLite file. */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 actual fun rememberDatabaseFileSaver(onResult: (Result<Boolean>) -> Unit): (fileName: String, path: String) -> Unit {
@@ -96,6 +102,10 @@ actual fun rememberDatabaseFileSaver(onResult: (Result<Boolean>) -> Unit): (file
     }
 }
 
+/**
+ * iOS: shows the document picker to open a SQLite file and returns the path of its copy; `null`
+ * if cancelled.
+ */
 @Composable
 actual fun rememberDatabaseFileOpener(onResult: (Result<String?>) -> Unit): () -> Unit {
     val currentOnResult by rememberUpdatedState(onResult)
@@ -117,6 +127,7 @@ actual fun rememberDatabaseFileOpener(onResult: (Result<String?>) -> Unit): () -
     }
 }
 
+/** Receives the result of a `UIDocumentPickerViewController`: the picked files, or the cancellation. */
 private class DocumentPickerDelegate : NSObject(), UIDocumentPickerDelegateProtocol {
     var onPicked: (List<NSURL>) -> Unit = {}
     var onCancelled: () -> Unit = {}

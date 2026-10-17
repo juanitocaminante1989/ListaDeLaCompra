@@ -8,6 +8,7 @@ import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/** Items as members of lists over [ShoppingItemDao]. */
 class ShoppingItemRepositoryImpl(
     private val dao: ShoppingItemDao
 ) : ShoppingItemRepository {

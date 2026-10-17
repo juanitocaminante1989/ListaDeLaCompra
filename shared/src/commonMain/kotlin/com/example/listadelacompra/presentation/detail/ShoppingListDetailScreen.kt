@@ -86,6 +86,7 @@ import com.example.listadelacompra.presentation.supermarkets.components.Supermar
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
+/** Which dialog or sheet the list detail has open, if any. */
 private sealed interface ItemDialogState {
     data object None : ItemDialogState
     data object Create : ItemDialogState
@@ -97,6 +98,10 @@ private sealed interface ItemDialogState {
 
 private val ScreenPadding = 20.dp
 
+/**
+ * The items of the list [listId]: search, sort, filters, flat or by-category view, and adding,
+ * editing, buying and removing items.
+ */
 @Composable
 fun ShoppingListDetailScreen(
     listId: Long,

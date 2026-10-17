@@ -30,6 +30,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
+/** State and actions of the settings screen, including the JSON and SQLite exports and imports. */
 class SettingsViewModel(
     getThemeMode: GetThemeModeUseCase,
     private val setThemeMode: SetThemeModeUseCase,

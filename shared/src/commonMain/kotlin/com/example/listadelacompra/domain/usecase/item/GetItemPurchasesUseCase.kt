@@ -4,6 +4,7 @@ import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.repository.ItemRepository
 import kotlinx.coroutines.flow.Flow
 
+/** Every time the item was bought, the most recent first. */
 class GetItemPurchasesUseCase(
     private val repository: ItemRepository
 ) {

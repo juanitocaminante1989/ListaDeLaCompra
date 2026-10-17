@@ -9,6 +9,7 @@ import com.example.listadelacompra.domain.repository.BackupRepository
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
+/** JSON backups over [BackupDao]: the file format is [BackupData], independent of the Room entities. */
 class BackupRepositoryImpl(
     private val dao: BackupDao,
     private val clock: Clock

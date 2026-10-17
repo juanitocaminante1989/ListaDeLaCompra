@@ -5,6 +5,7 @@ import com.example.listadelacompra.data.local.entity.ShoppingItemRow
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 
+/** The item as it is in its list, from a query row. */
 fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
     id = id,
     listId = listId,
@@ -16,6 +17,7 @@ fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
     createdAt = createdAt
 )
 
+/** The item this row stands for, with the lists and supermarkets it is in. */
 fun ItemEntity.toDomain(listIds: Set<Long>, supermarketIds: Set<Long> = emptySet()): Item = Item(
     id = id,
     name = name,
