@@ -11,6 +11,8 @@ import com.example.listadelacompra.presentation.catalog.CatalogTab
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailScreen
 import com.example.listadelacompra.presentation.itemdetail.ItemDetailScreen
 import com.example.listadelacompra.presentation.missing.MissingIngredientsScreen
+import com.example.listadelacompra.presentation.purchases.ItemPurchasesScreen
+import com.example.listadelacompra.presentation.purchases.PurchaseRecordsScreen
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailScreen
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
@@ -59,7 +61,22 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         }
 
         composable<Screen.Settings> {
-            SettingsScreen(onBackClick = { navController.popBackStack() })
+            SettingsScreen(
+                onBackClick = { navController.popBackStack() },
+                onPurchaseRecordsClick = { navController.navigate(Screen.PurchaseRecords) }
+            )
+        }
+
+        composable<Screen.PurchaseRecords> {
+            PurchaseRecordsScreen(
+                onBackClick = { navController.popBackStack() },
+                onItemClick = { itemId -> navController.navigate(Screen.ItemPurchases(itemId)) }
+            )
+        }
+
+        composable<Screen.ItemPurchases> { backStackEntry ->
+            val route = backStackEntry.toRoute<Screen.ItemPurchases>()
+            ItemPurchasesScreen(itemId = route.itemId, onBackClick = { navController.popBackStack() })
         }
 
         composable<Screen.RecipeDetail> { backStackEntry ->

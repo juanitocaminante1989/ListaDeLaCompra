@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import com.example.listadelacompra.presentation.common.NameDateSort
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -152,7 +153,7 @@ class AllItemsViewModelTest {
         val viewModel = viewModel()
 
         assertEquals(listOf("arroz", "Manzana", "Pan"), viewModel.names)
-        viewModel.onSortChange(ItemSort.NEWEST_FIRST)
+        viewModel.onSortChange(NameDateSort.NEWEST_FIRST)
         assertEquals(listOf("arroz", "Pan", "Manzana"), viewModel.names)
     }
 }

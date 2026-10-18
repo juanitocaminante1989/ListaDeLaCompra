@@ -84,4 +84,37 @@ class SupermarketsViewModelTest {
         assertEquals(0, viewModel.uiState.value.addedCount)
         assertEquals(1, viewModel.uiState.value.notAddedCount)
     }
+
+    @Test
+    fun `items are grouped by category, by name, with those without category last`() = runTest {
+        val fruit = categories.createCategory("Fruta")
+        val dairy = categories.createCategory("Lácteos")
+        val ids = setOf(
+            items.addItem("Pera", categoryId = fruit),
+            items.addItem("Sal"),
+            items.addItem("Manzana", categoryId = fruit),
+            items.addItem("Yogur", categoryId = dairy)
+        )
+        supermarkets.createSupermarket("Súper", ids)
+        val viewModel = viewModel()
+
+        val groups = viewModel.uiState.value.storeGroups.map { (category, storeItems) -> category to storeItems.map { it.item.name } }
+        assertEquals(
+            listOf("Fruta" to listOf("Manzana", "Pera"), "Lácteos" to listOf("Yogur"), null to listOf("Sal")),
+            groups
+        )
+    }
+
+    @Test
+    fun `renaming a supermarket keeps the items it sells`() = runTest {
+        val apple = items.addItem("Manzana")
+        val store = supermarkets.createSupermarket("Fruteria", setOf(apple))
+        val viewModel = viewModel()
+
+        viewModel.rename(store, "Frutería")
+
+        val selected = viewModel.uiState.value.selected
+        assertEquals("Frutería", selected?.name)
+        assertEquals(setOf(apple), selected?.itemIds)
+    }
 }

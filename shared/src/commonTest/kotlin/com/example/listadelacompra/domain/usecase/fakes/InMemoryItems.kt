@@ -89,6 +89,8 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
 
     override suspend fun getAllPurchases(): List<Purchase> = purchases.toList()
 
+    override fun observeAllPurchases(): Flow<List<Purchase>> = observe { purchases.sortedByDescending { it.purchasedAt } }
+
     override suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long) {
         purchases += Purchase(id = purchases.size + 1L, itemId = itemId, listId = listId, purchasedAt = purchasedAt)
         changed()
@@ -96,6 +98,11 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
 
     override suspend fun deletePurchase(id: Long) {
         purchases.removeAll { it.id == id }
+        changed()
+    }
+
+    override suspend fun deletePurchasesOfItem(itemId: Long) {
+        purchases.removeAll { it.itemId == itemId }
         changed()
     }
 

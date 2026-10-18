@@ -966,13 +966,13 @@ Hoja con el historial de compras.
 - **`ListFilter`** (sealed interface) — Filtro de la pantalla de elementos por listas.
   - Métodos públicos: `toggleFiltersVisible`, `onSearchQueryChange`, `onListFilterChange`, `toggleCategoryFilter`, `clearCategoryFilter`, `toggleSupermarketFilter`, `clearSupermarketFilter`, `clearFilters`, `onSortChange`, `create`, `update`, `addToList`, `delete`
 - **`AllItemsUiState`** (data class) — Estado del catálogo de elementos.
-  - Campos: `entries: List<ItemEntry>`, `categories: List<Category>`, `allLists: List<ShoppingList>`, `supermarkets: List<Supermarket>`, `lists: List<ShoppingList>`, `hasItemsWithoutList: Boolean`, `listFilter: ListFilter`, `categoryFilter: Set<CategoryFilter>`, `filterCategories: List<Category>`, `hasUncategorized: Boolean`, `categoryCounts: Map<Long?, Int>`, `supermarketFilter: Set<SupermarketFilter>`, `filterSupermarkets: List<Supermarket>`, `hasWithoutSupermarket: Boolean`, `filtersVisible: Boolean`, `searchQuery: String`, `sort: ItemSort`, `totalCount: Int`, `listCount: Int`
+  - Campos: `entries: List<ItemEntry>`, `categories: List<Category>`, `allLists: List<ShoppingList>`, `supermarkets: List<Supermarket>`, `lists: List<ShoppingList>`, `hasItemsWithoutList: Boolean`, `listFilter: ListFilter`, `categoryFilter: Set<CategoryFilter>`, `filterCategories: List<Category>`, `hasUncategorized: Boolean`, `categoryCounts: Map<Long?, Int>`, `supermarketFilter: Set<SupermarketFilter>`, `filterSupermarkets: List<Supermarket>`, `hasWithoutSupermarket: Boolean`, `filtersVisible: Boolean`, `searchQuery: String`, `sort: NameDateSort`, `totalCount: Int`, `listCount: Int`
 - **`AllItemsViewModel`** (class) — Catálogo de todos los elementos con búsqueda, filtros y orden.
   - Métodos públicos: `toggleFiltersVisible`, `onSearchQueryChange`, `onListFilterChange`, `toggleCategoryFilter`, `clearCategoryFilter`, `toggleSupermarketFilter`, `clearSupermarketFilter`, `clearFilters`, `onSortChange`, `create`, `update`, `addToList`, `delete`
 
-#### `presentation/items/ItemSort.kt`
+#### `presentation/common/NameDateSort.kt`
 
-- **`ItemSort`** (enum) — Orden de elementos: nombre o fecha de creación.
+- **`NameDateSort`** (enum) — Orden por nombre o por fecha de creación (elementos y listas). `comparator(...)` lo convierte en un `Comparator`; `SortMenuButton` es el selector.
   - Valores: `NAME_ASCENDING`, `NAME_DESCENDING`, `NEWEST_FIRST`, `OLDEST_FIRST`
 
 #### `presentation/items/components/ItemTile.kt`

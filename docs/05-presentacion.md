@@ -73,24 +73,26 @@ Reglas (ver [ARCHITECTURE.md](../ARCHITECTURE.md)):
 
 | Pantalla (carpeta) | ViewModel | Qué hace |
 |---|---|---|
-| `lists/ShoppingListsScreen` | `ShoppingListsViewModel` | Listas con progreso, lista destacada/fijada, crear/renombrar/borrar. |
+| `lists/ShoppingListsScreen` | `ShoppingListsViewModel` | Listas con progreso, lista destacada/fijada, orden por nombre o fecha de creación (`NameDateSort`, las completadas siempre aparte), crear/renombrar/borrar. |
 | `detail/ShoppingListDetailScreen` | `ShoppingListDetailViewModel(listId)` | Elementos de una lista: búsqueda, orden, filtro comprado/pendiente, filtros por categoría y supermercado, vista plana o agrupada por categoría (grupos plegables que se abren al buscar), añadir/editar/marcar/quitar. |
 | `itemdetail/ItemDetailScreen` | `ItemDetailViewModel(listId, itemId)` | Detalle: datos, listas y supermercados del elemento, historial de compras, previsión de próxima compra. |
-| `items/AllItemsScreen` | `AllItemsViewModel` | Catálogo de todos los elementos con filtros y orden (`ItemSort`). |
+| `items/AllItemsScreen` | `AllItemsViewModel` | Catálogo de todos los elementos con filtros y orden (`NameDateSort`). |
 | `categories/` | `CategoriesViewModel` | CRUD de categorías. |
-| `supermarkets/` | `SupermarketsViewModel` | CRUD de supermercados y sus elementos. |
+| `supermarkets/` | `SupermarketsViewModel` | CRUD de supermercados y sus elementos (agrupados por categoría); el nombre se edita en la propia pantalla. |
 | `recipes/RecipesScreen` | `RecipesViewModel` | Listado de recetas, filtro, búsqueda, receta de hoy destacada. |
-| `recipedetail/RecipeDetailScreen` | `RecipeDetailViewModel(recipeId)` | Ingredientes vs. lista de referencia, añadir faltantes, lista de la receta, pasos, **lectura en voz alta**, planificar en la dieta, borrar. |
+| `recipedetail/RecipeDetailScreen` | `RecipeDetailViewModel(recipeId)` | Ingredientes vs. la lista propia de la receta (o la de referencia de la dieta si aún no tiene; elegir otra solo cambia la de esa receta), añadir faltantes, lista de la receta, pasos, **lectura en voz alta**, planificar en la dieta, borrar. |
 | `recipeeditor/RecipeEditorScreen` | `RecipeEditorViewModel(recipeId)` | Crear/editar receta (ingredientes nuevos o existentes). Al guardar pregunta si quitar de la dieta lo ya planificado. |
 | `mealplan/MealPlanScreen` | `MealPlanViewModel` | Semana (lunes–domingo), navegación entre semanas, añadir recetas por comida (`AddRecipesSheet`), repetir semanalmente, quitar/detener. |
 | `missing/MissingIngredientsScreen` | `MissingIngredientsViewModel(weekStart)` | Necesidades de la semana por estado (faltan / en lista / comprado), vista por receta o por ingrediente, añadir los faltantes a la lista de referencia (se pueden desmarcar). |
-| `settings/SettingsScreen` | `SettingsViewModel` | Tema, paleta, idioma, recordatorios, exportar/importar JSON y SQLite. |
+| `settings/SettingsScreen` | `SettingsViewModel` | Tema, paleta, idioma, recordatorios, acceso a los registros de compra, exportar/importar JSON y SQLite. |
+| `purchases/PurchaseRecordsScreen` | `PurchaseRecordsViewModel` | Elementos con registros de compra, por nombre, con nº de compras y la última. |
+| `purchases/ItemPurchasesScreen` | `ItemPurchasesViewModel(itemId)` | Registros de compra de un elemento; borrar uno a uno o todos. |
 | (raíz) `AppViewModel` | — | Tema/paleta/idioma globales; tareas de arranque. |
 
 ### Componentes comunes — `presentation/common/`
 `AppSheet`, `ConfirmSheet`, `TextFieldSheet` (hojas inferiores), `Chips`, `SegmentedTabs`,
 `ProgressRing`, `ListRow`, `ScreenComponents`, `CategoryFilter`/`SupermarketFilter` (modelos de
-filtro), `SortOrder`, `RecipeUi`, y las abstracciones de plataforma `FilePickers`,
+filtro), `SortOrder`, `NameDateSort` (orden por nombre/fecha y su `SortMenuButton`), `RecipeUi`, y las abstracciones de plataforma `FilePickers`,
 `NotificationPermission`, `TextReader` (ver [plataformas](06-plataformas.md)).
 Antes de crear un componente nuevo, busca aquí uno reutilizable.
 

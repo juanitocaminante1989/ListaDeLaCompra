@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -29,13 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.presentation.common.Tag
 import com.example.listadelacompra.presentation.detail.components.labelRes
 import com.example.listadelacompra.presentation.items.ItemEntry
 import com.example.listadelacompra.resources.*
@@ -45,7 +44,7 @@ private val ButtonShape = RoundedCornerShape(12.dp)
 
 /**
  * An item of the items screen as a tile: its name, unit and lists. The corner button adds it to a
- * list, or shows it already is in one. Tapping the tile edits it; ⋮ also offers to delete it.
+ * list; an item already in one shows an "in a list" label there instead. Tapping the tile edits it; ⋮ also offers to delete it.
  */
 @Composable
 fun ItemTile(
@@ -94,19 +93,13 @@ fun ItemTile(
                     modifier = Modifier.weight(1f)
                 )
                 if (entry.listNames.isNotEmpty()) {
-                    val description = stringResource(Res.string.item_in_lists, item.name)
-                    Surface(
-                        shape = ButtonShape,
-                        color = colors.primary,
-                        contentColor = colors.onPrimary,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .semantics { contentDescription = description }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                    }
+                    // A plain label rather than a filled button, so it doesn't look like something to tap.
+                    Tag(
+                        text = stringResource(Res.string.item_in_list_tag),
+                        icon = Icons.Outlined.ShoppingCart,
+                        container = colors.secondaryContainer,
+                        content = colors.onSecondaryContainer
+                    )
                 } else if (lists.isNotEmpty()) {
                     AddToListButton(item.name, lists, onAddToList)
                 }

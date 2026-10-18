@@ -80,11 +80,17 @@ abstract class ShoppingItemDao {
     @Query("SELECT * FROM purchases")
     abstract suspend fun getAllPurchases(): List<PurchaseEntity>
 
+    @Query("SELECT * FROM purchases ORDER BY purchasedAt DESC, id DESC")
+    abstract fun observeAllPurchases(): Flow<List<PurchaseEntity>>
+
     @Insert
     abstract suspend fun insertPurchase(purchase: PurchaseEntity)
 
     @Query("DELETE FROM purchases WHERE id = :id")
     abstract suspend fun deletePurchase(id: Long)
+
+    @Query("DELETE FROM purchases WHERE itemId = :itemId")
+    abstract suspend fun deletePurchasesOfItem(itemId: Long)
 
     @Query("DELETE FROM list_items WHERE listId = :listId AND itemId = :itemId")
     abstract suspend fun removeFromList(listId: Long, itemId: Long)

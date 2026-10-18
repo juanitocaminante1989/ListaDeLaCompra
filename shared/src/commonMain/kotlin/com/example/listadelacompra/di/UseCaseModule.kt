@@ -14,6 +14,8 @@ import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeletePurchaseUseCase
+import com.example.listadelacompra.domain.usecase.item.DeleteItemPurchasesUseCase
+import com.example.listadelacompra.domain.usecase.item.GetAllPurchasesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemPurchasesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
@@ -37,6 +39,7 @@ import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SetReferenceListIdUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SetRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.GetPinnedListIdUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
@@ -88,6 +91,8 @@ val useCaseModule = module {
     factoryOf(::DeleteItemUseCase)
     factoryOf(::GetItemPurchasesUseCase)
     factoryOf(::DeletePurchaseUseCase)
+    factoryOf(::GetAllPurchasesUseCase)
+    factoryOf(::DeleteItemPurchasesUseCase)
 
     factoryOf(::GetCategoriesUseCase)
     factoryOf(::CreateCategoryUseCase)
@@ -105,6 +110,7 @@ val useCaseModule = module {
     factoryOf(::DeleteRecipeUseCase)
     factoryOf(::GetReferenceListIdUseCase)
     factoryOf(::SetReferenceListIdUseCase)
+    factoryOf(::SetRecipeListUseCase)
 
     factoryOf(::GetMealPlanUseCase)
     factoryOf(::AddToMealPlanUseCase)

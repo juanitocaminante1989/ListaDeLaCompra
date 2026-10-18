@@ -17,6 +17,8 @@ import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUse
 import com.example.listadelacompra.presentation.common.CategoryFilter
 import com.example.listadelacompra.presentation.common.ItemFilterOptions
 import com.example.listadelacompra.presentation.common.SupermarketFilter
+import com.example.listadelacompra.presentation.common.NameDateSort
+import com.example.listadelacompra.presentation.common.comparator
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -78,7 +80,7 @@ data class AllItemsUiState(
     /** Whether the filter chips are shown; they start hidden to keep the screen light. */
     val filtersVisible: Boolean = false,
     val searchQuery: String = "",
-    val sort: ItemSort = ItemSort.NAME_ASCENDING,
+    val sort: NameDateSort = NameDateSort.NAME_ASCENDING,
     /** Counts over every item, ignoring filters. */
     val totalCount: Int = 0,
     val listCount: Int = 0
@@ -97,7 +99,7 @@ data class AllItemsUiState(
 /** What the user typed and chose to find items, combined with the data to build the state. */
 private data class Filters(
     val query: String,
-    val sort: ItemSort,
+    val sort: NameDateSort,
     val list: ListFilter,
     val categories: Set<CategoryFilter>,
     val supermarkets: Set<SupermarketFilter>
@@ -116,7 +118,7 @@ class AllItemsViewModel(
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
-    private val sort = MutableStateFlow(ItemSort.NAME_ASCENDING)
+    private val sort = MutableStateFlow(NameDateSort.NAME_ASCENDING)
     private val listFilter = MutableStateFlow<ListFilter>(ListFilter.All)
     private val categoryFilter = MutableStateFlow<Set<CategoryFilter>>(emptySet())
     private val supermarketFilter = MutableStateFlow<Set<SupermarketFilter>>(emptySet())
@@ -150,16 +152,7 @@ class AllItemsViewModel(
         val selectedCategories = options.availableCategories(requestedCategories)
         val selectedSupermarkets = options.availableSupermarkets(requestedSupermarkets)
 
-        val byName = compareBy<ItemEntry, String>(String.CASE_INSENSITIVE_ORDER) { it.item.name }
-        // Items created at the same time (e.g. all those that existed before items had a date) keep
-        // the order of their ids, which grow as items are created.
-        val byDate = compareBy<ItemEntry>({ it.item.createdAt }, { it.item.id })
-        val comparator = when (order) {
-            ItemSort.NAME_ASCENDING -> byName
-            ItemSort.NAME_DESCENDING -> byName.reversed()
-            ItemSort.OLDEST_FIRST -> byDate
-            ItemSort.NEWEST_FIRST -> byDate.reversed()
-        }
+        val comparator = order.comparator<ItemEntry>({ it.item.name }, { it.item.createdAt }, { it.item.id })
         val entries = items
             .filter {
                 when (filter) {
@@ -248,7 +241,7 @@ class AllItemsViewModel(
         supermarketFilter.value = emptySet()
     }
 
-    fun onSortChange(sort: ItemSort) {
+    fun onSortChange(sort: NameDateSort) {
         this.sort.value = sort
     }
 

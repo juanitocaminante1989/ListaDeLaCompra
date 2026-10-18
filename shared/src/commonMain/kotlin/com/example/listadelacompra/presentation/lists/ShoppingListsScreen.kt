@@ -3,6 +3,8 @@ package com.example.listadelacompra.presentation.lists
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -18,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -32,6 +35,7 @@ import com.example.listadelacompra.presentation.common.AppSheet
 import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.ConfirmSheet
 import com.example.listadelacompra.presentation.common.ScreenTitle
+import com.example.listadelacompra.presentation.common.SortMenuButton
 import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.lists.components.PendingItemLine
 import com.example.listadelacompra.presentation.lists.components.CompletedListRow
@@ -85,8 +89,6 @@ fun ShoppingListsTab(
             onDeleteClick = { dialogState = ListDialogState.ConfirmDelete(shoppingList) }
         )
     }
-    // Lists still to buy go in two columns; finished ones in slim full-width rows after them.
-    val (completed, tiles) = uiState.others.partition { it.itemCount > 0 && it.pendingCount == 0 }
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -97,7 +99,11 @@ fun ShoppingListsTab(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                MenuButton(onMenuClick)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MenuButton(onMenuClick)
+                    Spacer(modifier = Modifier.weight(1f))
+                    if (lists.size > 1) SortMenuButton(uiState.sort, viewModel::onSortChange)
+                }
                 PendingHeadline(uiState)
             }
         }
@@ -106,10 +112,11 @@ fun ShoppingListsTab(
                 FeaturedListTile(featured, actionsFor(featured))
             }
         }
-        items(tiles, key = { it.shoppingList.id }) { entry ->
+        // Lists still to buy go in two columns; finished ones in slim full-width rows after them.
+        items(uiState.inProgress, key = { it.shoppingList.id }) { entry ->
             ListTile(entry, actionsFor(entry))
         }
-        items(completed, key = { it.shoppingList.id }, span = { GridItemSpan(maxLineSpan) }) { entry ->
+        items(uiState.completed, key = { it.shoppingList.id }, span = { GridItemSpan(maxLineSpan) }) { entry ->
             CompletedListRow(entry, actionsFor(entry))
         }
         if (lists.isEmpty()) {

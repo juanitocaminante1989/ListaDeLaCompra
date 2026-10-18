@@ -10,7 +10,7 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.recipe.IngredientStatus
 import com.example.listadelacompra.domain.recipe.ingredientStatus
-import com.example.listadelacompra.domain.recipe.referenceList
+import com.example.listadelacompra.domain.recipe.recipeList
 import com.example.listadelacompra.domain.recipe.startOfWeek
 import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.usecase.item.AddItemsToListUseCase
@@ -25,7 +25,7 @@ import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
-import com.example.listadelacompra.domain.usecase.recipe.SetReferenceListIdUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SetRecipeListUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -61,6 +61,7 @@ data class RecipeDetailUiState(
     /** The ingredients compared with [referenceList]: missing first, then in the list, then bought. */
     val lines: List<IngredientLine> = emptyList(),
     val lists: List<ShoppingList> = emptyList(),
+    /** The recipe's own list, or the one shared with the diet while it has none. */
     val referenceList: ShoppingList? = null,
     /** The items of every list, by list id, to know what each list is missing. */
     val listItems: Map<Long, List<ShoppingItem>> = emptyMap(),
@@ -77,8 +78,9 @@ data class RecipeDetailUiState(
 }
 
 /**
- * State and actions of the recipe [recipeId]: compares its ingredients with the reference list,
- * adds them to a list, plans it in the diet and deletes it.
+ * State and actions of the recipe [recipeId]: compares its ingredients with its own list (or the
+ * one shared with the diet while it has none), adds them to a list, plans it in the diet and
+ * deletes it. Choosing a list here only changes this recipe's list.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailViewModel(
@@ -88,7 +90,7 @@ class RecipeDetailViewModel(
     getAllShoppingItems: GetAllShoppingItemsUseCase,
     getReferenceListId: GetReferenceListIdUseCase,
     private val getMealPlan: GetMealPlanUseCase,
-    private val setReferenceListId: SetReferenceListIdUseCase,
+    private val setRecipeList: SetRecipeListUseCase,
     private val addItemsToList: AddItemsToListUseCase,
     private val createRecipeList: CreateRecipeListUseCase,
     private val toggleShoppingItemChecked: ToggleShoppingItemCheckedUseCase,
@@ -117,7 +119,7 @@ class RecipeDetailViewModel(
         getMealPlan(thisWeekStart)
     ) { recipes, lists, items, savedId, plan ->
         val recipe = recipes.firstOrNull { it.id == recipeId }
-        val list = referenceList(lists, savedId)
+        val list = recipeList(lists, recipe?.listId, savedId)
         val itemsByList = items.groupBy { it.listId }
         val itemsInList = itemsByList[list?.id].orEmpty().associateBy { it.id }
         RecipeDetailUiState(
@@ -133,9 +135,9 @@ class RecipeDetailViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState())
 
-    /** Compares the ingredients with [listId] from now on, here and in the diet. */
+    /** Makes [listId] this recipe's list, the one its ingredients are compared with. */
     fun selectReferenceList(listId: Long) {
-        viewModelScope.launch { setReferenceListId(listId) }
+        viewModelScope.launch { setRecipeList(recipeId, listId) }
     }
 
     /** Adds the ingredients [itemIds] of the recipe to [listId], each with the quantity the recipe needs. */
@@ -143,19 +145,16 @@ class RecipeDetailViewModel(
         val ingredients = uiState.value.recipe?.ingredients.orEmpty().filter { it.itemId in itemIds }
         viewModelScope.launch {
             addItemsToList(listId, ingredients.associate { it.itemId to it.quantity })
-            // The list just used becomes the one ingredients are compared with.
-            setReferenceListId(listId)
+            // The list just used becomes this recipe's list.
+            setRecipeList(recipeId, listId)
         }
     }
 
     /** Creates the shopping list of a recipe that has none, with its ingredients. */
     fun createList() {
         val recipe = uiState.value.recipe?.takeIf { it.listId == null } ?: return
-        viewModelScope.launch {
-            val listId = createRecipeList(recipe.id, recipe.name, recipe.ingredients.associate { it.itemId to it.quantity })
-            // The new list becomes the one ingredients are compared with.
-            setReferenceListId(listId)
-        }
+        // The new list becomes the recipe's own list, so it is the one ingredients are compared with.
+        viewModelScope.launch { createRecipeList(recipe.id, recipe.name, recipe.ingredients.associate { it.itemId to it.quantity }) }
     }
 
     /**

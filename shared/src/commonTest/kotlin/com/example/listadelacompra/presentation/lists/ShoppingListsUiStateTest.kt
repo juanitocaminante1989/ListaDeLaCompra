@@ -26,6 +26,20 @@ class ShoppingListsUiStateTest {
     }
 
     @Test
+    fun `lists with everything bought go apart from those still to buy, keeping their order`() {
+        val doneA = entry(1, pending = 0, checked = 2)
+        val weekly = entry(2, pending = 3)
+        val empty = entry(3, pending = 0)
+        val doneB = entry(4, pending = 0, checked = 1)
+        val party = entry(5, pending = 1)
+        val state = ShoppingListsUiState(listOf(doneA, weekly, empty, doneB, party))
+
+        assertEquals(weekly, state.featured)
+        assertEquals(listOf(empty, party), state.inProgress)
+        assertEquals(listOf(doneA, doneB), state.completed)
+    }
+
+    @Test
     fun `nothing is featured when every list is bought or empty`() {
         val state = ShoppingListsUiState(listOf(entry(1, pending = 0, checked = 2), entry(2, pending = 0)))
 
