@@ -29,6 +29,8 @@ private class FakeItemRepository(private val items: List<Item>) : ItemRepository
     override suspend fun getAllPurchases(): List<Purchase> = purchases.toList()
     override fun getPurchases(itemId: Long): Flow<List<Purchase>> = emptyFlow()
     override suspend fun deletePurchase(id: Long) = Unit
+    override fun observeAllPurchases(): Flow<List<Purchase>> = emptyFlow()
+    override suspend fun deletePurchasesOfItem(itemId: Long) = Unit
     override suspend fun findItemIdsByName(name: String): List<Long> = emptyList()
     override suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long) = Unit
     override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) = 0L

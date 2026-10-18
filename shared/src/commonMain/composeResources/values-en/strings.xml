@@ -156,7 +156,6 @@
         <item quantity="other">%1$d supermarkets</item>
     </plurals>
     <string name="create_supermarket_title">New supermarket</string>
-    <string name="edit_supermarket_title">Edit supermarket</string>
     <string name="supermarket_name_hint">Supermarket name</string>
     <string name="delete_supermarket_title">Delete supermarket</string>
     <string name="delete_supermarket_message">Are you sure you want to delete the supermarket "%1$s"? Its items won't be deleted.</string>
@@ -197,6 +196,13 @@
     <string name="delete_purchase_title">Delete record</string>
     <string name="delete_purchase_message">Are you sure you want to delete the purchase record from %1$s?</string>
 
+    <string name="delete_all_purchases">Delete all</string>
+    <string name="delete_all_purchases_title">Delete all records</string>
+    <string name="delete_all_purchases_message">Are you sure you want to delete every purchase record of "%1$s"? This can't be undone.</string>
+    <string name="purchases_group">Purchases</string>
+    <string name="purchase_records_description">See when you bought each item and delete the records you don't need</string>
+    <string name="purchase_records_empty">No records yet. One is added every time you mark an item as bought.</string>
+    <string name="last_purchase_on">last %1$s</string>
     <string name="data">Data</string>
     <string name="export_data">Export data</string>
     <string name="export_data_description">Save your lists, items and records to a file</string>
@@ -457,7 +463,7 @@
         <item quantity="other">%1$d in lists</item>
     </plurals>
     <string name="add_item_to_a_list">Add %1$s to a list</string>
-    <string name="item_in_lists">%1$s is in a list</string>
+    <string name="item_in_list_tag">In a list</string>
     <string name="rename">Rename</string>
     <string name="category_empty_short">Empty</string>
     <string name="more_count">+%1$d</string>

@@ -8,6 +8,8 @@ import com.example.listadelacompra.presentation.items.AllItemsViewModel
 import com.example.listadelacompra.presentation.lists.ShoppingListsViewModel
 import com.example.listadelacompra.presentation.mealplan.MealPlanViewModel
 import com.example.listadelacompra.presentation.missing.MissingIngredientsViewModel
+import com.example.listadelacompra.presentation.purchases.ItemPurchasesViewModel
+import com.example.listadelacompra.presentation.purchases.PurchaseRecordsViewModel
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailViewModel
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorViewModel
 import com.example.listadelacompra.presentation.recipes.RecipesViewModel
@@ -32,6 +34,7 @@ val viewModelModule = module {
     viewModelOf(::MealPlanViewModel)
     viewModelOf(::RecipesViewModel)
     viewModelOf(::SettingsViewModel)
+    viewModelOf(::PurchaseRecordsViewModel)
 
     viewModel { (listId: Long) ->
         ShoppingListDetailViewModel(
@@ -69,6 +72,17 @@ val viewModelModule = module {
             clock = get()
         )
     }
+    viewModel { (itemId: Long) ->
+        ItemPurchasesViewModel(
+            itemId = itemId,
+            getItems = get(),
+            getCategories = get(),
+            getShoppingLists = get(),
+            getItemPurchases = get(),
+            deletePurchase = get(),
+            deleteItemPurchases = get()
+        )
+    }
     viewModel { (recipeId: Long) ->
         RecipeDetailViewModel(
             recipeId = recipeId,
@@ -77,7 +91,7 @@ val viewModelModule = module {
             getAllShoppingItems = get(),
             getReferenceListId = get(),
             getMealPlan = get(),
-            setReferenceListId = get(),
+            setRecipeList = get(),
             addItemsToList = get(),
             createRecipeList = get(),
             toggleShoppingItemChecked = get(),

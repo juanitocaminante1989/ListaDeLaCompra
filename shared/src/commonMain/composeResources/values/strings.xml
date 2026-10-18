@@ -156,7 +156,6 @@
         <item quantity="other">%1$d supermercados</item>
     </plurals>
     <string name="create_supermarket_title">Nuevo supermercado</string>
-    <string name="edit_supermarket_title">Editar supermercado</string>
     <string name="supermarket_name_hint">Nombre del supermercado</string>
     <string name="delete_supermarket_title">Borrar supermercado</string>
     <string name="delete_supermarket_message">¿Seguro que quieres borrar el supermercado "%1$s"? Sus elementos no se borrarán.</string>
@@ -197,6 +196,13 @@
     <string name="delete_purchase_title">Borrar registro</string>
     <string name="delete_purchase_message">¿Seguro que quieres borrar el registro de compra del %1$s?</string>
 
+    <string name="delete_all_purchases">Borrar todos</string>
+    <string name="delete_all_purchases_title">Borrar todos los registros</string>
+    <string name="delete_all_purchases_message">¿Seguro que quieres borrar todos los registros de compra de "%1$s"? No se puede deshacer.</string>
+    <string name="purchases_group">Compras</string>
+    <string name="purchase_records_description">Consulta cuándo compraste cada elemento y borra los registros que sobren</string>
+    <string name="purchase_records_empty">Todavía no hay registros. Se crean cada vez que marcas un elemento como comprado.</string>
+    <string name="last_purchase_on">última %1$s</string>
     <string name="data">Datos</string>
     <string name="export_data">Exportar datos</string>
     <string name="export_data_description">Guarda tus listas, elementos y registros en un archivo</string>
@@ -457,7 +463,7 @@
         <item quantity="other">%1$d en listas</item>
     </plurals>
     <string name="add_item_to_a_list">Añadir %1$s a una lista</string>
-    <string name="item_in_lists">%1$s está en una lista</string>
+    <string name="item_in_list_tag">En lista</string>
     <string name="rename">Renombrar</string>
     <string name="category_empty_short">Vacía</string>
     <string name="more_count">+%1$d</string>

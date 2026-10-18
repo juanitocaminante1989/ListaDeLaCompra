@@ -39,11 +39,17 @@ class ItemRepositoryImpl(
     override suspend fun getAllPurchases(): List<Purchase> =
         dao.getAllPurchases().map { it.toDomain() }
 
+    override fun observeAllPurchases(): Flow<List<Purchase>> =
+        dao.observeAllPurchases().map { purchases -> purchases.map { it.toDomain() } }
+
     override suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long) =
         dao.insertPurchase(PurchaseEntity(itemId = itemId, listId = listId, purchasedAt = purchasedAt))
 
     override suspend fun deletePurchase(id: Long) =
         dao.deletePurchase(id)
+
+    override suspend fun deletePurchasesOfItem(itemId: Long) =
+        dao.deletePurchasesOfItem(itemId)
 
     override suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) =
         dao.createItem(name, unit, categoryId, listIds, supermarketIds, clock.now().toEpochMilliseconds())

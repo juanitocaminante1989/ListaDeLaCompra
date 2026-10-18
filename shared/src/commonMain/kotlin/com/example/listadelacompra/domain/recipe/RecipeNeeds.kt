@@ -30,6 +30,17 @@ fun ingredientStatus(itemId: Long, listItems: Map<Long, ShoppingItem>): Ingredie
 fun referenceList(lists: List<ShoppingList>, savedId: Long?): ShoppingList? =
     lists.firstOrNull { it.id == savedId } ?: lists.firstOrNull()
 
+/** How many ingredients of [recipe] are not bought yet in a list whose items are [listItems] (by item id). */
+fun notBoughtCount(recipe: Recipe, listItems: Map<Long, ShoppingItem>): Int =
+    recipe.ingredients.count { ingredientStatus(it.itemId, listItems) != IngredientStatus.BOUGHT }
+
+/**
+ * The list one recipe is compared with: its own ([recipeListId]) if it has one that still exists,
+ * otherwise the [referenceList] shared with the diet.
+ */
+fun recipeList(lists: List<ShoppingList>, recipeListId: Long?, savedId: Long?): ShoppingList? =
+    lists.firstOrNull { it.id == recipeListId } ?: referenceList(lists, savedId)
+
 /** A recipe of the diet that needs an ingredient, and the [dates] it is planned for. */
 data class NeedSource(val recipeId: Long, val recipeName: String, val dates: List<LocalDate>)
 

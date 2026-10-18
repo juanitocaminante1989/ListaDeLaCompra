@@ -49,8 +49,8 @@ import org.koin.compose.viewmodel.koinViewModel
 private val ScreenPadding = 16.dp
 
 /**
- * Every recipe as a gallery, with what is missing for it in the reference list and when it is
- * planned this week; today's next planned recipe leads, larger. The create button of the screen
+ * Every recipe as a gallery, with what is missing for it in its list (its own, or the reference
+ * one while it has none) and when it is planned this week; today's next planned recipe leads, larger. The create button of the screen
  * hosting the tabs ([creating]) opens the recipe editor.
  */
 @Composable

@@ -17,10 +17,14 @@ interface ItemRepository {
     fun getPurchases(itemId: Long): Flow<List<Purchase>>
     /** Every purchase of every item, in no particular order. */
     suspend fun getAllPurchases(): List<Purchase>
+    /** Every purchase of every item, the most recent first, updated as they change. */
+    fun observeAllPurchases(): Flow<List<Purchase>>
     /** Records that [itemId] was bought from the list [listId] at [purchasedAt]. */
     suspend fun addPurchase(itemId: Long, listId: Long, purchasedAt: Long)
     /** Deletes one purchase record; the item and its lists are left as they are. */
     suspend fun deletePurchase(id: Long)
+    /** Deletes every purchase record of [itemId]; the item and its lists are left as they are. */
+    suspend fun deletePurchasesOfItem(itemId: Long)
     /** Creates the item, created now, in each of [listIds] with quantity 1. Returns its id. */
     suspend fun createItem(name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>): Long
     suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>)

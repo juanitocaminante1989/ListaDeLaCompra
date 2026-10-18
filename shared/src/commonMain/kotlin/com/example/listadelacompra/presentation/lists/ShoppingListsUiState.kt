@@ -3,6 +3,7 @@ package com.example.listadelacompra.presentation.lists
 import com.example.listadelacompra.domain.item.boughtItemIds
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.presentation.common.NameDateSort
 
 /** How many pending items the summary of a list shows at most. */
 const val MAX_PENDING_PREVIEW = 5
@@ -20,6 +21,9 @@ data class ShoppingListEntry(
     val isPinned: Boolean = false
 ) {
     val pendingCount: Int get() = itemCount - checkedCount
+
+    /** Whether every item is bought; an empty list isn't complete. */
+    val isComplete: Boolean get() = itemCount > 0 && pendingCount == 0
     val pendingPreview: List<ShoppingItem> get() = pendingItems.take(MAX_PENDING_PREVIEW)
 
     /** The summary opens the sheet of pending items only when it can't show them all, i.e. more than [MAX_PENDING_PREVIEW]. */
@@ -53,7 +57,9 @@ fun shoppingListEntries(
 
 /** What the lists tab shows. */
 data class ShoppingListsUiState(
-    val shoppingLists: List<ShoppingListEntry> = emptyList()
+    /** Every list, already ordered by [sort]. */
+    val shoppingLists: List<ShoppingListEntry> = emptyList(),
+    val sort: NameDateSort = NameDateSort.NEWEST_FIRST
 ) {
     /** Items still to buy across every list. */
     val pendingTotal: Int get() = shoppingLists.sumOf { it.pendingCount }
@@ -70,4 +76,10 @@ data class ShoppingListsUiState(
 
     /** Every list but [featured], in their order. */
     val others: List<ShoppingListEntry> get() = shoppingLists.filter { it != featured }
+
+    /** Lists of [others] with everything bought; they go apart, after the rest, each group in [sort] order. */
+    val completed: List<ShoppingListEntry> get() = others.filter { it.isComplete }
+
+    /** Lists of [others] still to buy, or empty. */
+    val inProgress: List<ShoppingListEntry> get() = others.filterNot { it.isComplete }
 }

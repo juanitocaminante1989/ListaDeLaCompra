@@ -39,7 +39,16 @@ data class SupermarketsUiState(
     /** How many items [selected] sells and doesn't, ignoring the search. */
     val addedCount: Int = 0,
     val notAddedCount: Int = 0
-)
+) {
+    /**
+     * [storeItems] grouped by category name, the groups by name and the items without category
+     * last; each group keeps the items in their order.
+     */
+    val storeGroups: List<Pair<String?, List<StoreItem>>>
+        get() = storeItems.groupBy { it.categoryName }.entries
+            .sortedWith(compareBy<Map.Entry<String?, List<StoreItem>>> { it.key == null }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.key.orEmpty() })
+            .map { it.key to it.value }
+}
 
 /** What the user is looking at in the supermarkets screen: the selected supermarket, whether its added items are shown, and the search typed. */
 private data class StoreView(val selectedId: Long?, val showingAdded: Boolean, val query: String)
@@ -114,8 +123,10 @@ class SupermarketsViewModel(
         viewModelScope.launch { selectedId.value = createSupermarket(name, itemIds) }
     }
 
-    fun update(id: Long, name: String, itemIds: Set<Long>) {
-        viewModelScope.launch { updateSupermarket(id, name, itemIds) }
+    /** Renames the supermarket [id]; the items it sells are left as they are. */
+    fun rename(id: Long, name: String) {
+        val supermarket = uiState.value.supermarkets.firstOrNull { it.id == id } ?: return
+        viewModelScope.launch { updateSupermarket(id, name, supermarket.itemIds) }
     }
 
     /** Deletes the supermarket; its items stay. */

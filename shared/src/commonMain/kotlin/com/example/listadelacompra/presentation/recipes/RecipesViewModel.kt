@@ -4,9 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.model.Recipe
-import com.example.listadelacompra.domain.recipe.IngredientStatus
-import com.example.listadelacompra.domain.recipe.ingredientStatus
-import com.example.listadelacompra.domain.recipe.referenceList
+import com.example.listadelacompra.domain.recipe.notBoughtCount
+import com.example.listadelacompra.domain.recipe.recipeList
 import com.example.listadelacompra.domain.recipe.startOfWeek
 import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
@@ -31,8 +30,9 @@ const val QUICK_RECIPE_MINUTES = 30
 enum class RecipeFilter { ALL, IN_MEAL_PLAN, HAVE_EVERYTHING, QUICK }
 
 /**
- * A recipe with how many of its ingredients are not bought yet in the reference list (null
- * without list) and the days of this week it is planned for.
+ * A recipe with how many of its ingredients are not bought yet in the list it is compared with
+ * (its own, or the reference one while it has none; null when there are no lists) and the days of
+ * this week it is planned for.
  */
 data class RecipeEntry(
     val recipe: Recipe,
@@ -91,19 +91,19 @@ class RecipesViewModel(
     private val searchQuery = MutableStateFlow("")
     private val filter = MutableStateFlow(RecipeFilter.ALL)
 
-    private val referenceItems = combine(getShoppingLists(), getReferenceListId(), getAllShoppingItems()) { lists, savedId, items ->
-        val list = referenceList(lists, savedId) ?: return@combine null
-        items.filter { it.listId == list.id }.associateBy { it.id }
+    /** The lists, the reference one and the items of every list, by list id. */
+    private val listsState = combine(getShoppingLists(), getReferenceListId(), getAllShoppingItems()) { lists, savedId, items ->
+        Triple(lists, savedId, items.groupBy { it.listId }.mapValues { (_, listItems) -> listItems.associateBy { it.id } })
     }
 
-    private val entries = combine(getRecipes(), getMealPlan(clock.today().startOfWeek()), referenceItems) { recipes, plan, itemsInList ->
+    private val entries = combine(getRecipes(), getMealPlan(clock.today().startOfWeek()), listsState) { recipes, plan, (lists, savedId, itemsByList) ->
         val plannedDates = plan.groupBy({ it.recipeId }, { it.date })
         val all = recipes.map { recipe ->
+            // Each recipe is compared with the same list its detail shows.
+            val list = recipeList(lists, recipe.listId, savedId)
             RecipeEntry(
                 recipe = recipe,
-                missingCount = itemsInList?.let { items ->
-                    recipe.ingredients.count { ingredientStatus(it.itemId, items) != IngredientStatus.BOUGHT }
-                },
+                missingCount = list?.let { notBoughtCount(recipe, itemsByList[it.id].orEmpty()) },
                 plannedDates = plannedDates[recipe.id].orEmpty()
             )
         }

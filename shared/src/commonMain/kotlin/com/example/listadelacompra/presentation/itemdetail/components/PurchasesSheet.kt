@@ -62,8 +62,12 @@ fun PurchasesSheet(purchases: List<PurchaseRecord>, onDeleteClick: (PurchaseReco
     }
 }
 
+/**
+ * One purchase record: when and in which list, with the button to delete it. Consecutive rows
+ * form a single card: [index] and [count] give the row's position in it.
+ */
 @Composable
-private fun PurchaseRow(purchase: PurchaseRecord, index: Int, count: Int, onDeleteClick: () -> Unit) {
+fun PurchaseRow(purchase: PurchaseRecord, index: Int, count: Int, onDeleteClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = cardShape(index, count),

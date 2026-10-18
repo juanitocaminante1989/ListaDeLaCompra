@@ -16,10 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,6 +43,8 @@ import com.example.listadelacompra.presentation.common.FiltersButton
 import com.example.listadelacompra.presentation.common.NoFilteredResults
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.SearchField
+import com.example.listadelacompra.presentation.common.NameDateSort
+import com.example.listadelacompra.presentation.common.SortMenuButton
 import com.example.listadelacompra.presentation.common.CategoryFilter
 import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
@@ -57,7 +56,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.SectionLabel
 import com.example.listadelacompra.presentation.items.components.ItemTile
 
@@ -124,7 +122,7 @@ fun AllItemsTab(
                 }
             }
             // By name, items are grouped by category; by date, the order itself is what matters.
-            val byName = uiState.sort == ItemSort.NAME_ASCENDING || uiState.sort == ItemSort.NAME_DESCENDING
+            val byName = uiState.sort == NameDateSort.NAME_ASCENDING || uiState.sort == NameDateSort.NAME_DESCENDING
             val groups = if (byName) {
                 uiState.entries.groupBy { it.categoryName }.entries
                     .sortedWith(compareBy<Map.Entry<String?, List<ItemEntry>>> { it.key == null }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.key.orEmpty() })
@@ -211,7 +209,7 @@ private val ScreenPadding = 20.dp
 private fun ItemsHeader(
     uiState: AllItemsUiState,
     onMenuClick: () -> Unit,
-    onSortChange: (ItemSort) -> Unit,
+    onSortChange: (NameDateSort) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onListFilterChange: (ListFilter) -> Unit,
     onToggleCategory: (CategoryFilter) -> Unit,
@@ -268,61 +266,6 @@ private fun ItemsHeader(
             }
         }
     }
-}
-
-/** Pill showing the current order; tapping it opens the menu to pick another one. */
-@Composable
-private fun SortMenuButton(sort: ItemSort, onSortChange: (ItemSort) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val colors = MaterialTheme.colorScheme
-    Box {
-        Surface(
-            onClick = { expanded = true },
-            shape = HeaderButtonShape,
-            color = colors.surfaceContainerLowest,
-            contentColor = colors.onSurface,
-            modifier = Modifier.height(48.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(Res.string.sort_by))
-                Text(stringResource(sort.shortLabelRes()), style = MaterialTheme.typography.labelLarge)
-            }
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            ItemSort.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.labelRes())) },
-                    onClick = {
-                        onSortChange(option)
-                        expanded = false
-                    },
-                    trailingIcon = if (option == sort) {
-                        { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(20.dp)) }
-                    } else {
-                        null
-                    }
-                )
-            }
-        }
-    }
-}
-
-private fun ItemSort.labelRes() = when (this) {
-    ItemSort.NAME_ASCENDING -> Res.string.sort_name_ascending
-    ItemSort.NAME_DESCENDING -> Res.string.sort_name_descending
-    ItemSort.NEWEST_FIRST -> Res.string.sort_newest_first
-    ItemSort.OLDEST_FIRST -> Res.string.sort_oldest_first
-}
-
-private fun ItemSort.shortLabelRes() = when (this) {
-    ItemSort.NAME_ASCENDING -> Res.string.sort_short_ascending
-    ItemSort.NAME_DESCENDING -> Res.string.sort_short_descending
-    ItemSort.NEWEST_FIRST -> Res.string.sort_short_newest
-    ItemSort.OLDEST_FIRST -> Res.string.sort_short_oldest
 }
 
 /** Single-choice chips: every item, those of one list or those in no list. */

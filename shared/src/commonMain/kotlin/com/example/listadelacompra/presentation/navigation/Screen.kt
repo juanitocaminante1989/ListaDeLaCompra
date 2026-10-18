@@ -18,6 +18,14 @@ sealed interface Screen {
     @Serializable
     data object Settings : Screen
 
+    /** Every item that has been bought, from the settings. */
+    @Serializable
+    data object PurchaseRecords : Screen
+
+    /** The purchase records of one item, to delete them. */
+    @Serializable
+    data class ItemPurchases(val itemId: Long) : Screen
+
     @Serializable
     data class RecipeDetail(val recipeId: Long) : Screen
 

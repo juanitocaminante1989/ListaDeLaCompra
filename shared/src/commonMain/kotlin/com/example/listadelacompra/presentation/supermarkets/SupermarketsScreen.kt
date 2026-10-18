@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -28,6 +29,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,6 +43,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -65,7 +75,6 @@ import org.koin.compose.viewmodel.koinViewModel
 private sealed interface SupermarketDialogState {
     data object None : SupermarketDialogState
     data object Create : SupermarketDialogState
-    data class Edit(val supermarket: Supermarket) : SupermarketDialogState
     data class ConfirmDelete(val supermarket: Supermarket) : SupermarketDialogState
 }
 
@@ -73,7 +82,8 @@ private val ScreenPadding = 16.dp
 
 /**
  * The supermarkets as cards to swipe through; under them, the items the picked one sells (or
- * doesn't), each with the button that adds it to the supermarket or takes it out.
+ * doesn't), grouped by category, each with the button that adds it to the supermarket or takes it
+ * out. The picked supermarket is renamed right there, in place of the header of its items.
  */
 @Composable
 fun SupermarketsTab(
@@ -87,6 +97,8 @@ fun SupermarketsTab(
     val uiState by viewModel.uiState.collectAsState()
     val supermarkets = uiState.supermarkets
     var dialogState by remember { mutableStateOf<SupermarketDialogState>(SupermarketDialogState.None) }
+    // Picking another supermarket leaves the renaming of the previous one.
+    var renaming by remember(uiState.selected?.id) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
 
     // The create button lives in the screen hosting the tabs; it asks this tab to open its sheet.
@@ -153,12 +165,23 @@ fun SupermarketsTab(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 6.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel(stringResource(Res.string.supermarket_items_sold), modifier = Modifier.weight(1f))
-                    StoreMenu(
-                        onEditClick = { dialogState = SupermarketDialogState.Edit(selected) },
-                        onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(selected) }
+                if (renaming) {
+                    RenameField(
+                        initialName = selected.name,
+                        onConfirm = { name ->
+                            viewModel.rename(selected.id, name)
+                            renaming = false
+                        },
+                        onCancel = { renaming = false }
                     )
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionLabel(stringResource(Res.string.supermarket_items_sold), modifier = Modifier.weight(1f))
+                        StoreMenu(
+                            onEditClick = { renaming = true },
+                            onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(selected) }
+                        )
+                    }
                 }
                 SegmentedTabs(
                     labels = listOf(
@@ -190,8 +213,17 @@ fun SupermarketsTab(
                 )
             }
         }
-        items(uiState.storeItems, key = { it.item.id }) { storeItem ->
-            StoreItemRow(storeItem, selected.name, added = uiState.showingAdded) { viewModel.toggleItem(storeItem.item.id) }
+        uiState.storeGroups.forEach { (categoryName, storeItems) ->
+            item(key = "category-$categoryName") {
+                SectionLabel(
+                    text = categoryName ?: stringResource(Res.string.category_none),
+                    trailing = pluralStringResource(Res.plurals.item_count, storeItems.size, storeItems.size),
+                    modifier = Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 18.dp, bottom = 2.dp)
+                )
+            }
+            items(storeItems, key = { it.item.id }) { storeItem ->
+                StoreItemRow(storeItem, selected.name, added = uiState.showingAdded) { viewModel.toggleItem(storeItem.item.id) }
+            }
         }
     }
 
@@ -205,20 +237,6 @@ fun SupermarketsTab(
             categories = uiState.categories,
             onConfirm = { name, itemIds ->
                 viewModel.create(name, itemIds)
-                dialogState = SupermarketDialogState.None
-            },
-            onDismiss = { dialogState = SupermarketDialogState.None }
-        )
-
-        is SupermarketDialogState.Edit -> SupermarketEditor(
-            title = stringResource(Res.string.edit_supermarket_title),
-            confirmLabel = stringResource(Res.string.accept),
-            items = uiState.items,
-            categories = uiState.categories,
-            initialName = state.supermarket.name,
-            initialItemIds = state.supermarket.itemIds,
-            onConfirm = { name, itemIds ->
-                viewModel.update(state.supermarket.id, name, itemIds)
                 dialogState = SupermarketDialogState.None
             },
             onDismiss = { dialogState = SupermarketDialogState.None }
@@ -272,6 +290,49 @@ private fun SupermarketCard(supermarket: Supermarket, selected: Boolean, onClick
     }
 }
 
+/**
+ * The name of the supermarket being renamed, focused and ready to type; [onConfirm] gets it trimmed,
+ * and only when it isn't blank.
+ */
+@Composable
+private fun RenameField(initialName: String, onConfirm: (String) -> Unit, onCancel: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    // The cursor starts at the end, ready to keep typing.
+    var value by remember { mutableStateOf(TextFieldValue(initialName, TextRange(initialName.length))) }
+    val focusRequester = remember { FocusRequester() }
+    val canConfirm = value.text.isNotBlank()
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = { value = it },
+            label = { Text(stringResource(Res.string.supermarket_name_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(value.text.trim()) }),
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = colors.surfaceContainerLowest,
+                unfocusedContainerColor = colors.surfaceContainerLowest
+            ),
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester)
+        )
+        IconButton(onClick = onCancel) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.cancel), tint = colors.onSurfaceVariant)
+        }
+        IconButton(
+            onClick = { onConfirm(value.text.trim()) },
+            enabled = canConfirm,
+            shape = RoundedCornerShape(14.dp),
+            colors = IconButtonDefaults.iconButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+        ) {
+            Icon(Icons.Filled.Check, contentDescription = stringResource(Res.string.save))
+        }
+    }
+}
+
 /** An item and the button that adds it to the supermarket ([added] false) or takes it out. */
 @Composable
 private fun StoreItemRow(storeItem: StoreItem, supermarketName: String, added: Boolean, onToggle: () -> Unit) {
@@ -285,14 +346,8 @@ private fun StoreItemRow(storeItem: StoreItem, supermarketName: String, added: B
                 .heightIn(min = 60.dp)
                 .padding(start = 4.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                Text(
-                    storeItem.categoryName ?: stringResource(Res.string.category_none),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant
-                )
-            }
+            // The category is the header of the group, so the row only needs the name.
+            Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             IconButton(
                 onClick = onToggle,
                 shape = RoundedCornerShape(14.dp),
@@ -317,7 +372,7 @@ private fun StoreItemRow(storeItem: StoreItem, supermarketName: String, added: B
     }
 }
 
-/** ⋮ with the actions on the selected supermarket: edit it (name and items at once) or delete it. */
+/** ⋮ with the actions on the selected supermarket: rename it or delete it. */
 @Composable
 private fun StoreMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }

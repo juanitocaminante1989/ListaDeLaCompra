@@ -80,4 +80,32 @@ class RecipeNeedsTest {
         assertEquals(1L, referenceList(lists, savedId = null)?.id)
         assertNull(referenceList(emptyList(), savedId = 2))
     }
+
+    @Test
+    fun `what a recipe is missing counts every ingredient not bought in its list`() {
+        val omelette = Recipe(id = 11, name = "Tortilla", ingredients = listOf(carrot, lentils, eggs))
+        val listItems = listOf(
+            ShoppingItem(id = 1, listId = 5, name = "Zanahoria", quantity = 2, isChecked = true),
+            ShoppingItem(id = 2, listId = 5, name = "Lentejas", quantity = 400)
+        ).associateBy { it.id }
+
+        // Lentils are in the list but not bought, eggs aren't in it.
+        assertEquals(2, notBoughtCount(omelette, listItems))
+        assertEquals(3, notBoughtCount(omelette, emptyMap()))
+    }
+
+    @Test
+    fun `a recipe is compared with its own list, else with the shared reference list`() {
+        val lists = listOf(
+            ShoppingList(id = 1, name = "Semana", createdAt = 3),
+            ShoppingList(id = 2, name = "Lentejas", createdAt = 2),
+            ShoppingList(id = 3, name = "Paella", createdAt = 1)
+        )
+
+        assertEquals(2L, recipeList(lists, recipeListId = 2, savedId = 1)?.id)
+        assertEquals(3L, recipeList(lists, recipeListId = 3, savedId = 1)?.id)
+        assertEquals(1L, recipeList(lists, recipeListId = null, savedId = 1)?.id)
+        // Its list was deleted: back to the shared one.
+        assertEquals(1L, recipeList(lists, recipeListId = 9, savedId = 1)?.id)
+    }
 }

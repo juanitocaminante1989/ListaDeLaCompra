@@ -9,6 +9,9 @@ import com.example.listadelacompra.domain.usecase.list.GetPinnedListIdUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.SetPinnedListIdUseCase
+import com.example.listadelacompra.presentation.common.NameDateSort
+import com.example.listadelacompra.presentation.common.comparator
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,8 +19,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * State and actions of the lists tab: every list with its progress, and creating, renaming,
- * pinning and deleting them.
+ * State and actions of the lists tab: every list with its progress, in the order the user picked,
+ * and creating, renaming, pinning and deleting them.
  */
 class ShoppingListsViewModel(
     getShoppingLists: GetShoppingListsUseCase,
@@ -29,13 +32,22 @@ class ShoppingListsViewModel(
     private val deleteShoppingList: DeleteShoppingListUseCase
 ) : ViewModel() {
 
+    // The lists come newest first from the DAO, so that is where the order starts.
+    private val sort = MutableStateFlow(NameDateSort.NEWEST_FIRST)
+
     val uiState: StateFlow<ShoppingListsUiState> = combine(
         getShoppingLists(),
         getAllShoppingItems(),
-        getPinnedListId()
-    ) { lists, items, pinnedId ->
-        ShoppingListsUiState(shoppingLists = shoppingListEntries(lists, items, pinnedId))
+        getPinnedListId(),
+        sort
+    ) { lists, items, pinnedId, order ->
+        val sorted = lists.sortedWith(order.comparator({ it.name }, { it.createdAt }, { it.id }))
+        ShoppingListsUiState(shoppingLists = shoppingListEntries(sorted, items, pinnedId), sort = order)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListsUiState())
+
+    fun onSortChange(sort: NameDateSort) {
+        this.sort.value = sort
+    }
 
     fun createList(name: String, onCreated: (Long) -> Unit) {
         viewModelScope.launch {
