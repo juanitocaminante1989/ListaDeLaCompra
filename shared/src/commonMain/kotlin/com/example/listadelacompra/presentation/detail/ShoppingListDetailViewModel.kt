@@ -165,6 +165,7 @@ class ShoppingListDetailViewModel(
             viewMode = mode,
             totalCount = items.size,
             checkedCount = items.count { it.isChecked },
+            pendingItems = items.filter { !it.isChecked }.sortedWith(comparator),
             supermarkets = supermarkets
         )
     }.onEach { state ->

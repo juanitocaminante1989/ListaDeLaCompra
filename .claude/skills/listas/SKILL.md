@@ -51,6 +51,12 @@ abren al buscar y se cierran al limpiar, sugerencias de elementos del catálogo 
 lista, crear categoría o supermercado desde la hoja del elemento, marcar todo/desmarcar todo.
 Pulsar un elemento abre `Screen.ItemDetail(listId, itemId)`.
 
+**Compartir** (menú ⋮, "Compartir pendientes"): texto plano con el nombre de la lista y una línea
+por elemento **pendiente** (`uiState.pendingItems`: todos los no comprados por nombre, **sin**
+aplicar búsqueda ni filtros). Desactivado si no queda nada. Texto en
+`S/presentation/common/ShareText.kt` (`shoppingListShareText`), hoja del sistema con
+`rememberTextSharer()` (expect, `TextSharer.kt`).
+
 ## Reglas
 
 - Borrar una lista: se van sus `list_items` y su vínculo `recipe_lists`; los **elementos se

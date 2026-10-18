@@ -55,6 +55,13 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 - Borrar receta: se van ingredientes, vínculo con su lista y entradas de dieta; **la lista y los
   elementos se conservan**.
 
+## Compartir
+
+Botón de compartir en la cabecera del detalle: texto plano con nombre, minutos (si hay), **todos**
+los ingredientes con su cantidad (comprados o no) y los pasos numerados de `cookingSteps`.
+`recipeShareText` en `S/presentation/common/ShareText.kt`; hoja del sistema con
+`rememberTextSharer()`.
+
 ## Pasos de cocina
 
 `cookingSteps` divide el texto (quita numeración/viñetas, admite "1. … 2. …" en una línea) y

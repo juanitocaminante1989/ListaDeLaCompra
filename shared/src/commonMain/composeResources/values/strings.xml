@@ -176,6 +176,8 @@
     <string name="hide_filters">Ocultar filtros</string>
 
     <string name="more_options">Más opciones</string>
+    <string name="share_list">Compartir pendientes</string>
+    <string name="share_recipe">Compartir receta</string>
     <string name="modify">Modificar</string>
     <string name="eliminate">Eliminar</string>
     <string name="item_detail_units">Unidades</string>

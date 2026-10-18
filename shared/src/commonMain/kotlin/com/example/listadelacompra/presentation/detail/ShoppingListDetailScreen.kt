@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
@@ -52,11 +53,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +84,9 @@ import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
+import com.example.listadelacompra.presentation.common.rememberTextSharer
+import com.example.listadelacompra.presentation.common.shoppingListShareText
+import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.detail.components.ShoppingItemRow
 import com.example.listadelacompra.presentation.supermarkets.components.SupermarketEditor
@@ -114,6 +121,8 @@ fun ShoppingListDetailScreen(
     var dialogState by remember { mutableStateOf<ItemDialogState>(ItemDialogState.None) }
     val colors = MaterialTheme.colorScheme
     val categoryNames = remember(uiState.categories) { uiState.categories.associate { it.id to it.name } }
+    val shareText = rememberTextSharer()
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         containerColor = colors.background,
@@ -147,7 +156,17 @@ fun ShoppingListDetailScreen(
                 onToggleSupermarket = viewModel::toggleSupermarketFilter,
                 onClearSupermarkets = viewModel::clearSupermarketFilter,
                 onToggleFilters = viewModel::toggleFiltersVisible,
-                onToggleAllCategories = viewModel::toggleAllCategoriesExpanded
+                onToggleAllCategories = viewModel::toggleAllCategoriesExpanded,
+                // Only what is still to buy is shared, whatever the search and filters show.
+                onShare = {
+                    scope.launch {
+                        shareText(
+                            shoppingListShareText(listName, uiState.pendingItems) { unit, quantity ->
+                                getPluralString(unit.quantityPluralsRes(), quantity, quantity)
+                            }
+                        )
+                    }
+                }
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 24.dp),
@@ -416,7 +435,8 @@ private fun DetailHeader(
     onToggleSupermarket: (SupermarketFilter) -> Unit,
     onClearSupermarkets: () -> Unit,
     onToggleFilters: () -> Unit,
-    onToggleAllCategories: () -> Unit
+    onToggleAllCategories: () -> Unit,
+    onShare: () -> Unit
 ) {
     // Filtering by category or supermarket only makes sense when the items span more than one;
     // without either, there is nothing behind the filters button.
@@ -447,7 +467,7 @@ private fun DetailHeader(
             if (hasMoreFilters) {
                 FiltersButton(uiState.filtersVisible, uiState.activeFilterCount, onToggleFilters)
             }
-            ViewOptionsMenu(uiState, onToggleSort, onToggleView)
+            ViewOptionsMenu(uiState, onToggleSort, onToggleView, onShare)
         }
 
         if (uiState.totalCount > 0) {
@@ -496,9 +516,9 @@ private fun DetailHeader(
     }
 }
 
-/** The ⋮ of the header: how the list is grouped and in which order. */
+/** The ⋮ of the header: how the list is grouped and in which order, and sharing what is left to buy. */
 @Composable
-private fun ViewOptionsMenu(uiState: ShoppingListDetailUiState, onToggleSort: () -> Unit, onToggleView: () -> Unit) {
+private fun ViewOptionsMenu(uiState: ShoppingListDetailUiState, onToggleSort: () -> Unit, onToggleView: () -> Unit, onShare: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }, colors = headerButtonColors(), shape = HeaderButtonShape) {
@@ -521,6 +541,16 @@ private fun ViewOptionsMenu(uiState: ShoppingListDetailUiState, onToggleSort: ()
                 onClick = {
                     expanded = false
                     onToggleSort()
+                }
+            )
+            // With nothing left to buy there is nothing to share.
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.share_list)) },
+                leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                enabled = uiState.pendingItems.isNotEmpty(),
+                onClick = {
+                    expanded = false
+                    onShare()
                 }
             )
         }

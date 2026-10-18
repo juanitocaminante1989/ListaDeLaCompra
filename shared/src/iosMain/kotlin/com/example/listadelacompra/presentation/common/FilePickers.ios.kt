@@ -148,7 +148,7 @@ private fun present(picker: UIDocumentPickerViewController, delegate: DocumentPi
 
 /** The controller on top of the key window, so the picker shows over whatever is presented. */
 @Suppress("DEPRECATION")
-private fun topViewController(): UIViewController? {
+internal fun topViewController(): UIViewController? {
     var controller = UIApplication.sharedApplication.keyWindow?.rootViewController
     while (controller?.presentedViewController != null) {
         controller = controller.presentedViewController

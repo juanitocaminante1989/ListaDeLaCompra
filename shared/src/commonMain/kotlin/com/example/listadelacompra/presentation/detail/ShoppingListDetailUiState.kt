@@ -62,6 +62,8 @@ data class ShoppingListDetailUiState(
     /** Counts over the whole list, ignoring [searchQuery] and the filters. */
     val totalCount: Int = 0,
     val checkedCount: Int = 0,
+    /** Every item of the list still to buy, by name, ignoring [searchQuery] and the filters; what is shared. */
+    val pendingItems: List<ShoppingItem> = emptyList(),
     /** Existing items not in this list, offered when adding an item. */
     val suggestions: List<Item> = emptyList(),
     /** Every item, sorted by name, offered when creating a supermarket. */
