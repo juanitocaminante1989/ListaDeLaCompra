@@ -1,0 +1,73 @@
+---
+name: elementos
+description: Trabajo con los elementos/productos de la app - el catálogo de la pestaña Elementos, el detalle de un elemento, su pertenencia a listas (ShoppingItem), el estado comprado compartido entre listas, el historial de compras (purchases), la pantalla de registros de compra y la previsión de próxima compra. Úsala al crear, cambiar, depurar o testear cualquier cosa de elementos o compras.
+---
+
+# Elementos
+
+Idea central: **elemento ≠ elemento-en-una-lista**.
+
+| Modelo | Qué es |
+|--------|--------|
+| `Item` | El producto del catálogo, una sola vez: `name`, `unit` (`ItemUnit`: `UNITS/GRAMS/KILOGRAMS/PACKS`), `categoryId?`, `createdAt`, `listIds`, `supermarketIds`. |
+| `ShoppingItem` | Ese elemento dentro de **una** lista: lo de `Item` + `listId`, `quantity` (entero), `isChecked`. Su `id` es el del `Item`. Tabla `list_items`. |
+| `Purchase` | Cada vez que el elemento pasó de no comprado a comprado (`itemId`, `listId?`, `purchasedAt` epoch millis). |
+
+Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
+
+## Mapa de ficheros
+
+| Qué | Fichero |
+|-----|---------|
+| Modelos | `S/domain/model/Item.kt`, `ShoppingItem.kt`, `ItemUnit.kt`, `Purchase.kt` |
+| Repositorios | `S/domain/repository/ItemRepository.kt` (catálogo + compras), `ShoppingItemRepository.kt` (pertenencia a listas) → `S/data/repository/ItemRepositoryImpl.kt`, `ShoppingItemRepositoryImpl.kt` |
+| DAO | `S/data/local/dao/ShoppingItemDao.kt` (items, list_items, supermarket_items y purchases) |
+| Reglas puras | `S/domain/item/SharedBoughtState.kt` (`withSharedBoughtState`, `boughtItemIds`) |
+| Casos de uso | `S/domain/usecase/item/` (ver tabla abajo) |
+| Pestaña Elementos | `S/presentation/items/AllItemsScreen.kt`, `AllItemsViewModel.kt`, `components/ItemTile.kt` |
+| Detalle de elemento | `S/presentation/itemdetail/` (`ItemDetailScreen/ViewModel/UiState`, `ItemForecast.kt`, `PurchaseDateFormat.kt`, `components/PurchasesSheet.kt` con `PurchaseRow` reutilizable) |
+| Registros de compra (desde Ajustes) | `S/presentation/purchases/` (`PurchaseRecordsScreen/ViewModel`, `ItemPurchasesScreen/ViewModel`) |
+| Hoja de crear/editar | `S/presentation/detail/components/ItemSheet.kt` (`ItemInput`), `ItemUnitDisplay.kt` (`labelRes`, `quantityPluralsRes`) |
+| Orden compartido | `S/presentation/common/NameDateSort.kt` (`NameDateSort`, `comparator`, `SortMenuButton`) |
+| Tests | `shared/src/commonTest/.../domain/usecase/ShoppingItemUseCasesTest.kt`, `.../presentation/items/AllItemsViewModelTest.kt`, `.../presentation/purchases/PurchaseRecordsViewModelTest.kt`, `.../presentation/itemdetail/*Test.kt`, fake `InMemoryItems` (implementa `ItemRepository` **y** `ShoppingItemRepository`) |
+
+## Reglas de negocio (no romper)
+
+- **Comprado es del elemento, no de la lista.** `ToggleShoppingItemCheckedUseCase`: al marcar se
+  registra `Purchase` **solo** si no estaba comprado en ninguna lista; al desmarcar se desmarca en
+  **todas** (`setUnboughtInAllLists`). El historial **no** se borra al desmarcar. Las lecturas
+  aplican `withSharedBoughtState` (`GetShoppingItemsUseCase`, `GetAllShoppingItemsUseCase`).
+- `AddShoppingItemUseCase`: reutiliza la sugerencia elegida, o un elemento con el mismo nombre
+  (sin mayúsculas) que no esté ya en la lista; si no, crea uno. En transacción.
+- `SetItemListsUseCase`: deja el elemento en **exactamente** esas listas (entra con 1, pendiente).
+- `AddItemsToListUseCase`: ignora cantidades ≤ 0 y no toca los que ya están.
+- `UpdateShoppingItemUseCase`: nombre/unidad/categoría son globales; la cantidad es de esa lista.
+- `DeleteItemUseCase` borra de todas partes (listas, supermercados, recetas, historial).
+- Compras: `GetItemPurchasesUseCase` (de un elemento, recientes primero),
+  `GetAllPurchasesUseCase` (todas, Flow), `DeletePurchaseUseCase` (una),
+  `DeleteItemPurchasesUseCase` (todas las de un elemento).
+- Previsión/recordatorio: `purchaseReminders` (`S/domain/reminder/PurchaseReminders.kt`) con las
+  últimas N compras; `GetItemReminderUseCase` funciona aunque las notificaciones estén apagadas.
+- Cantidades son `Int`: medio kilo se expresa en `GRAMS`.
+
+## Pestaña Elementos
+
+Búsqueda, filtros (lista, categoría, supermercado; ver skill `categorias`/`supermercados`),
+orden `NameDateSort` (por nombre agrupa por categoría; por fecha no agrupa). En `ItemTile`, un
+elemento que está en alguna lista muestra la **etiqueta "En lista"** (`Tag`, no pulsable); si no
+está en ninguna, un botón "+" para añadirlo a una lista.
+
+## Cambios habituales
+
+- Método nuevo en `ItemRepository`/`ShoppingItemRepository` ⇒ implementarlo también en
+  `InMemoryItems` y en el `FakeItemRepository` de `TakeDueRemindersUseCaseTest.kt`, o los tests no
+  compilan.
+- Escrituras múltiples ⇒ `TransactionRunner` en el caso de uso.
+- Nueva pantalla con argumentos (p. ej. `itemId`) ⇒ `Screen.kt` + `AppNavHost.kt` + `viewModel { (itemId: Long) -> … }` con parámetros **nombrados** en `ViewModelModule`.
+
+## Verificar
+
+```bash
+./gradlew :shared:testAndroidHostTest --tests "*ShoppingItem*" --tests "*AllItems*" --tests "*Purchase*"
+./gradlew :app:assembleDebug
+```
