@@ -48,10 +48,18 @@ class ShoppingListsUiStateTest {
     }
 
     @Test
-    fun `pending items are added up across lists`() {
-        val state = ShoppingListsUiState(listOf(entry(1, pending = 3), entry(2, pending = 0, checked = 1), entry(3, pending = 5)))
+    fun `pending items are added up across lists, counting once an item in several lists`() {
+        val lists = (1L..3L).map { ShoppingList(id = it, name = "Lista $it", createdAt = 0) }
+        val items = listOf(
+            ShoppingItem(id = 10, listId = 1, name = "Leche", quantity = 1),
+            ShoppingItem(id = 11, listId = 1, name = "Pan", quantity = 1),
+            ShoppingItem(id = 12, listId = 2, name = "Sal", quantity = 1, isChecked = true),
+            ShoppingItem(id = 10, listId = 3, name = "Leche", quantity = 2),
+            ShoppingItem(id = 13, listId = 3, name = "Huevos", quantity = 6)
+        )
+        val state = ShoppingListsUiState(shoppingListEntries(lists, items))
 
-        assertEquals(8, state.pendingTotal)
+        assertEquals(3, state.pendingTotal)
         assertEquals(2, state.listsWithPending)
     }
 
