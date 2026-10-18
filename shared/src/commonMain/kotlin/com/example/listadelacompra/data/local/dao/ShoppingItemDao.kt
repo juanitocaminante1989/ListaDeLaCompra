@@ -22,17 +22,17 @@ abstract class ShoppingItemDao {
 
     @Query(
         "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId, i.createdAt " +
-            "FROM list_items li INNER JOIN items i ON i.id = li.itemId WHERE li.listId = :listId ORDER BY i.id ASC"
+            "FROM list_items li INNER JOIN products i ON i.id = li.itemId WHERE li.listId = :listId ORDER BY i.id ASC"
     )
     abstract fun getForList(listId: Long): Flow<List<ShoppingItemRow>>
 
     @Query(
         "SELECT i.id, li.listId, i.name, li.quantity, i.unit, li.isChecked, i.categoryId, i.createdAt " +
-            "FROM list_items li INNER JOIN items i ON i.id = li.itemId ORDER BY i.id ASC"
+            "FROM list_items li INNER JOIN products i ON i.id = li.itemId ORDER BY i.id ASC"
     )
     abstract fun getAllInLists(): Flow<List<ShoppingItemRow>>
 
-    @Query("SELECT * FROM items ORDER BY id ASC")
+    @Query("SELECT * FROM products ORDER BY id ASC")
     abstract fun getItems(): Flow<List<ItemEntity>>
 
     @Query("SELECT * FROM list_items")
@@ -50,7 +50,7 @@ abstract class ShoppingItemDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertSupermarketItem(supermarketItem: SupermarketItemEntity)
 
-    @Query("UPDATE items SET name = :name, unit = :unit, categoryId = :categoryId WHERE id = :id")
+    @Query("UPDATE products SET name = :name, unit = :unit, categoryId = :categoryId WHERE id = :id")
     abstract suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?)
 
     @Query("UPDATE list_items SET quantity = :quantity WHERE listId = :listId AND itemId = :itemId")
@@ -68,10 +68,10 @@ abstract class ShoppingItemDao {
     @Query("SELECT * FROM list_items WHERE listId = :listId")
     abstract suspend fun getListItemsOf(listId: Long): List<ListItemEntity>
 
-    @Query("UPDATE items SET unit = :unit WHERE id = :id")
+    @Query("UPDATE products SET unit = :unit WHERE id = :id")
     abstract suspend fun updateItemUnit(id: Long, unit: ItemUnit)
 
-    @Query("SELECT id FROM items WHERE name = :name COLLATE NOCASE ORDER BY id ASC")
+    @Query("SELECT id FROM products WHERE name = :name COLLATE NOCASE ORDER BY id ASC")
     abstract suspend fun findIdsByName(name: String): List<Long>
 
     @Query("SELECT * FROM purchases WHERE itemId = :itemId ORDER BY purchasedAt DESC, id DESC")
@@ -95,7 +95,7 @@ abstract class ShoppingItemDao {
     @Query("DELETE FROM list_items WHERE listId = :listId AND itemId = :itemId")
     abstract suspend fun removeFromList(listId: Long, itemId: Long)
 
-    @Query("DELETE FROM items WHERE id = :id")
+    @Query("DELETE FROM products WHERE id = :id")
     abstract suspend fun deleteItem(id: Long)
 
     @Query("SELECT listId FROM list_items WHERE itemId = :itemId")

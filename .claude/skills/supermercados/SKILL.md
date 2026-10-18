@@ -5,7 +5,7 @@ description: Trabajo en la sección de supermercados de la app (dónde se compra
 
 # Supermercados
 
-Un supermercado es un nombre y el conjunto de elementos que vende (relación N:M con `items`).
+Un supermercado es un nombre y el conjunto de elementos que vende (relación N:M con `products`).
 Se gestiona en la sección **Supermercados** de la pestaña Elementos (`ItemSectionTabs`:
 Elementos | Categorías | Supermercados), y sus nombres aparecen como etiquetas y filtros en el
 detalle de lista y en la pestaña de elementos.

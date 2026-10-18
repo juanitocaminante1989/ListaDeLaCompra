@@ -23,7 +23,7 @@ abstract class RecipeDao {
 
     @Query(
         "SELECT ri.recipeId, ri.itemId, i.name, ri.quantity, i.unit, i.categoryId " +
-            "FROM recipe_ingredients ri INNER JOIN items i ON i.id = ri.itemId ORDER BY i.name COLLATE NOCASE ASC"
+            "FROM recipe_ingredients ri INNER JOIN products i ON i.id = ri.itemId ORDER BY i.name COLLATE NOCASE ASC"
     )
     abstract fun getIngredients(): Flow<List<RecipeIngredientRow>>
 

@@ -171,3 +171,15 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
         connection.execSQL("CREATE INDEX IF NOT EXISTS `index_recipe_lists_listId` ON `recipe_lists` (`listId`)")
     }
 }
+
+/**
+ * v10 -> v11: the `items` table is renamed to `products`. SQLite rewrites the foreign keys of the
+ * tables that point to it; the index keeps its old name, so it is recreated under the new one.
+ */
+val MIGRATION_10_11 = object : Migration(10, 11) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `items` RENAME TO `products`")
+        connection.execSQL("DROP INDEX IF EXISTS `index_items_categoryId`")
+        connection.execSQL("CREATE INDEX IF NOT EXISTS `index_products_categoryId` ON `products` (`categoryId`)")
+    }
+}

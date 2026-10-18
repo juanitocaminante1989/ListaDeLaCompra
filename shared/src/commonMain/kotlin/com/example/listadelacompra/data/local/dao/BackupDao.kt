@@ -45,7 +45,7 @@ abstract class BackupDao {
     @Query("SELECT * FROM categories ORDER BY id ASC")
     abstract suspend fun getCategories(): List<CategoryEntity>
 
-    @Query("SELECT * FROM items ORDER BY id ASC")
+    @Query("SELECT * FROM products ORDER BY id ASC")
     abstract suspend fun getItems(): List<ItemEntity>
 
     @Query("SELECT * FROM list_items")
@@ -138,7 +138,7 @@ abstract class BackupDao {
     /** Purchases and the cross tables can't exist without the rows these point to. */
     @Query(
         "SELECT NOT EXISTS (SELECT 1 FROM shopping_lists) AND NOT EXISTS (SELECT 1 FROM categories) " +
-            "AND NOT EXISTS (SELECT 1 FROM items) AND NOT EXISTS (SELECT 1 FROM supermarkets) " +
+            "AND NOT EXISTS (SELECT 1 FROM products) AND NOT EXISTS (SELECT 1 FROM supermarkets) " +
             "AND NOT EXISTS (SELECT 1 FROM recipes)"
     )
     abstract suspend fun isEmpty(): Boolean
@@ -173,7 +173,7 @@ abstract class BackupDao {
     @Query("DELETE FROM supermarkets")
     abstract suspend fun deleteSupermarkets()
 
-    @Query("DELETE FROM items")
+    @Query("DELETE FROM products")
     abstract suspend fun deleteItems()
 
     @Query("DELETE FROM categories")

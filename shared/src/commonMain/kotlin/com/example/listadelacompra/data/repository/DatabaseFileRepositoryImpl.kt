@@ -74,7 +74,7 @@ class DatabaseFileRepositoryImpl(
         val TABLES = listOf(
             "shopping_lists",
             "categories",
-            "items",
+            "products",
             "list_items",
             "supermarkets",
             "supermarket_items",
