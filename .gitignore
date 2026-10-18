@@ -14,3 +14,6 @@
 .cxx
 local.properties
 .kotlin
+.claude/worktrees/
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
