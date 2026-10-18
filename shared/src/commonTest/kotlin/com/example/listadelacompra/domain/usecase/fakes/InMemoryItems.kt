@@ -2,6 +2,7 @@ package com.example.listadelacompra.domain.usecase.fakes
 
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.repository.ItemRepository
@@ -113,7 +114,13 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
     }
 
     override suspend fun updateItem(id: Long, name: String, unit: ItemUnit, categoryId: Long?, listIds: Set<Long>, supermarketIds: Set<Long>) {
-        replace(id) { it.copy(name = name, unit = unit, categoryId = categoryId, supermarketIds = supermarketIds) }
+        // As in the database, the product of a supermarket goes with the item's link to it.
+        replace(id) {
+            it.copy(
+                name = name, unit = unit, categoryId = categoryId, supermarketIds = supermarketIds,
+                supermarketNutrition = it.supermarketNutrition.filterKeys { key -> key in supermarketIds }
+            )
+        }
         lists.forEach { (listId, list) -> if (listId !in listIds) list.remove(id) }
         listIds.forEach { listId -> lists.getOrPut(listId) { mutableMapOf() }.getOrPut(id) { ListEntry(1) } }
         changed()
@@ -123,6 +130,15 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
         replace(id) { it.copy(name = name, unit = unit, categoryId = categoryId) }
 
     override suspend fun setItemUnit(id: Long, unit: ItemUnit) = replace(id) { it.copy(unit = unit) }
+
+    override suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?) = replace(id) { item ->
+        when {
+            supermarketId == null -> item.copy(nutrition = product)
+            supermarketId !in item.supermarketIds -> item
+            product == null -> item.copy(supermarketNutrition = item.supermarketNutrition - supermarketId)
+            else -> item.copy(supermarketNutrition = item.supermarketNutrition + (supermarketId to product))
+        }
+    }
 
     override suspend fun deleteItem(id: Long) {
         items.removeAll { it.id == id }

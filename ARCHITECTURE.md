@@ -7,7 +7,7 @@ Sigue **MVVM + Clean Architecture**, con tres capas en `shared/src/commonMain`:
 
 ```
 presentation  ──►  domain  ◄──  data
- (Compose, ViewModels)  (modelos, casos de uso, interfaces)  (Room, DataStore)
+ (Compose, ViewModels)  (modelos, casos de uso, interfaces)  (Room, DataStore, Ktor)
 ```
 
 ## Reglas de dependencia
@@ -34,6 +34,9 @@ presentation  ──►  domain  ◄──  data
 - **Composables → reciben estado y lambdas.** Solo la pantalla raíz obtiene su ViewModel; los
   hijos nunca lo reciben.
 - **La hora** se inyecta como `kotlin.time.Clock`; nadie lee `Clock.System` salvo la DI.
+- **Red → `data/remote`**: la única fuente remota es Open Food Facts (`OpenFoodFactsApi`, con
+  Ktor; el `HttpClient` está en `di/NetworkModule`). Solo se consulta cuando el usuario lo pide, y
+  lo elegido se guarda en Room, así que la app sigue funcionando sin conexión.
 
 ## Casos de uso "pasarela"
 

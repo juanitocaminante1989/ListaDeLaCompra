@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
+import com.example.listadelacompra.data.local.entity.NutritionColumns
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.ShoppingItemRow
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
@@ -70,6 +71,48 @@ abstract class ShoppingItemDao {
 
     @Query("UPDATE products SET unit = :unit WHERE id = :id")
     abstract suspend fun updateItemUnit(id: Long, unit: ItemUnit)
+
+    @Query(
+        "UPDATE products SET offCode = :offCode, offName = :offName, offBrand = :offBrand, " +
+            "energyKcal = :energyKcal, fat = :fat, saturatedFat = :saturatedFat, carbohydrates = :carbohydrates, " +
+            "sugars = :sugars, fiber = :fiber, proteins = :proteins, salt = :salt WHERE id = :id"
+    )
+    protected abstract suspend fun updateNutritionColumns(
+        id: Long, offCode: String?, offName: String?, offBrand: String?, energyKcal: Double?, fat: Double?,
+        saturatedFat: Double?, carbohydrates: Double?, sugars: Double?, fiber: Double?, proteins: Double?, salt: Double?
+    )
+
+    @Query(
+        "UPDATE supermarket_items SET offCode = :offCode, offName = :offName, offBrand = :offBrand, " +
+            "energyKcal = :energyKcal, fat = :fat, saturatedFat = :saturatedFat, carbohydrates = :carbohydrates, " +
+            "sugars = :sugars, fiber = :fiber, proteins = :proteins, salt = :salt " +
+            "WHERE itemId = :itemId AND supermarketId = :supermarketId"
+    )
+    protected abstract suspend fun updateSupermarketNutritionColumns(
+        itemId: Long, supermarketId: Long, offCode: String?, offName: String?, offBrand: String?, energyKcal: Double?,
+        fat: Double?, saturatedFat: Double?, carbohydrates: Double?, sugars: Double?, fiber: Double?, proteins: Double?,
+        salt: Double?
+    )
+
+    /**
+     * Sets the Open Food Facts columns of the item [id], its general ones when [supermarketId] is
+     * null or those of the item in that supermarket (nothing if it isn't sold there); null
+     * [nutrition] empties them all.
+     */
+    suspend fun updateNutrition(id: Long, supermarketId: Long?, nutrition: NutritionColumns?) {
+        val n = nutrition ?: NutritionColumns()
+        if (supermarketId == null) {
+            updateNutritionColumns(
+                id, n.offCode, n.offName, n.offBrand, n.energyKcal, n.fat,
+                n.saturatedFat, n.carbohydrates, n.sugars, n.fiber, n.proteins, n.salt
+            )
+        } else {
+            updateSupermarketNutritionColumns(
+                id, supermarketId, n.offCode, n.offName, n.offBrand, n.energyKcal, n.fat,
+                n.saturatedFat, n.carbohydrates, n.sugars, n.fiber, n.proteins, n.salt
+            )
+        }
+    }
 
     @Query("SELECT id FROM products WHERE name = :name COLLATE NOCASE ORDER BY id ASC")
     abstract suspend fun findIdsByName(name: String): List<Long>

@@ -1,6 +1,7 @@
 package com.example.listadelacompra.presentation.itemdetail
 
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.ShoppingItem
 
 /** A time the item was bought; [listName] is null when that list was deleted. */
@@ -19,8 +20,37 @@ data class ListMembership(
 )
 
 /**
- * What the item detail shows: the item as it is in the list, its lists, purchases and when it is
- * due again.
+ * Where the item can have nutrition values: in general ([supermarketId] null) or in one of the
+ * supermarkets where it is sold, called [supermarketName]. [product] is null when not linked there.
+ */
+data class NutritionSource(
+    val supermarketId: Long?,
+    val supermarketName: String?,
+    val product: NutritionProduct?
+)
+
+/**
+ * A product found in Open Food Facts and the supermarket of the item that, by Open Food Facts'
+ * shops, sells it ([suggestedSupermarketId]; null when none or unclear).
+ */
+data class NutritionSearchResult(
+    val product: NutritionProduct,
+    val suggestedSupermarketId: Long?
+)
+
+/**
+ * A search of Open Food Facts from the item detail. [results] is null until a search ends, and
+ * [failed] tells that the last one couldn't be done (usually, no connection).
+ */
+data class NutritionSearchState(
+    val isSearching: Boolean = false,
+    val results: List<NutritionSearchResult>? = null,
+    val failed: Boolean = false
+)
+
+/**
+ * What the item detail shows: the item as it is in the list, its lists, purchases, when it is
+ * due again and its nutrition values.
  */
 data class ItemDetailUiState(
     /** False until the data is first read, so a missing [item] isn't taken for a removed one. */
@@ -41,7 +71,9 @@ data class ItemDetailUiState(
     /** Every list, in their order, with whether the item is in it. */
     val lists: List<ListMembership> = emptyList(),
     /** Offered when editing the item. */
-    val categories: List<Category> = emptyList()
+    val categories: List<Category> = emptyList(),
+    /** In general first, then each supermarket where the item is sold, by name. */
+    val nutritionSources: List<NutritionSource> = listOf(NutritionSource(null, null, null))
 ) {
     val lastPurchase: PurchaseRecord?
         get() = purchases.firstOrNull()

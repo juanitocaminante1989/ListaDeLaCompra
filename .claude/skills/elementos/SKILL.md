@@ -9,7 +9,7 @@ Idea central: **elemento ≠ elemento-en-una-lista**.
 
 | Modelo | Qué es |
 |--------|--------|
-| `Item` | El producto del catálogo, una sola vez: `name`, `unit` (`ItemUnit`: `UNITS/GRAMS/KILOGRAMS/PACKS`), `categoryId?`, `createdAt`, `listIds`, `supermarketIds`. |
+| `Item` | El producto del catálogo, una sola vez: `name`, `unit` (`ItemUnit`: `UNITS/GRAMS/KILOGRAMS/PACKS`), `categoryId?`, `createdAt`, `listIds`, `supermarketIds`, `nutrition?` (producto general de Open Food Facts) y `supermarketNutrition` (producto en cada uno de sus supermercados, por id). |
 | `ShoppingItem` | Ese elemento dentro de **una** lista: lo de `Item` + `listId`, `quantity` (entero), `isChecked`. Su `id` es el del `Item`. Tabla `list_items`. |
 | `Purchase` | Cada vez que el elemento pasó de no comprado a comprado (`itemId`, `listId?`, `purchasedAt` epoch millis). |
 
@@ -26,6 +26,7 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 | Casos de uso | `S/domain/usecase/item/` (ver tabla abajo) |
 | Pestaña Elementos | `S/presentation/items/AllItemsScreen.kt`, `AllItemsViewModel.kt`, `components/ItemTile.kt` |
 | Detalle de elemento | `S/presentation/itemdetail/` (`ItemDetailScreen/ViewModel/UiState`, `ItemForecast.kt`, `PurchaseDateFormat.kt`, `components/PurchasesSheet.kt` con `PurchaseRow` reutilizable) |
+| Valor nutricional (Open Food Facts) | `S/domain/model/NutritionFacts.kt` (`NutritionFacts`, `NutritionProduct`), `S/domain/repository/NutritionRepository.kt` → `S/data/repository/NutritionRepositoryImpl.kt` sobre `S/data/remote/OpenFoodFactsApi.kt`, casos de uso en `S/domain/usecase/nutrition/`, UI en `S/presentation/itemdetail/components/NutritionCard.kt` y `NutritionSearchSheet.kt` |
 | Registros de compra (desde Ajustes) | `S/presentation/purchases/` (`PurchaseRecordsScreen/ViewModel`, `ItemPurchasesScreen/ViewModel`) |
 | Hoja de crear/editar | `S/presentation/detail/components/ItemSheet.kt` (`ItemInput`), `ItemUnitDisplay.kt` (`labelRes`, `quantityPluralsRes`) |
 | Orden compartido | `S/presentation/common/NameDateSort.kt` (`NameDateSort`, `comparator`, `SortMenuButton`) |
@@ -49,6 +50,14 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 - Previsión/recordatorio: `purchaseReminders` (`S/domain/reminder/PurchaseReminders.kt`) con las
   últimas N compras; `GetItemReminderUseCase` funciona aunque las notificaciones estén apagadas.
 - Cantidades son `Int`: medio kilo se expresa en `GRAMS`.
+- Valor nutricional: se busca en Open Food Facts solo cuando el usuario lo pide (límites de la API).
+  Un elemento tiene un producto **general** (`products`) y uno **por cada supermercado donde se
+  vende** (`supermarket_items`); un supermercado por sí solo no tiene valores, y quitar el elemento
+  de un supermercado borra su producto allí. `LinkItemNutritionUseCase(itemId, supermarketId?, …)`
+  no enlaza a un supermercado en el que el elemento no está, relee el producto por código y guarda
+  los valores por 100 g (sin red, los del resultado). `suggestedSupermarket` (`domain/nutrition`)
+  sugiere el supermercado por las tiendas (`stores`) de Open Food Facts; el usuario decide.
+  Mostrar siempre la atribución "Open Food Facts (ODbL)".
 
 ## Pestaña Elementos
 

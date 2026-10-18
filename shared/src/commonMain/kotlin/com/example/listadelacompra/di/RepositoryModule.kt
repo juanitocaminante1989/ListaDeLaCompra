@@ -6,6 +6,7 @@ import com.example.listadelacompra.data.repository.CategoryRepositoryImpl
 import com.example.listadelacompra.data.repository.DatabaseFileRepositoryImpl
 import com.example.listadelacompra.data.repository.ItemRepositoryImpl
 import com.example.listadelacompra.data.repository.MealPlanRepositoryImpl
+import com.example.listadelacompra.data.repository.NutritionRepositoryImpl
 import com.example.listadelacompra.data.repository.RecipeRepositoryImpl
 import com.example.listadelacompra.data.repository.ShoppingItemRepositoryImpl
 import com.example.listadelacompra.data.repository.ShoppingListRepositoryImpl
@@ -18,6 +19,7 @@ import com.example.listadelacompra.domain.repository.DatabaseFileRepository
 import com.example.listadelacompra.domain.repository.InitialDataRepository
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.MealPlanRepository
+import com.example.listadelacompra.domain.repository.NutritionRepository
 import com.example.listadelacompra.domain.repository.RecipeRepository
 import com.example.listadelacompra.domain.repository.ListSettingsRepository
 import com.example.listadelacompra.domain.repository.RecipeSettingsRepository
@@ -48,5 +50,6 @@ val repositoryModule = module {
     singleOf(::DatabaseFileRepositoryImpl) { bind<DatabaseFileRepository>() }
     singleOf(::RecipeRepositoryImpl) { bind<RecipeRepository>() }
     singleOf(::MealPlanRepositoryImpl) { bind<MealPlanRepository>() }
+    singleOf(::NutritionRepositoryImpl) { bind<NutritionRepository>() }
     singleOf(::RoomTransactionRunner) { bind<TransactionRunner>() }
 }

@@ -7,11 +7,13 @@ import com.example.listadelacompra.data.backup.BackupRecurringMeal
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
 import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
+import com.example.listadelacompra.data.local.entity.NutritionColumns
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
+import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.MealType
 import kotlinx.serialization.json.Json
@@ -30,6 +32,27 @@ class BackupMapperTest {
         assertEquals(item, item.toBackup().toEntity(fallbackCreatedAt = 9_000L))
         assertEquals(listItem, listItem.toBackup().toEntity())
         assertEquals(purchase, purchase.toBackup().toEntity())
+    }
+
+    @Test
+    fun `an item's Open Food Facts products survive a round trip through the backup`() {
+        val nutrition = NutritionColumns(
+            offCode = "8410297110986", offName = "Leche semi", offBrand = "Central Lechera Asturiana",
+            energyKcal = 45.0, fat = 1.55, salt = 0.0975
+        )
+        val item = ItemEntity(id = 4, name = "Leche", unit = ItemUnit.UNITS, createdAt = 3_000L, nutrition = nutrition)
+
+        val inSupermarket = SupermarketItemEntity(supermarketId = 2, itemId = 4, nutrition = nutrition.copy(offCode = "42767480"))
+
+        assertEquals(item, item.toBackup().toEntity(fallbackCreatedAt = 9_000L))
+        assertEquals(inSupermarket, inSupermarket.toBackup().toEntity())
+    }
+
+    @Test
+    fun `items exported before Open Food Facts are read as not linked`() {
+        val item = Json.decodeFromString<BackupItem>("""{"id":4,"name":"Leche","unit":"UNITS","createdAt":3000}""")
+
+        assertEquals(null, item.toEntity(fallbackCreatedAt = 9_000L).nutrition)
     }
 
     @Test

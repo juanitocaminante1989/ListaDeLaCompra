@@ -1,12 +1,14 @@
 package com.example.listadelacompra.data.local.entity
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 
 /**
- * An item being available in a supermarket.
- * Removing the supermarket or the item removes the link, never the other side.
+ * An item being available in a supermarket, with the Open Food Facts product it is there.
+ * Removing the supermarket or the item removes the link, never the other side; that product goes
+ * with the link.
  */
 @Entity(
     tableName = "supermarket_items",
@@ -29,5 +31,8 @@ import androidx.room.Index
 )
 data class SupermarketItemEntity(
     val supermarketId: Long,
-    val itemId: Long
+    val itemId: Long,
+    /** The item's product in this supermarket; null (every column empty) when not linked. */
+    @Embedded
+    val nutrition: NutritionColumns? = null
 )

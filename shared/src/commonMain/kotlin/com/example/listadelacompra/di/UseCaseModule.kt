@@ -33,6 +33,9 @@ import com.example.listadelacompra.domain.usecase.mealplan.GetUpcomingPlanUseCas
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveRecipeFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
+import com.example.listadelacompra.domain.usecase.nutrition.LinkItemNutritionUseCase
+import com.example.listadelacompra.domain.usecase.nutrition.SearchNutritionProductsUseCase
+import com.example.listadelacompra.domain.usecase.nutrition.UnlinkItemNutritionUseCase
 import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
@@ -134,6 +137,10 @@ val useCaseModule = module {
     factoryOf(::SetNotificationPurchaseCountUseCase)
     factoryOf(::SyncReminderScheduleUseCase)
     factoryOf(::TakeDueRemindersUseCase)
+
+    factoryOf(::SearchNutritionProductsUseCase)
+    factoryOf(::LinkItemNutritionUseCase)
+    factoryOf(::UnlinkItemNutritionUseCase)
 
     factoryOf(::ExportDataUseCase)
     factoryOf(::ImportDataUseCase)

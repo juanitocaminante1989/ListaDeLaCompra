@@ -2,6 +2,7 @@ package com.example.listadelacompra.domain.repository
 
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
 import kotlinx.coroutines.flow.Flow
 
@@ -31,6 +32,11 @@ interface ItemRepository {
     /** Changes the item's own fields; its lists and supermarkets are left as they are. */
     suspend fun updateItemDetails(id: Long, name: String, unit: ItemUnit, categoryId: Long?)
     suspend fun setItemUnit(id: Long, unit: ItemUnit)
+    /**
+     * Links the item to the Open Food Facts [product], keeping its values; null unlinks it. With a
+     * [supermarketId], only for that supermarket, and nothing happens if the item isn't sold there.
+     */
+    suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?)
     /** Deletes the item, taking it out of every list and supermarket. */
     suspend fun deleteItem(id: Long)
 }

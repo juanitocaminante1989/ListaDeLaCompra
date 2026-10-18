@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.room.RoomDatabase
 import com.example.listadelacompra.data.local.AppLocaleStore
 import com.example.listadelacompra.domain.reminder.ReminderScheduler
+import io.ktor.client.engine.HttpClientEngine
 import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
@@ -27,7 +28,9 @@ class KoinGraphTest {
                 Long::class,
                 LocalDate::class,
                 // How LoadInitialDataUseCase reads the bundled file.
-                Function1::class
+                Function1::class,
+                // HttpClient picks the engine of each platform by itself.
+                HttpClientEngine::class
             )
         )
     }

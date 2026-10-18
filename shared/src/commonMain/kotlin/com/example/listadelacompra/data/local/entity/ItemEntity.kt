@@ -1,5 +1,6 @@
 package com.example.listadelacompra.data.local.entity
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -26,5 +27,12 @@ data class ItemEntity(
     val unit: ItemUnit = ItemUnit.UNITS,
     val categoryId: Long? = null,
     /** When the item was created, in epoch milliseconds. */
-    val createdAt: Long
+    val createdAt: Long,
+    /**
+     * The Open Food Facts product it is linked to, whatever the supermarket; null (every column
+     * empty) when not linked. Each supermarket can have its own, in [SupermarketItemEntity].
+     */
+    @Embedded
+    val nutrition: NutritionColumns? = null
 )
+

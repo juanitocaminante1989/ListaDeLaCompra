@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.domain.nutrition.suggestedSupermarket
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.DeletePurchaseUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemPurchasesUseCase
@@ -15,21 +17,29 @@ import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
+import com.example.listadelacompra.domain.usecase.nutrition.LinkItemNutritionUseCase
+import com.example.listadelacompra.domain.usecase.nutrition.SearchNutritionProductsUseCase
+import com.example.listadelacompra.domain.usecase.nutrition.UnlinkItemNutritionUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 
 /**
  * Detail of the item [itemId] as it is in the list [listId]: when it is due again, how often it
- * was bought and which lists it is in. It can be edited, moved between lists or taken out of this
- * one, and its purchase records deleted.
+ * was bought, which lists it is in and its nutrition values. It can be edited, moved between lists
+ * or taken out of this one, its purchase records deleted, and linked to an Open Food Facts product.
  */
 class ItemDetailViewModel(
     private val listId: Long,
@@ -45,8 +55,19 @@ class ItemDetailViewModel(
     private val setItemLists: SetItemListsUseCase,
     private val updateShoppingItem: UpdateShoppingItemUseCase,
     private val removeShoppingItem: RemoveShoppingItemUseCase,
+    private val searchNutritionProducts: SearchNutritionProductsUseCase,
+    private val linkItemNutrition: LinkItemNutritionUseCase,
+    private val unlinkItemNutrition: UnlinkItemNutritionUseCase,
     private val clock: Clock
 ) : ViewModel() {
+
+    private val _nutritionSearch = MutableStateFlow(NutritionSearchState())
+    val nutritionSearch: StateFlow<NutritionSearchState> = _nutritionSearch.asStateFlow()
+    private var searchJob: Job? = null
+
+    private val _isLinkingNutrition = MutableStateFlow(false)
+    /** True while the chosen product is being read and saved. */
+    val isLinkingNutrition: StateFlow<Boolean> = _isLinkingNutrition.asStateFlow()
 
     private val catalog = combine(getShoppingLists(), getCategories(), getSupermarkets(), getItems(), ::Catalog)
 
@@ -57,7 +78,9 @@ class ItemDetailViewModel(
         getItemReminder(itemId)
     ) { items, (lists, categories, supermarkets, allItems), purchases, reminder ->
         val item = items.firstOrNull { it.id == itemId }
-        val listIds = allItems.firstOrNull { it.id == itemId }?.listIds.orEmpty()
+        val catalogItem = allItems.firstOrNull { it.id == itemId }
+        val listIds = catalogItem?.listIds.orEmpty()
+        val itemSupermarkets = supermarkets.filter { itemId in it.itemIds }
         val listNames = lists.associate { it.id to it.name }
         val now = clock.now().toEpochMilliseconds()
         ItemDetailUiState(
@@ -67,12 +90,14 @@ class ItemDetailViewModel(
             // An item pointing to a deleted category counts as uncategorized.
             categoryName = item?.categoryId?.let { id -> categories.firstOrNull { it.id == id }?.name },
             // Supermarkets come sorted by name from the DAO.
-            supermarketNames = supermarkets.filter { itemId in it.itemIds }.map { it.name },
+            supermarketNames = itemSupermarkets.map { it.name },
             purchases = purchases.map { PurchaseRecord(it.id, it.purchasedAt, it.listId?.let(listNames::get)) },
             forecast = reminder?.let { itemForecast(it, now) },
             weeklyPurchases = weeklyPurchaseCounts(purchases.map { it.purchasedAt }, now),
             lists = lists.map { ListMembership(it.id, it.name, it.id in listIds, it.id == listId) },
-            categories = categories
+            categories = categories,
+            nutritionSources = listOf(NutritionSource(null, null, catalogItem?.nutrition)) +
+                itemSupermarkets.map { NutritionSource(it.id, it.name, catalogItem?.supermarketNutrition?.get(it.id)) }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ItemDetailUiState())
 
@@ -95,6 +120,56 @@ class ItemDetailViewModel(
     /** Takes the item out of this list; the screen then goes back by itself. */
     fun onRemoveFromList() {
         viewModelScope.launch { removeShoppingItem(listId, itemId) }
+    }
+
+    /**
+     * Searches Open Food Facts for [query], dropping the results of any search still running. Each
+     * result comes with the item's supermarket that sells it, if Open Food Facts tells.
+     */
+    fun onNutritionSearch(query: String) {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            _nutritionSearch.update { it.copy(isSearching = true, failed = false) }
+            val itemSupermarkets = uiState.value.nutritionSources.mapNotNull { source ->
+                source.supermarketId?.let { Supermarket(it, source.supermarketName.orEmpty()) }
+            }
+            _nutritionSearch.value = try {
+                val products = searchNutritionProducts(query)
+                NutritionSearchState(
+                    results = products.map { NutritionSearchResult(it, suggestedSupermarket(it.stores, itemSupermarkets)?.id) }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                NutritionSearchState(failed = true)
+            }
+        }
+    }
+
+    /** Forgets the last search, so the next one starts clean. */
+    fun onNutritionSearchClosed() {
+        searchJob?.cancel()
+        _nutritionSearch.value = NutritionSearchState()
+    }
+
+    /**
+     * Links the item to [product], in general or in the supermarket [supermarketId]; its values
+     * then show up in [uiState].
+     */
+    fun onLinkNutrition(product: NutritionProduct, supermarketId: Long?) {
+        onNutritionSearchClosed()
+        viewModelScope.launch {
+            _isLinkingNutrition.value = true
+            try {
+                linkItemNutrition(itemId, supermarketId, product)
+            } finally {
+                _isLinkingNutrition.value = false
+            }
+        }
+    }
+
+    fun onUnlinkNutrition(supermarketId: Long?) {
+        viewModelScope.launch { unlinkItemNutrition(itemId, supermarketId) }
     }
 }
 

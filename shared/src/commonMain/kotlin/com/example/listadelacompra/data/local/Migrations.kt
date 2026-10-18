@@ -183,3 +183,33 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         connection.execSQL("CREATE INDEX IF NOT EXISTS `index_products_categoryId` ON `products` (`categoryId`)")
     }
 }
+
+/**
+ * v11 -> v12: an item can be linked to an Open Food Facts product, whose barcode, name, brand and
+ * nutrition values per 100 g are kept in new `products` columns. Existing items start unlinked.
+ */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(connection: SQLiteConnection) {
+        addNutritionColumns(connection, "products")
+    }
+}
+
+/**
+ * v12 -> v13: an item can also be linked to a different Open Food Facts product in each supermarket
+ * where it is sold, with the same columns in `supermarket_items`. Existing links start unlinked.
+ */
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(connection: SQLiteConnection) {
+        addNutritionColumns(connection, "supermarket_items")
+    }
+}
+
+/** The columns of [com.example.listadelacompra.data.local.entity.NutritionColumns], all nullable. */
+private fun addNutritionColumns(connection: SQLiteConnection, table: String) {
+    listOf("offCode", "offName", "offBrand").forEach {
+        connection.execSQL("ALTER TABLE `$table` ADD COLUMN `$it` TEXT")
+    }
+    listOf("energyKcal", "fat", "saturatedFat", "carbohydrates", "sugars", "fiber", "proteins", "salt").forEach {
+        connection.execSQL("ALTER TABLE `$table` ADD COLUMN `$it` REAL")
+    }
+}
