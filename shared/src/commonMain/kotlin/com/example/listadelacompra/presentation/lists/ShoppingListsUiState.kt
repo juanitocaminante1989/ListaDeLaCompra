@@ -61,8 +61,8 @@ data class ShoppingListsUiState(
     val shoppingLists: List<ShoppingListEntry> = emptyList(),
     val sort: NameDateSort = NameDateSort.NEWEST_FIRST
 ) {
-    /** Items still to buy across every list. */
-    val pendingTotal: Int get() = shoppingLists.sumOf { it.pendingCount }
+    /** Different items still to buy across every list; one in several lists counts once. */
+    val pendingTotal: Int get() = shoppingLists.flatMap { it.pendingItems }.distinctBy { it.id }.size
 
     /** How many lists have something still to buy. */
     val listsWithPending: Int get() = shoppingLists.count { it.pendingCount > 0 }

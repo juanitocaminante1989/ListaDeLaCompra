@@ -29,7 +29,8 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 
 - Cabecera: menú, botón de orden (`SortMenuButton` con `NameDateSort`: nombre A–Z/Z–A, más
   recientes, más antiguas; por defecto más recientes; solo si hay más de una lista; **no se
-  guarda**, vive en el VM) y el titular "Te quedan N cosas por comprar en M listas".
+  guarda**, vive en el VM) y el titular "Te quedan N cosas por comprar en M listas" (N = productos **distintos** pendientes:
+  uno que está en varias listas cuenta una vez; `pendingTotal`).
 - `ShoppingListsUiState` (listas ya ordenadas):
   - `featured`: la **fijada** (aunque no tenga pendientes) o, si no hay, la primera con pendientes.
     El id fijado puede apuntar a una lista borrada (entonces no coincide con ninguna).
