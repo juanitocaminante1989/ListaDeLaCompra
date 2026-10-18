@@ -7,7 +7,7 @@ El código está en inglés y la UI/commits en español. Equivalencias:
 | Término (UI) | En el código | Significado |
 |--------------|--------------|-------------|
 | Lista | `ShoppingList`, `shopping_lists` | Una lista de la compra. |
-| Elemento / producto | `Item`, `items` | Producto del catálogo; puede estar en varias listas. |
+| Elemento / producto | `Item`, tabla `products` | Producto del catálogo; puede estar en varias listas. |
 | Elemento de lista | `ShoppingItem`, `list_items` | Un elemento dentro de una lista (cantidad + comprado). |
 | Comprado / marcado | `isChecked` | Estado "comprado". Es **compartido** entre todas las listas del elemento. |
 | Pendiente | `!isChecked` | Aún por comprar. |

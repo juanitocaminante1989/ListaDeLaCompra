@@ -1,7 +1,7 @@
 # 3. Modelo de datos
 
 Base de datos: **Room multiplataforma** sobre SQLite embebido (`BundledSQLiteDriver`, misma versión
-de SQLite en Android e iOS). Archivo `lista_de_la_compra.db`. **Versión actual: 10**.
+de SQLite en Android e iOS). Archivo `lista_de_la_compra.db`. **Versión actual: 11**.
 
 - Android: `context.getDatabasePath("lista_de_la_compra.db")`.
 - iOS: carpeta `Documents/`.
@@ -23,7 +23,7 @@ listas**. Lo específico de cada lista (cantidad y si está comprado) vive en la
 ## Diagrama de relaciones
 
 ```
-shopping_lists ──< list_items >── items >── categories
+shopping_lists ──< list_items >── products >── categories
       │  ▲                          │ ▲
       │  │                          │ └──< supermarket_items >── supermarkets
       │  │                          │
@@ -46,11 +46,11 @@ Todas las fechas/instantes son **epoch millis** salvo `date` (ver nota).
 |-------|----------|-----------------|-------|
 | `shopping_lists` | `id` PK auto, `name`, `createdAt` | — | |
 | `categories` | `id` PK auto, `name` | — | `name` **único** (índice). |
-| `items` | `id` PK auto, `name`, `unit`, `categoryId?`, `createdAt` | `categoryId → categories` (SET NULL) | `unit` guardado como texto (`UNITS/GRAMS/KILOGRAMS/PACKS`). |
-| `list_items` | `listId`, `itemId`, `quantity`, `isChecked` — PK (`listId`,`itemId`) | `listId → shopping_lists` (CASCADE), `itemId → items` (CASCADE) | La pertenencia de un elemento a una lista. |
+| `products` | `id` PK auto, `name`, `unit`, `categoryId?`, `createdAt` | `categoryId → categories` (SET NULL) | `unit` guardado como texto (`UNITS/GRAMS/KILOGRAMS/PACKS`). |
+| `list_items` | `listId`, `itemId`, `quantity`, `isChecked` — PK (`listId`,`itemId`) | `listId → shopping_lists` (CASCADE), `itemId → products` (CASCADE) | La pertenencia de un elemento a una lista. |
 | `supermarkets` | `id` PK auto, `name` | — | |
 | `supermarket_items` | `supermarketId`, `itemId` — PK compuesta | ambas CASCADE | Dónde se puede comprar cada elemento. |
-| `purchases` | `id` PK auto, `itemId`, `listId?`, `purchasedAt` | `itemId → items` (CASCADE), `listId → shopping_lists` (**SET NULL**) | Cada vez que un elemento pasó de "no comprado" a "comprado". Se **conserva** al desmarcar. Base de los recordatorios. |
+| `purchases` | `id` PK auto, `itemId`, `listId?`, `purchasedAt` | `itemId → products` (CASCADE), `listId → shopping_lists` (**SET NULL**) | Cada vez que un elemento pasó de "no comprado" a "comprado". Se **conserva** al desmarcar. Base de los recordatorios. |
 | `recipes` | `id` PK auto, `name`, `instructions`, `prepMinutes?`, `createdAt` | — | `instructions` es texto libre (ver `cookingSteps`). |
 | `recipe_ingredients` | `recipeId`, `itemId`, `quantity` — PK compuesta | ambas CASCADE | La cantidad va en la unidad del `Item`. |
 | `recipe_lists` | `recipeId` PK, `listId` | `recipeId → recipes` (CASCADE), `listId → shopping_lists` (CASCADE) | **A lo sumo una** lista "de la receta". |
@@ -116,6 +116,7 @@ mal hecha o ausente hace que la app falle al abrir la BD (preferible a perder da
 | 7→8 | Recetas, ingredientes y `meal_plan`. |
 | 8→9 | Repeticiones semanales y omisiones. |
 | 9→10 | `recipe_lists` (lista de la compra de cada receta). |
+| 10→11 | La tabla `items` pasa a llamarse `products` (se recrea su índice `categoryId`). Los ids se conservan. |
 
 Cómo añadir una: ver [guía de contribución](08-guia-de-contribucion.md#cambiar-el-esquema-de-la-base-de-datos).
 

@@ -8,7 +8,7 @@ import com.example.listadelacompra.domain.model.ItemUnit
 
 /** An item on its own, independent of any list. Lists reference it through [ListItemEntity]. */
 @Entity(
-    tableName = "items",
+    tableName = "products",
     foreignKeys = [
         ForeignKey(
             entity = CategoryEntity::class,
