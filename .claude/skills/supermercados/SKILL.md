@@ -33,7 +33,8 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
   **agrupados por categoría** (`SupermarketsUiState.storeGroups`: categorías por nombre,
   "Sin categoría" al final). Cada fila tiene un botón que añade el elemento al supermercado o lo
   quita (`toggleItem`).
-- **Renombrar se hace en la propia pantalla**: "Modificar" del menú ⋮ cambia la cabecera por un
+- **Renombrar se hace en la propia pantalla**: el botón "Modificar" (junto a "Eliminar", ambos a la vista bajo el carrusel, sin
+  menú ⋮) cambia la cabecera por un
   `RenameField` (campo enfocado + cancelar/guardar) → `SupermarketsViewModel.rename(id, name)`,
   que conserva los `itemIds`. El estado `renaming` se reinicia al cambiar de supermercado.
 - **Crear** sí abre `SupermarketEditor` (pantalla completa con nombre y elementos agrupados por
