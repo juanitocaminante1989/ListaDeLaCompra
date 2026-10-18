@@ -18,7 +18,7 @@ nativas. La UI (Compose Multiplatform) es la misma que en iOS.
 | Código Android compartido | `shared/src/androidMain/kotlin/com/example/listadelacompra/` |
 | Koin de plataforma | `.../di/PlatformModule.android.kt` (Room builder con `getDatabasePath`, DataStore, `AndroidAppLocaleStore`, `WorkManagerReminderScheduler`, `ReminderNotifier`) |
 | Recordatorios | `.../data/reminder/WorkManagerReminderScheduler.kt`, `ReminderWorker.kt`, `.../presentation/notification/ReminderNotifier.kt` |
-| `actual` de UI | `.../presentation/common/FilePickers.android.kt` (SAF `CreateDocument`/`OpenDocument`), `NotificationPermission.android.kt` (`POST_NOTIFICATIONS`, Android 13+), `TextReader.android.kt` (`TextToSpeech`) |
+| `actual` de UI | `.../presentation/common/FilePickers.android.kt` (SAF `CreateDocument`/`OpenDocument`), `NotificationPermission.android.kt` (`POST_NOTIFICATIONS`, Android 13+), `TextReader.android.kt` (`TextToSpeech`), `TextSharer.android.kt` (chooser de `ACTION_SEND` en `text/plain`) |
 | Otros `actual` | `.../data/local/TemporaryFiles.android.kt`, `AndroidAppLocaleStore.kt` |
 | Tests JVM | `shared/src/androidHostTest/.../di/KoinGraphTest.kt` (verifica el grafo; tipos de plataforma y argumentos de navegación en `extraTypes`) |
 

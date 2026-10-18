@@ -17,7 +17,7 @@ La UI es la misma Compose Multiplatform que Android; iOS solo aporta el arranque
 | Configuración | `iosApp/Configuration/Config.xcconfig` (`TEAM_ID`, `PRODUCT_BUNDLE_IDENTIFIER = com.example.listadelacompra.ios$(TEAM_ID)`, versión 1.0). Cada desarrollador pone su `TEAM_ID`. |
 | Entrada Compose | `shared/src/iosMain/kotlin/com/example/listadelacompra/MainViewController.kt` (`ComposeUIViewController { App(onDarkThemeChange = …) }`, ajusta `overrideUserInterfaceStyle`) |
 | Koin de plataforma | `.../di/PlatformModule.ios.kt` (BD y DataStore en `Documents/`, `IosAppLocaleStore`, `NoOpReminderScheduler`) |
-| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`areRemindersSupported = false`), `TextReader.ios.kt` (`AVSpeechSynthesizer`) |
+| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`areRemindersSupported = false`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` (`UIActivityViewController`; usa `topViewController()` de `FilePickers.ios.kt`) |
 | Otros | `.../data/local/IosAppLocaleStore.kt` (`AppleLanguages` en `NSUserDefaults`), `TemporaryFiles.ios.kt` (`NSTemporaryDirectory()`), `.../data/reminder/NoOpReminderScheduler.kt` |
 | Gradle | `shared/build.gradle.kts`: targets `iosX64`, `iosArm64`, `iosSimulatorArm64`; framework **estático** `Shared`; `-Xexpect-actual-classes` (por el `expect object AppDatabaseConstructor` de Room) |
 

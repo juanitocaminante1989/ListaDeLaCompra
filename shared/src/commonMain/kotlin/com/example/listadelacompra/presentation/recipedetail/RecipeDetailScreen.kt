@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -39,6 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,13 +62,19 @@ import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.rememberTextReader
+import com.example.listadelacompra.presentation.common.rememberTextSharer
+import com.example.listadelacompra.presentation.common.recipeShareText
+import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.common.recipeMeta
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.recipedetail.components.AddToListSheet
 import com.example.listadelacompra.presentation.recipedetail.components.IngredientSheet
 import com.example.listadelacompra.presentation.recipedetail.components.PlanRecipeSheet
 import com.example.listadelacompra.resources.*
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -106,6 +114,8 @@ fun RecipeDetailScreen(
     var markingItemId by remember { mutableStateOf<Long?>(null) }
     val colors = MaterialTheme.colorScheme
     val textReader = rememberTextReader()
+    val shareText = rememberTextSharer()
+    val scope = rememberCoroutineScope()
     var cooking by rememberSaveable { mutableStateOf(false) }
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
     val steps = remember(uiState.recipe?.instructions) { cookingSteps(uiState.recipe?.instructions.orEmpty()) }
@@ -160,6 +170,27 @@ fun RecipeDetailScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BackButton(onBackClick)
                 Spacer(Modifier.weight(1f))
+                IconButton(
+                    onClick = {
+                        // Every ingredient is shared, bought or not, along with the steps.
+                        val recipe = uiState.recipe ?: return@IconButton
+                        scope.launch {
+                            val minutes = recipe.prepMinutes
+                            shareText(
+                                recipeShareText(
+                                    recipe = recipe,
+                                    prepTime = minutes?.let { getPluralString(Res.plurals.minutes_short, it, it) },
+                                    ingredientsTitle = getString(Res.string.ingredients_title),
+                                    stepsTitle = getString(Res.string.preparation_title)
+                                ) { unit, quantity -> getPluralString(unit.quantityPluralsRes(), quantity, quantity) }
+                            )
+                        }
+                    },
+                    colors = headerButtonColors(),
+                    shape = HeaderButtonShape
+                ) {
+                    Icon(Icons.Outlined.Share, contentDescription = stringResource(Res.string.share_recipe))
+                }
                 IconButton(onClick = { onEditClick(recipeId) }, colors = headerButtonColors(), shape = HeaderButtonShape) {
                     Icon(Icons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_recipe))
                 }

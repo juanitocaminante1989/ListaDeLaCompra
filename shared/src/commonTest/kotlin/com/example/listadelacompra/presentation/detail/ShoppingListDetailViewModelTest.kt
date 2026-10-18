@@ -97,6 +97,17 @@ class ShoppingListDetailViewModelTest {
     }
 
     @Test
+    fun `the items to share are every pending one, whatever the search and filters show`() = runTest {
+        items.putInList(LIST, pear)
+        val viewModel = viewModel()
+
+        viewModel.onSearchQueryChange("manz")
+        viewModel.onCheckedFilterChange(CheckedFilter.CHECKED)
+
+        assertEquals(listOf("Manzana", "Pera"), viewModel.uiState.value.pendingItems.map { it.name })
+    }
+
+    @Test
     fun `items not in the list are offered as suggestions`() = runTest {
         val viewModel = viewModel()
 
