@@ -20,15 +20,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.MaterialTheme
@@ -175,13 +174,10 @@ fun SupermarketsTab(
                         onCancel = { renaming = false }
                     )
                 } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel(stringResource(Res.string.supermarket_items_sold), modifier = Modifier.weight(1f))
-                        StoreMenu(
-                            onEditClick = { renaming = true },
-                            onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(selected) }
-                        )
-                    }
+                    StoreActions(
+                        onEditClick = { renaming = true },
+                        onDeleteClick = { dialogState = SupermarketDialogState.ConfirmDelete(selected) }
+                    )
                 }
                 SegmentedTabs(
                     labels = listOf(
@@ -372,31 +368,21 @@ private fun StoreItemRow(storeItem: StoreItem, supermarketName: String, added: B
     }
 }
 
-/** ⋮ with the actions on the selected supermarket: rename it or delete it. */
+/** The actions on the selected supermarket, side by side: rename it or delete it. */
 @Composable
-private fun StoreMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.more_options), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun StoreActions(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedButton(onClick = onEditClick, modifier = Modifier.weight(1f)) {
+            Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(Res.string.modify), modifier = Modifier.padding(start = 8.dp))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.modify)) },
-                leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onEditClick()
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.eliminate)) },
-                leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onDeleteClick()
-                }
-            )
+        OutlinedButton(
+            onClick = onDeleteClick,
+            modifier = Modifier.weight(1f),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        ) {
+            Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(Res.string.eliminate), modifier = Modifier.padding(start = 8.dp))
         }
     }
 }
