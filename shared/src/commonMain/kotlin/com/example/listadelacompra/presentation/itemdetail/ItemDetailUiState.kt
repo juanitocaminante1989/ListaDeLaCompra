@@ -1,8 +1,9 @@
 package com.example.listadelacompra.presentation.itemdetail
 
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.NutritionProduct
-import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.Supermarket
 
 /** A time the item was bought; [listName] is null when that list was deleted. */
 data class PurchaseRecord(
@@ -49,14 +50,19 @@ data class NutritionSearchState(
 )
 
 /**
- * What the item detail shows: the item as it is in the list, its lists, purchases, when it is
+ * What the item detail shows: the item (and its quantity, when opened from a list), its lists, purchases, when it is
  * due again and its nutrition values.
  */
 data class ItemDetailUiState(
     /** False until the data is first read, so a missing [item] isn't taken for a removed one. */
     val isLoaded: Boolean = false,
-    /** The item as it is in the list; null once it is no longer in it. */
-    val item: ShoppingItem? = null,
+    /**
+     * The item; null once it is deleted or, when the detail was opened from a list, no longer in
+     * that list.
+     */
+    val item: Item? = null,
+    /** Its quantity in the list the detail was opened from; null when opened from the items tab. */
+    val quantity: Int? = null,
     val listName: String = "",
     /** Null when the item has no category. */
     val categoryName: String? = null,
@@ -72,6 +78,8 @@ data class ItemDetailUiState(
     val lists: List<ListMembership> = emptyList(),
     /** Offered when editing the item. */
     val categories: List<Category> = emptyList(),
+    /** Every supermarket, offered when editing the item from the items tab. */
+    val supermarkets: List<Supermarket> = emptyList(),
     /** In general first, then each supermarket where the item is sold, by name. */
     val nutritionSources: List<NutritionSource> = listOf(NutritionSource(null, null, null))
 ) {

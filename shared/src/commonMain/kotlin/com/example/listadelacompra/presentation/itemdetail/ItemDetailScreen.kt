@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Button
@@ -72,20 +73,23 @@ private val ScreenPadding = 20.dp
 private data class NutritionSourceChoice(val supermarketId: Long?)
 
 /** Which sheet the item detail has open, if any. */
-private enum class ItemSheetState { NONE, PURCHASES, EDIT, CONFIRM_REMOVE, NUTRITION_SEARCH, CONFIRM_UNLINK_NUTRITION }
+private enum class ItemSheetState { NONE, PURCHASES, EDIT, CONFIRM_REMOVE, CONFIRM_DELETE, NUTRITION_SEARCH, CONFIRM_UNLINK_NUTRITION }
 
 /**
- * Detail of an item of a list: when it is due again, which lists it is in, how often it was bought
- * lately, where it is sold and its nutrition values. It can be edited, taken out of the list or
- * linked to an Open Food Facts product from here; the screen goes back by itself once the item
- * leaves the list.
+ * Detail of an item: when it is due again, which lists it is in, how often it was bought lately,
+ * where it is sold and its nutrition values. The same screen opens from a list and from the items
+ * tab ([listId] null).
+ *
+ * From a list it shows the quantity there, edits it with the item and can take the item out of
+ * that list; it goes back by itself once the item leaves it. From the items tab it edits the item
+ * with its supermarkets and can delete it; it goes back by itself once the item is deleted.
  */
 @Composable
 fun ItemDetailScreen(
-    listId: Long,
+    listId: Long?,
     itemId: Long,
     onBackClick: () -> Unit,
-    viewModel: ItemDetailViewModel = koinViewModel(parameters = { parametersOf(listId, itemId) })
+    viewModel: ItemDetailViewModel = koinViewModel(parameters = { parametersOf(listId ?: NO_LIST, itemId) })
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val nutritionSearch by viewModel.nutritionSearch.collectAsState()
@@ -112,7 +116,9 @@ fun ItemDetailScreen(
         bottomBar = {
             if (uiState.item != null) {
                 ItemActions(
+                    fromList = listId != null,
                     onRemoveClick = { sheet = ItemSheetState.CONFIRM_REMOVE },
+                    onDeleteClick = { sheet = ItemSheetState.CONFIRM_DELETE },
                     onEditClick = { sheet = ItemSheetState.EDIT }
                 )
             }
@@ -199,16 +205,35 @@ fun ItemDetailScreen(
             onDismiss = { sheet = ItemSheetState.NONE }
         )
 
+        // From the items tab there is no quantity to edit, but there are the supermarkets; its lists
+        // are switched in the screen itself, so the sheet keeps them as they are.
         sheet == ItemSheetState.EDIT -> ItemSheet(
             title = stringResource(Res.string.edit_item_title),
             initialName = item.name,
-            initialQuantity = item.quantity.toString(),
+            initialQuantity = (uiState.quantity ?: 1).toString(),
             initialUnit = item.unit,
             categories = uiState.categories,
             initialCategoryId = item.categoryId,
+            showQuantity = uiState.quantity != null,
+            initialListIds = item.listIds,
+            supermarkets = if (uiState.quantity == null) uiState.supermarkets else emptyList(),
+            initialSupermarketIds = item.supermarketIds,
             onConfirm = { input ->
                 viewModel.onEdit(input)
                 sheet = ItemSheetState.NONE
+            },
+            onDismiss = { sheet = ItemSheetState.NONE }
+        )
+
+        sheet == ItemSheetState.CONFIRM_DELETE -> ConfirmSheet(
+            title = stringResource(Res.string.delete_item_title),
+            message = stringResource(
+                if (item.listIds.isEmpty()) Res.string.delete_item_message else Res.string.delete_item_in_lists_message,
+                item.name
+            ),
+            onConfirm = {
+                sheet = ItemSheetState.NONE
+                viewModel.onDelete()
             },
             onDismiss = { sheet = ItemSheetState.NONE }
         )
@@ -305,12 +330,18 @@ private fun ForecastHeader(uiState: ItemDetailUiState) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+            val categoryName = uiState.categoryName ?: stringResource(Res.string.category_none)
+            val quantity = uiState.quantity
             Text(
-                text = stringResource(
-                    Res.string.item_quantity_category,
-                    uiState.categoryName ?: stringResource(Res.string.category_none),
-                    pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity)
-                ),
+                text = if (quantity == null) {
+                    categoryName
+                } else {
+                    stringResource(
+                        Res.string.item_quantity_category,
+                        categoryName,
+                        pluralStringResource(item.unit.quantityPluralsRes(), quantity, quantity)
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
@@ -431,9 +462,9 @@ private fun SupermarketTags(names: List<String>) {
     }
 }
 
-/** Take the item out of the list, or edit it. */
+/** Take the item out of the list ([fromList]) or delete it (from the items tab), or edit it. */
 @Composable
-private fun ItemActions(onRemoveClick: () -> Unit, onEditClick: () -> Unit) {
+private fun ItemActions(fromList: Boolean, onRemoveClick: () -> Unit, onDeleteClick: () -> Unit, onEditClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -443,7 +474,7 @@ private fun ItemActions(onRemoveClick: () -> Unit, onEditClick: () -> Unit) {
             .fillMaxWidth()
     ) {
         IconButton(
-            onClick = onRemoveClick,
+            onClick = if (fromList) onRemoveClick else onDeleteClick,
             shape = RoundedCornerShape(16.dp),
             colors = IconButtonDefaults.iconButtonColors(
                 containerColor = colors.secondaryContainer,
@@ -451,7 +482,11 @@ private fun ItemActions(onRemoveClick: () -> Unit, onEditClick: () -> Unit) {
             ),
             modifier = Modifier.size(52.dp)
         ) {
-            Icon(Icons.Outlined.RemoveShoppingCart, contentDescription = stringResource(Res.string.remove_item_title))
+            if (fromList) {
+                Icon(Icons.Outlined.RemoveShoppingCart, contentDescription = stringResource(Res.string.remove_item_title))
+            } else {
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.delete_item_title))
+            }
         }
         Button(
             onClick = onEditClick,

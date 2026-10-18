@@ -9,12 +9,14 @@ import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.nutrition.suggestedSupermarket
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
+import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeletePurchaseUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemPurchasesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
+import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.LinkItemNutritionUseCase
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,12 +40,16 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 
 /**
- * Detail of the item [itemId] as it is in the list [listId]: when it is due again, how often it
- * was bought, which lists it is in and its nutrition values. It can be edited, moved between lists
- * or taken out of this one, its purchase records deleted, and linked to an Open Food Facts product.
+ * Detail of the item [itemId]: when it is due again, how often it was bought, which lists it is in
+ * and its nutrition values. It can be moved between lists, its purchase records deleted, and linked
+ * to an Open Food Facts product.
+ *
+ * Opened from the list [listId], it shows the item as it is there: its quantity, edited with it,
+ * and it can be taken out of that list. Opened from the items tab ([listId] null), it is the item
+ * of the catalogue: edited with its lists and supermarkets, and it can be deleted.
  */
 class ItemDetailViewModel(
-    private val listId: Long,
+    private val listId: Long?,
     private val itemId: Long,
     getShoppingItems: GetShoppingItemsUseCase,
     private val getItems: GetItemsUseCase,
@@ -55,6 +62,8 @@ class ItemDetailViewModel(
     private val setItemLists: SetItemListsUseCase,
     private val updateShoppingItem: UpdateShoppingItemUseCase,
     private val removeShoppingItem: RemoveShoppingItemUseCase,
+    private val updateItem: UpdateItemUseCase,
+    private val deleteItem: DeleteItemUseCase,
     private val searchNutritionProducts: SearchNutritionProductsUseCase,
     private val linkItemNutrition: LinkItemNutritionUseCase,
     private val unlinkItemNutrition: UnlinkItemNutritionUseCase,
@@ -72,13 +81,15 @@ class ItemDetailViewModel(
     private val catalog = combine(getShoppingLists(), getCategories(), getSupermarkets(), getItems(), ::Catalog)
 
     val uiState: StateFlow<ItemDetailUiState> = combine(
-        getShoppingItems(listId),
+        listId?.let { getShoppingItems(it) } ?: flowOf(null),
         catalog,
         getItemPurchases(itemId),
         getItemReminder(itemId)
-    ) { items, (lists, categories, supermarkets, allItems), purchases, reminder ->
-        val item = items.firstOrNull { it.id == itemId }
+    ) { listItems, (lists, categories, supermarkets, allItems), purchases, reminder ->
+        // From a list, the item counts as gone once it leaves that list; otherwise, once deleted.
+        val inList = listItems?.firstOrNull { it.id == itemId }
         val catalogItem = allItems.firstOrNull { it.id == itemId }
+        val item = catalogItem?.takeIf { listId == null || inList != null }
         val listIds = catalogItem?.listIds.orEmpty()
         val itemSupermarkets = supermarkets.filter { itemId in it.itemIds }
         val listNames = lists.associate { it.id to it.name }
@@ -86,7 +97,8 @@ class ItemDetailViewModel(
         ItemDetailUiState(
             isLoaded = true,
             item = item,
-            listName = listNames[listId].orEmpty(),
+            quantity = inList?.quantity,
+            listName = listId?.let(listNames::get).orEmpty(),
             // An item pointing to a deleted category counts as uncategorized.
             categoryName = item?.categoryId?.let { id -> categories.firstOrNull { it.id == id }?.name },
             // Supermarkets come sorted by name from the DAO.
@@ -96,6 +108,7 @@ class ItemDetailViewModel(
             weeklyPurchases = weeklyPurchaseCounts(purchases.map { it.purchasedAt }, now),
             lists = lists.map { ListMembership(it.id, it.name, it.id in listIds, it.id == listId) },
             categories = categories,
+            supermarkets = supermarkets,
             nutritionSources = listOf(NutritionSource(null, null, catalogItem?.nutrition)) +
                 itemSupermarkets.map { NutritionSource(it.id, it.name, catalogItem?.supermarketNutrition?.get(it.id)) }
         )
@@ -113,13 +126,29 @@ class ItemDetailViewModel(
         }
     }
 
+    /**
+     * From a list, changes the item and its quantity there; from the items tab, the item with its
+     * lists and supermarkets.
+     */
     fun onEdit(input: ItemInput) {
-        viewModelScope.launch { updateShoppingItem(listId, itemId, input.name, input.quantity, input.unit, input.categoryId) }
+        viewModelScope.launch {
+            if (listId != null) {
+                updateShoppingItem(listId, itemId, input.name, input.quantity, input.unit, input.categoryId)
+            } else {
+                updateItem(itemId, input.name, input.unit, input.categoryId, input.listIds, input.supermarketIds)
+            }
+        }
     }
 
-    /** Takes the item out of this list; the screen then goes back by itself. */
+    /** Takes the item out of the list it was opened from; the screen then goes back by itself. */
     fun onRemoveFromList() {
+        val listId = listId ?: return
         viewModelScope.launch { removeShoppingItem(listId, itemId) }
+    }
+
+    /** Deletes the item from everywhere; the screen then goes back by itself. */
+    fun onDelete() {
+        viewModelScope.launch { deleteItem(itemId) }
     }
 
     /**
@@ -172,6 +201,12 @@ class ItemDetailViewModel(
         viewModelScope.launch { unlinkItemNutrition(itemId, supermarketId) }
     }
 }
+
+/**
+ * The list id that stands for "opened from the items tab", since Koin's parameters can't be null.
+ * Room never gives 0 as an id.
+ */
+const val NO_LIST = 0L
 
 /** The lists, categories, supermarkets and items the item detail needs, read together. */
 private data class Catalog(

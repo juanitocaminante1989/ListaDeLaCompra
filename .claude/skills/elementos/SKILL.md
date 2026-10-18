@@ -64,7 +64,11 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 Búsqueda, filtros (lista, categoría, supermercado; ver skill `categorias`/`supermercados`),
 orden `NameDateSort` (por nombre agrupa por categoría; por fecha no agrupa). En `ItemTile`, un
 elemento que está en alguna lista muestra la **etiqueta "En lista"** (`Tag`, no pulsable); si no
-está en ninguna, un botón "+" para añadirlo a una lista.
+está en ninguna, un botón "+" para añadirlo a una lista. Pulsar un elemento abre el **mismo**
+`ItemDetailScreen` que desde una lista, con `listId` null (`Screen.ItemDetail(listId = null, …)`;
+Koin recibe `NO_LIST` = 0). Sin lista: sin cantidad ni "quitar de la lista"; editar usa
+`UpdateItemUseCase` (con supermercados) y la papelera borra el elemento (`DeleteItemUseCase`); la
+pantalla se cierra sola al borrarlo, no al quitarlo de todas sus listas.
 
 ## Cambios habituales
 

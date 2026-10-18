@@ -75,7 +75,8 @@ fun CatalogScreen(
     onSettingsClick: () -> Unit,
     onRecipeClick: (Long) -> Unit,
     onCreateRecipe: () -> Unit,
-    onMissingClick: (LocalDate) -> Unit
+    onMissingClick: (LocalDate) -> Unit,
+    onItemClick: (Long) -> Unit
 ) {
     var tabIndex by rememberSaveable { mutableIntStateOf(initialTab.ordinal) }
     val tab = CatalogTab.entries[tabIndex]
@@ -134,7 +135,7 @@ fun CatalogScreen(
                 )
                 CatalogTab.CATEGORIES -> CategoriesTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)
                 CatalogTab.SUPERMARKETS -> SupermarketsTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)
-                CatalogTab.ITEMS -> AllItemsTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)
+                CatalogTab.ITEMS -> AllItemsTab(onMenuClick, creating, onCreatingHandled, onItemClick, modifier, sectionTabs)
             }
     }
     }
