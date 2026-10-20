@@ -80,7 +80,7 @@ Reglas (ver [ARCHITECTURE.md](../ARCHITECTURE.md)):
 | `categories/` | `CategoriesViewModel` | CRUD de categorías. |
 | `supermarkets/` | `SupermarketsViewModel` | CRUD de supermercados y sus elementos (agrupados por categoría); el nombre se edita en la propia pantalla. |
 | `recipes/RecipesScreen` | `RecipesViewModel` | Listado de recetas, filtro, búsqueda, receta de hoy destacada. |
-| `recipedetail/RecipeDetailScreen` | `RecipeDetailViewModel(recipeId)` | Ingredientes vs. la lista propia de la receta (o la de referencia de la dieta si aún no tiene; elegir otra solo cambia la de esa receta), añadir faltantes, lista de la receta, pasos, **lectura en voz alta**, planificar en la dieta, borrar. |
+| `recipedetail/RecipeDetailScreen` | `RecipeDetailViewModel(recipeId)` | Ingredientes vs. la lista propia de la receta (o la de referencia de la dieta si aún no tiene; elegir otra solo cambia la de esa receta), añadir faltantes, lista de la receta, pasos, **lectura en voz alta**, planificar en la dieta, borrar, **valor nutricional** de la receta en barras o tarta. |
 | `recipeeditor/RecipeEditorScreen` | `RecipeEditorViewModel(recipeId)` | Crear/editar receta (ingredientes nuevos o existentes). Al guardar pregunta si quitar de la dieta lo ya planificado. |
 | `mealplan/MealPlanScreen` | `MealPlanViewModel` | Semana (lunes–domingo), navegación entre semanas, añadir recetas por comida (`AddRecipesSheet`), repetir semanalmente, quitar/detener. |
 | `missing/MissingIngredientsScreen` | `MissingIngredientsViewModel(weekStart)` | Necesidades de la semana por estado (faltan / en lista / comprado), vista por receta o por ingrediente, añadir los faltantes a la lista de referencia (se pueden desmarcar). |

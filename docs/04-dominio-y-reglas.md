@@ -85,6 +85,26 @@ Se compara con una **lista de referencia** (`ingredientStatus`):
   por elemento (una receta planificada dos veces cuenta dos veces), indica de qué recetas y fechas
   viene cada necesidad, y las ordena por nombre.
 
+### Valor nutricional de una receta — `domain/recipe/RecipeNutrition.kt`
+`recipeNutrition(ingredients, items)` suma los valores de los ingredientes (por 100 g, de Open Food
+Facts) para la receta entera:
+
+- Cada ingrediente usa el **producto general** de su elemento; si no tiene, el de uno de sus
+  supermercados (el de id más bajo, para que no cambie). Sin producto, **no suma** y se cuenta en
+  `withoutValues`.
+- Gramos y kilogramos escalan por su peso. **Unidades y paquetes cuentan como 100 g** por
+  ingrediente, sea cual sea la cantidad (3 huevos = 100 g); se cuentan en `estimated`.
+- Cada valor del total es `null` si ningún ingrediente lo da. Los valores por 100 ml de las bebidas
+  se suman como si fueran 100 g.
+- El detalle de receta lo muestra en barras (todos los valores en g, la energía aparte) o en tarta
+  (solo grasas, hidratos, proteínas y fibra, que no se solapan) y avisa de los estimados y los que no
+  suman.
+- `byIngredient` guarda lo que aporta cada ingrediente con valores (`IngredientNutrition`, en el
+  orden de la receta). El botón «Desglosar por ingrediente» reparte un valor cada vez (energía
+  incluida) entre los ingredientes: en barras, de mayor a menor; en tarta, un color por ingrediente
+  (`presentation/recipedetail/NutrientBreakdown.kt`). Con más de 8 ingredientes, los 7 que más
+  aportan van aparte y el resto se junta en «Otros». Los estimados se marcan con «≈».
+
 ## Dieta semanal
 
 La semana va de **lunes a domingo** (`Week.kt`: `startOfWeek`, `weekDays`, `endOfWeek`).
@@ -143,6 +163,7 @@ Viven en `presentation/` porque dependen de cómo se muestra:
 | Archivo | Qué hace |
 |---------|----------|
 | `common/ItemFilterOptions.kt` | Filtros por categoría/supermercado compartidos por el detalle de lista y la pantalla de elementos. Una categoría borrada cuenta como "sin categoría"; un supermercado borrado se ignora; un elemento en varios supermercados pasa si **alguno** está seleccionado; opciones sin elementos se olvidan. |
+| `recipedetail/NutrientBreakdown.kt` | Reparte un valor nutricional entre los ingredientes: barras de mayor a menor; tarta de hasta 8 porciones en el orden de la receta, con color fijo por ingrediente si caben y, si no, los 7 mayores más «Otros». |
 | `recipedetail/CookingSteps.kt` | Divide el texto libre de preparación en pasos (quita números/viñetas, admite "1. … 2. …" en una sola línea) y detecta qué ingredientes menciona cada paso (ignora acentos, mayúsculas y plural simple). |
 | `itemdetail/ItemForecast.kt` | Ver arriba. |
 | `lists/ShoppingListsUiState.kt` | Resumen por lista, pendientes (máx. 5 en la vista previa; hoja inferior si hay más), lista destacada. |

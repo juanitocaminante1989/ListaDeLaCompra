@@ -70,6 +70,7 @@ import com.example.listadelacompra.presentation.detail.components.quantityPlural
 import com.example.listadelacompra.presentation.recipedetail.components.AddToListSheet
 import com.example.listadelacompra.presentation.recipedetail.components.IngredientSheet
 import com.example.listadelacompra.presentation.recipedetail.components.PlanRecipeSheet
+import com.example.listadelacompra.presentation.recipedetail.components.RecipeNutritionCard
 import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
@@ -312,6 +313,11 @@ fun RecipeDetailScreen(
                         )
                     }
                 }
+            }
+
+            val nutrition = uiState.nutrition
+            if (nutrition != null && recipe.ingredients.isNotEmpty()) {
+                RecipeNutritionCard(nutrition)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
