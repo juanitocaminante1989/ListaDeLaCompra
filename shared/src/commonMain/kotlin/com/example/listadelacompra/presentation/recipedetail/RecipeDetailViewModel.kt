@@ -9,12 +9,15 @@ import com.example.listadelacompra.domain.model.RecipeIngredient
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.recipe.IngredientStatus
+import com.example.listadelacompra.domain.recipe.RecipeNutrition
 import com.example.listadelacompra.domain.recipe.ingredientStatus
 import com.example.listadelacompra.domain.recipe.recipeList
+import com.example.listadelacompra.domain.recipe.recipeNutrition
 import com.example.listadelacompra.domain.recipe.startOfWeek
 import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.usecase.item.AddItemsToListUseCase
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
@@ -66,7 +69,9 @@ data class RecipeDetailUiState(
     /** The items of every list, by list id, to know what each list is missing. */
     val listItems: Map<Long, List<ShoppingItem>> = emptyMap(),
     /** When the recipe is planned this week. */
-    val plannedEntries: List<MealPlanEntry> = emptyList()
+    val plannedEntries: List<MealPlanEntry> = emptyList(),
+    /** The nutrition values of the whole recipe, from those of its ingredients' items. */
+    val nutrition: RecipeNutrition? = null
 ) {
     val missingCount: Int get() = lines.count { it.status == IngredientStatus.MISSING }
 
@@ -80,7 +85,7 @@ data class RecipeDetailUiState(
 /**
  * State and actions of the recipe [recipeId]: compares its ingredients with its own list (or the
  * one shared with the diet while it has none), adds them to a list, plans it in the diet and
- * deletes it. Choosing a list here only changes this recipe's list.
+ * deletes it, and adds up its nutrition values. Choosing a list here only changes this recipe's list.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailViewModel(
@@ -89,6 +94,7 @@ class RecipeDetailViewModel(
     getShoppingLists: GetShoppingListsUseCase,
     getAllShoppingItems: GetAllShoppingItemsUseCase,
     getReferenceListId: GetReferenceListIdUseCase,
+    getItems: GetItemsUseCase,
     private val getMealPlan: GetMealPlanUseCase,
     private val setRecipeList: SetRecipeListUseCase,
     private val addItemsToList: AddItemsToListUseCase,
@@ -133,6 +139,9 @@ class RecipeDetailViewModel(
             listItems = itemsByList,
             plannedEntries = plan.filter { it.recipeId == recipeId }
         )
+    }.combine(getItems()) { state, items ->
+        val recipe = state.recipe ?: return@combine state
+        state.copy(nutrition = recipeNutrition(recipe.ingredients, items.associateBy { it.id }))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState())
 
     /** Makes [listId] this recipe's list, the one its ingredients are compared with. */

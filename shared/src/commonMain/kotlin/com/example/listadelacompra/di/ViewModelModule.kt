@@ -96,6 +96,7 @@ val viewModelModule = module {
             getShoppingLists = get(),
             getAllShoppingItems = get(),
             getReferenceListId = get(),
+            getItems = get(),
             getMealPlan = get(),
             setRecipeList = get(),
             addItemsToList = get(),

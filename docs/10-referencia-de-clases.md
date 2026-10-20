@@ -288,6 +288,15 @@ Kotlin puro; no depende de Room, Compose ni Android. Ver [reglas de negocio](04-
 `mealPlanBetween`: expande repeticiones.
 
 
+#### `domain/recipe/RecipeNutrition.kt`
+
+`recipeNutrition` (suma los valores de los ingredientes) e `ingredientGrams` (peso de un ingrediente; unidades y paquetes, 100 g).
+
+- **`IngredientNutrition`** (data class) — Lo que aporta un ingrediente: sus valores escalados a sus gramos.
+  - Campos: `ingredient: RecipeIngredient`, `grams: Double`, `isEstimated: Boolean`, `facts: NutritionFacts`
+- **`RecipeNutrition`** (data class) — Valores de la receta entera, lo que aporta cada ingrediente y cuántos cuentan, se estiman o no suman.
+  - Campos: `total: NutritionFacts`, `byIngredient: List<IngredientNutrition>`, `withValues: Int`, `estimated: Int`, `withoutValues: Int`
+
 #### `domain/recipe/RecipeNeeds.kt`
 
 `ingredientStatus`, `referenceList`, `ingredientNeeds`.
@@ -784,6 +793,14 @@ Hoja inferior base (`AppSheet`) y fila de botones (`SheetButtons`).
 
   - Composables: `Tag`, `FilterOptionChip`, `FilterChipRow`
 
+#### `presentation/common/Charts.kt`
+
+Gráficas dibujadas a mano (sin librería): barras horizontales y tarta en anillo con leyenda.
+
+- **`ChartEntry`** (data class) — Un valor de una gráfica: etiqueta, valor, texto y color.
+  - Campos: `label: String`, `value: Double?`, `valueText: String`, `color: Color`, `isPart: Boolean`
+  - Composables: `BarChart`, `PieChart`
+
 #### `presentation/common/ConfirmSheet.kt`
 
 Hoja de confirmación.
@@ -1095,6 +1112,14 @@ Pantalla "qué falta" de una semana.
 `cookingSteps` (parte el texto en pasos) y `stepIngredients` (ingredientes citados en un paso).
 
 
+#### `presentation/recipedetail/NutrientBreakdown.kt`
+
+`nutrientBars` (lo que aporta cada ingrediente, de mayor a menor) y `nutrientSlices` (porciones de la tarta, con «Otros» si no caben).
+
+- **`Nutrient`** (enum) — Valor nutricional por el que se desglosa: energía, grasas, saturadas, hidratos, azúcares, proteínas, fibra, sal.
+- **`BreakdownSlice`** (data class) — Una porción: un ingrediente o varios juntos como «Otros» (`colorSlot` null).
+  - Campos: `ingredients: List<IngredientNutrition>`, `value: Double`, `colorSlot: Int?`
+
 #### `presentation/recipedetail/RecipeDetailScreen.kt`
 
 Detalle de receta.
@@ -1113,8 +1138,8 @@ Detalle de receta.
 - **`IngredientLine`** (data class) — Ingrediente con su estado frente a la lista.
   - Campos: `ingredient: RecipeIngredient`, `status: IngredientStatus`
 - **`RecipeDetailUiState`** (data class) — Estado del detalle de receta.
-  - Campos: `isLoaded: Boolean`, `recipe: Recipe?`, `lines: List<IngredientLine>`, `lists: List<ShoppingList>`, `referenceList: ShoppingList?`, `listItems: Map<Long, List<ShoppingItem>>`, `plannedEntries: List<MealPlanEntry>`
-- **`RecipeDetailViewModel`** (class) — Detalle de receta: ingredientes vs. lista, añadir faltantes, crear lista, planificar, borrar.
+  - Campos: `isLoaded: Boolean`, `recipe: Recipe?`, `lines: List<IngredientLine>`, `lists: List<ShoppingList>`, `referenceList: ShoppingList?`, `listItems: Map<Long, List<ShoppingItem>>`, `plannedEntries: List<MealPlanEntry>`, `nutrition: RecipeNutrition?`
+- **`RecipeDetailViewModel`** (class) — Detalle de receta: ingredientes vs. lista, añadir faltantes, crear lista, planificar, borrar, valor nutricional.
   - Métodos públicos: `missingIn`, `selectReferenceList`, `addToList`, `createList`, `setBought`, `showPlanWeek`, `updatePlan`, `delete`
 
 #### `presentation/recipedetail/components/AddToListSheet.kt`
@@ -1134,6 +1159,12 @@ Hoja de ingrediente.
 Hoja para planificar la receta.
 
   - Composables: `PlanRecipeSheet`
+
+#### `presentation/recipedetail/components/RecipeNutritionCard.kt`
+
+Valor nutricional de la receta entera, alternando barras y tarta, con botón para desglosarlo por ingrediente y avisos de estimados y sin datos.
+
+  - Composables: `RecipeNutritionCard`
 
 ### `presentation/recipeeditor/`
 
@@ -1355,6 +1386,10 @@ Los nombres de test están en inglés (son frases en backticks que describen la 
 
 5 tests: `status depends on whether the item is in the list and bought`; `quantities add up across recipes and repeated days`; `needs are compared with the list items`; `entries of unknown recipes are ignored`; `reference list is the saved one, else the first, else none`
 
+#### `commonTest/domain/recipe/RecipeNutritionTest.kt`
+
+5 tests: `grams and kilograms scale the values per 100 g`; `each ingredient with values tells what it adds, in the recipe's order`; `units and packs count as 100 g whatever their quantity`; `a supermarket product is used when there is no general one`; `ingredients without values add nothing and are counted apart`
+
 #### `commonTest/domain/recipe/WeekTest.kt`
 
 2 tests: `weeks start on Monday`; `a week has seven days and may span two months`
@@ -1444,6 +1479,10 @@ Los nombres de test están en inglés (son frases en backticks que describen la 
 #### `commonTest/presentation/missing/RecipeNeedsTest.kt`
 
 1 tests: `needs are grouped by recipe in the order of the week, an item under every recipe that needs it`
+
+#### `commonTest/presentation/recipedetail/NutrientBreakdownTest.kt`
+
+4 tests: `bars go biggest first and leave out what adds nothing`; `with few ingredients each keeps its place in the recipe as color`; `with many ingredients the smallest are folded into others`; `nothing is folded when few of many ingredients add the nutrient`
 
 #### `commonTest/presentation/recipedetail/CookingStepsTest.kt`
 

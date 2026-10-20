@@ -18,14 +18,14 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 | Modelo | `S/domain/model/Recipe.kt` (`Recipe`, `RecipeIngredient`, `RecipeIngredientInput`) |
 | Repositorio | `S/domain/repository/RecipeRepository.kt` (`setRecipeList`) → `S/data/repository/RecipeRepositoryImpl.kt` |
 | Persistencia | `S/data/local/entity/RecipeEntity.kt`, `RecipeIngredientEntity.kt`, `RecipeListEntity.kt`, `RecipeIngredientRow.kt`, `S/data/local/dao/RecipeDao.kt`, `S/data/mapper/RecipeMapper.kt` |
-| Reglas puras | `S/domain/recipe/RecipeNeeds.kt` (`ingredientStatus`, `referenceList`, `recipeList`, `notBoughtCount`, `ingredientNeeds`) |
+| Reglas puras | `S/domain/recipe/RecipeNeeds.kt` (`ingredientStatus`, `referenceList`, `recipeList`, `notBoughtCount`, `ingredientNeeds`), `S/domain/recipe/RecipeNutrition.kt` (`recipeNutrition`) |
 | Casos de uso | `S/domain/usecase/recipe/` — `GetRecipes`, `SaveRecipe`, `CreateRecipeList`, `SetRecipeList`, `DeleteRecipe`, `Get/SetReferenceListId` |
 | Pestaña Recetas | `S/presentation/recipes/RecipesScreen.kt` (`RecipesTab`), `RecipesViewModel.kt` (`RecipeEntry`, `RecipeFilter`, `featuredMeal`) |
-| Detalle | `S/presentation/recipedetail/RecipeDetailScreen.kt`, `RecipeDetailViewModel.kt`, `CookingSteps.kt`, `components/AddToListSheet.kt`, `IngredientSheet.kt`, `PlanRecipeSheet.kt` |
+| Detalle | `S/presentation/recipedetail/RecipeDetailScreen.kt`, `RecipeDetailViewModel.kt`, `CookingSteps.kt`, `components/AddToListSheet.kt`, `IngredientSheet.kt`, `PlanRecipeSheet.kt`, `RecipeNutritionCard.kt` |
 | Editor | `S/presentation/recipeeditor/RecipeEditorScreen.kt`, `RecipeEditorViewModel.kt` (`IngredientDraft`) |
-| UI común | `S/presentation/common/RecipeUi.kt` |
+| UI común | `S/presentation/common/RecipeUi.kt`, `Charts.kt` (`BarChart`, `PieChart`) |
 | Voz | `S/presentation/common/TextReader.kt` (expect) — ver skills `android` / `ios` |
-| Tests | `shared/src/commonTest/.../domain/recipe/RecipeNeedsTest.kt`, `.../domain/usecase/SaveRecipeUseCaseTest.kt`, `.../presentation/recipedetail/CookingStepsTest.kt`, `.../presentation/recipes/FeaturedMealTest.kt` |
+| Tests | `shared/src/commonTest/.../domain/recipe/RecipeNeedsTest.kt`, `.../domain/recipe/RecipeNutritionTest.kt`, `.../domain/usecase/SaveRecipeUseCaseTest.kt`, `.../presentation/recipedetail/CookingStepsTest.kt`, `.../presentation/recipedetail/NutrientBreakdownTest.kt`, `.../presentation/recipes/FeaturedMealTest.kt` |
 
 ## Qué lista usa cada receta (importante)
 
@@ -54,6 +54,18 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
   (`GetUpcomingPlanUseCase`, `RemoveRecipeFromMealPlanUseCase`).
 - Borrar receta: se van ingredientes, vínculo con su lista y entradas de dieta; **la lista y los
   elementos se conservan**.
+
+## Valor nutricional
+
+`recipeNutrition` suma los valores (por 100 g) de los productos de Open Food Facts de sus elementos:
+el **general** o, si no hay, el de uno de sus supermercados (id más bajo). Gramos/kilos escalan;
+**unidades y paquetes cuentan 100 g por ingrediente**, sea cual sea la cantidad. Sin producto no
+suma. El detalle lo enseña (pestaña Ingredientes, antes de la preparación) en barras o en tarta;
+la tarta solo reparte grasas, hidratos, proteínas y fibra (la energía no va en gramos, y saturadas y
+azúcares ya están dentro). Se calcula al vuelo: no hay nada guardado en BD.
+«Desglosar por ingrediente» reparte un valor cada vez entre los ingredientes con
+`RecipeNutrition.byIngredient` y `presentation/recipedetail/NutrientBreakdown.kt` (`nutrientBars`,
+`nutrientSlices`: hasta 8 porciones, color fijo por ingrediente; si no caben, 7 mayores + «Otros»).
 
 ## Compartir
 

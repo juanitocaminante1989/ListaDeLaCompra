@@ -537,4 +537,31 @@
     <string name="nutrition_target_replaces">It will replace %1$s</string>
     <string name="nutrition_link">Link</string>
     <string name="nutrition_stores">Shops: %1$s</string>
+<string name="recipe_nutrition_title">Nutrition facts · whole recipe</string>
+    <string name="recipe_nutrition_none">No ingredient has nutrition facts. You can look them up in each item's detail.</string>
+    <string name="chart_bars">Bars</string>
+    <string name="chart_pie">Pie</string>
+    <string name="chart_pie_empty">No fat, carbohydrate, protein or fibre to split</string>
+    <string name="chart_bar_description">%1$s: %2$s</string>
+    <string name="chart_pie_description">%1$s: %2$s, %3$s</string>
+    <string name="chart_percent">%1$d%</string>
+    <plurals name="recipe_nutrition_estimated">
+        <item quantity="one">%1$d ingredient in units or packs counts as 100 g</item>
+        <item quantity="other">%1$d ingredients in units or packs count as 100 g each</item>
+    </plurals>
+    <plurals name="recipe_nutrition_missing">
+        <item quantity="one">%1$d ingredient has no nutrition facts and adds nothing</item>
+        <item quantity="other">%1$d ingredients have no nutrition facts and add nothing</item>
+    </plurals>
+<string name="nutrition_by_ingredient">Break down by ingredient</string>
+    <string name="nutrition_saturated_short">Saturates</string>
+    <string name="nutrition_sugars_short">Sugars</string>
+    <string name="nutrition_breakdown_total">Total: %1$s</string>
+    <string name="nutrition_breakdown_empty">No ingredient adds this value</string>
+    <string name="nutrition_estimated_mark">≈ %1$s</string>
+    <string name="nutrition_estimated_note">≈ In units or packs: counts as 100 g</string>
+    <plurals name="nutrition_others">
+        <item quantity="one">Other (%1$d)</item>
+        <item quantity="other">Others (%1$d)</item>
+    </plurals>
 </resources>

@@ -537,4 +537,31 @@
     <string name="nutrition_target_replaces">Sustituirá a %1$s</string>
     <string name="nutrition_link">Enlazar</string>
     <string name="nutrition_stores">Tiendas: %1$s</string>
+<string name="recipe_nutrition_title">Valor nutricional · receta completa</string>
+    <string name="recipe_nutrition_none">Ningún ingrediente tiene valor nutricional. Puedes buscarlo en el detalle de cada elemento.</string>
+    <string name="chart_bars">Barras</string>
+    <string name="chart_pie">Tarta</string>
+    <string name="chart_pie_empty">No hay grasas, hidratos, proteínas ni fibra que repartir</string>
+    <string name="chart_bar_description">%1$s: %2$s</string>
+    <string name="chart_pie_description">%1$s: %2$s, %3$s</string>
+    <string name="chart_percent">%1$d %</string>
+    <plurals name="recipe_nutrition_estimated">
+        <item quantity="one">%1$d ingrediente en unidades o paquetes cuenta como 100 g</item>
+        <item quantity="other">%1$d ingredientes en unidades o paquetes cuentan como 100 g cada uno</item>
+    </plurals>
+    <plurals name="recipe_nutrition_missing">
+        <item quantity="one">%1$d ingrediente no tiene valor nutricional y no suma</item>
+        <item quantity="other">%1$d ingredientes no tienen valor nutricional y no suman</item>
+    </plurals>
+<string name="nutrition_by_ingredient">Desglosar por ingrediente</string>
+    <string name="nutrition_saturated_short">Saturadas</string>
+    <string name="nutrition_sugars_short">Azúcares</string>
+    <string name="nutrition_breakdown_total">Total: %1$s</string>
+    <string name="nutrition_breakdown_empty">Ningún ingrediente aporta este valor</string>
+    <string name="nutrition_estimated_mark">≈ %1$s</string>
+    <string name="nutrition_estimated_note">≈ En unidades o paquetes: cuenta como 100 g</string>
+    <plurals name="nutrition_others">
+        <item quantity="one">Otro (%1$d)</item>
+        <item quantity="other">Otros (%1$d)</item>
+    </plurals>
 </resources>
