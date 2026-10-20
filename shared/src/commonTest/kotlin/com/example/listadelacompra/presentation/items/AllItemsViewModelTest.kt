@@ -11,7 +11,6 @@ import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.SetItemListsUseCase
-import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.common.CategoryFilter
@@ -60,7 +59,6 @@ class AllItemsViewModelTest {
             getCategories = GetCategoriesUseCase(categories),
             getSupermarkets = GetSupermarketsUseCase(supermarkets),
             createItem = CreateItemUseCase(items),
-            updateItem = UpdateItemUseCase(items),
             deleteItem = DeleteItemUseCase(items),
             setItemLists = SetItemListsUseCase(items)
         )

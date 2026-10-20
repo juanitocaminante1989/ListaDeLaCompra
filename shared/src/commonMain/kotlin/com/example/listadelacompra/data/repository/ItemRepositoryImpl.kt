@@ -2,9 +2,11 @@ package com.example.listadelacompra.data.repository
 
 import com.example.listadelacompra.data.local.dao.ShoppingItemDao
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
+import com.example.listadelacompra.data.mapper.toColumns
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.repository.ItemRepository
 import kotlinx.coroutines.flow.Flow
@@ -21,11 +23,15 @@ class ItemRepositoryImpl(
     override fun getItems(): Flow<List<Item>> =
         combine(dao.getItems(), dao.getListItems(), dao.getSupermarketItems()) { items, listItems, supermarketItems ->
             val listIdsByItem = listItems.groupBy({ it.itemId }, { it.listId })
-            val supermarketIdsByItem = supermarketItems.groupBy({ it.itemId }, { it.supermarketId })
-            items.map {
-                it.toDomain(
-                    listIds = listIdsByItem[it.id].orEmpty().toSet(),
-                    supermarketIds = supermarketIdsByItem[it.id].orEmpty().toSet()
+            val supermarketItemsByItem = supermarketItems.groupBy { it.itemId }
+            items.map { item ->
+                val inSupermarkets = supermarketItemsByItem[item.id].orEmpty()
+                item.toDomain(
+                    listIds = listIdsByItem[item.id].orEmpty().toSet(),
+                    supermarketIds = inSupermarkets.map { it.supermarketId }.toSet(),
+                    supermarketNutrition = inSupermarkets
+                        .mapNotNull { link -> link.nutrition?.toDomain()?.let { link.supermarketId to it } }
+                        .toMap()
                 )
             }
         }
@@ -62,6 +68,9 @@ class ItemRepositoryImpl(
 
     override suspend fun setItemUnit(id: Long, unit: ItemUnit) =
         dao.updateItemUnit(id, unit)
+
+    override suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?) =
+        dao.updateNutrition(id, supermarketId, product?.toColumns())
 
     override suspend fun deleteItem(id: Long) =
         dao.deleteItem(id)

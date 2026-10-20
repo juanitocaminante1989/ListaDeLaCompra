@@ -5,6 +5,7 @@ import com.example.listadelacompra.data.backup.BackupItem
 import com.example.listadelacompra.data.backup.BackupList
 import com.example.listadelacompra.data.backup.BackupListItem
 import com.example.listadelacompra.data.backup.BackupMealPlanEntry
+import com.example.listadelacompra.data.backup.BackupNutrition
 import com.example.listadelacompra.data.backup.BackupPurchase
 import com.example.listadelacompra.data.backup.BackupRecipe
 import com.example.listadelacompra.data.backup.BackupRecipeIngredient
@@ -17,6 +18,7 @@ import com.example.listadelacompra.data.local.entity.CategoryEntity
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
 import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
+import com.example.listadelacompra.data.local.entity.NutritionColumns
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
@@ -40,13 +42,21 @@ fun CategoryEntity.toBackup() = BackupCategory(id, name)
 fun BackupCategory.toEntity() = CategoryEntity(id, name)
 
 /** The [ItemEntity] row as it is written in an export file. */
-fun ItemEntity.toBackup() = BackupItem(id, name, unit.name, categoryId, createdAt)
+fun ItemEntity.toBackup() = BackupItem(id, name, unit.name, categoryId, createdAt, nutrition?.toBackup())
 /**
  * Items from files without creation date get [fallbackCreatedAt].
  * Throws [IllegalArgumentException] if [BackupItem.unit] isn't a known unit.
  */
 fun BackupItem.toEntity(fallbackCreatedAt: Long) =
-    ItemEntity(id, name, ItemUnit.valueOf(unit), categoryId, createdAt ?: fallbackCreatedAt)
+    ItemEntity(id, name, ItemUnit.valueOf(unit), categoryId, createdAt ?: fallbackCreatedAt, nutrition?.toColumns())
+
+/** The item's Open Food Facts columns as written in an export file; null when it isn't linked. */
+fun NutritionColumns.toBackup(): BackupNutrition? = offCode?.let {
+    BackupNutrition(it, offName, offBrand, energyKcal, fat, saturatedFat, carbohydrates, sugars, fiber, proteins, salt)
+}
+/** The Open Food Facts columns to store for this entry of an export file. */
+fun BackupNutrition.toColumns() =
+    NutritionColumns(code, name, brand, energyKcal, fat, saturatedFat, carbohydrates, sugars, fiber, proteins, salt)
 
 /** The [ListItemEntity] row as it is written in an export file. */
 fun ListItemEntity.toBackup() = BackupListItem(listId, itemId, quantity, isChecked)
@@ -59,9 +69,9 @@ fun SupermarketEntity.toBackup() = BackupSupermarket(id, name)
 fun BackupSupermarket.toEntity() = SupermarketEntity(id, name)
 
 /** The [SupermarketItemEntity] row as it is written in an export file. */
-fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(supermarketId, itemId)
+fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(supermarketId, itemId, nutrition?.toBackup())
 /** The [SupermarketItemEntity] row to insert for this entry of an export file. */
-fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(supermarketId, itemId)
+fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(supermarketId, itemId, nutrition?.toColumns())
 
 /** The [PurchaseEntity] row as it is written in an export file. */
 fun PurchaseEntity.toBackup() = BackupPurchase(id, itemId, listId, purchasedAt)

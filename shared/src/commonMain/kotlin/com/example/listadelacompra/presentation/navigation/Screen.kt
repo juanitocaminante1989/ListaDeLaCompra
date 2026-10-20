@@ -12,8 +12,9 @@ sealed interface Screen {
     @Serializable
     data class ShoppingListDetail(val listId: Long, val listName: String) : Screen
 
+    /** The detail of an item, opened from the list [listId] or, when null, from the items tab. */
     @Serializable
-    data class ItemDetail(val listId: Long, val itemId: Long) : Screen
+    data class ItemDetail(val listId: Long?, val itemId: Long) : Screen
 
     @Serializable
     data object Settings : Screen

@@ -40,7 +40,8 @@ data class BackupCategory(val id: Long, val name: String)
 
 /**
  * [unit] is the name of an [com.example.listadelacompra.domain.model.ItemUnit]. [createdAt] is
- * missing in files exported before items had a creation date.
+ * missing in files exported before items had a creation date, and [nutrition] in those exported
+ * before items could be linked to Open Food Facts, or when the item isn't linked.
  */
 @Serializable
 data class BackupItem(
@@ -48,7 +49,27 @@ data class BackupItem(
     val name: String,
     val unit: String,
     val categoryId: Long? = null,
-    val createdAt: Long? = null
+    val createdAt: Long? = null,
+    val nutrition: BackupNutrition? = null
+)
+
+/**
+ * The Open Food Facts product an item is linked to, in general or in a supermarket, in an export
+ * file: its barcode [code], name, brand and values per 100 g or ml (kcal and grams).
+ */
+@Serializable
+data class BackupNutrition(
+    val code: String,
+    val name: String? = null,
+    val brand: String? = null,
+    val energyKcal: Double? = null,
+    val fat: Double? = null,
+    val saturatedFat: Double? = null,
+    val carbohydrates: Double? = null,
+    val sugars: Double? = null,
+    val fiber: Double? = null,
+    val proteins: Double? = null,
+    val salt: Double? = null
 )
 
 /** The membership of an item in a list in an export file, with its quantity and bought state. */
@@ -59,9 +80,12 @@ data class BackupListItem(val listId: Long, val itemId: Long, val quantity: Int,
 @Serializable
 data class BackupSupermarket(val id: Long, val name: String)
 
-/** An item being available in a supermarket, in an export file. */
+/**
+ * An item being available in a supermarket, in an export file. [nutrition] is the item's Open Food
+ * Facts product in that supermarket; missing when it has none, or in files exported before.
+ */
 @Serializable
-data class BackupSupermarketItem(val supermarketId: Long, val itemId: Long)
+data class BackupSupermarketItem(val supermarketId: Long, val itemId: Long, val nutrition: BackupNutrition? = null)
 
 /** A purchase record in an export file; [listId] is null if its list was deleted. */
 @Serializable

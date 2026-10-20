@@ -46,10 +46,10 @@ Todas las fechas/instantes son **epoch millis** salvo `date` (ver nota).
 |-------|----------|-----------------|-------|
 | `shopping_lists` | `id` PK auto, `name`, `createdAt` | — | |
 | `categories` | `id` PK auto, `name` | — | `name` **único** (índice). |
-| `products` | `id` PK auto, `name`, `unit`, `categoryId?`, `createdAt` | `categoryId → categories` (SET NULL) | `unit` guardado como texto (`UNITS/GRAMS/KILOGRAMS/PACKS`). |
+| `products` | `id` PK auto, `name`, `unit`, `categoryId?`, `createdAt`, `offCode?`, `offName?`, `offBrand?`, `energyKcal?`, `fat?`, `saturatedFat?`, `carbohydrates?`, `sugars?`, `fiber?`, `proteins?`, `salt?` | `categoryId → categories` (SET NULL) | `unit` guardado como texto (`UNITS/GRAMS/KILOGRAMS/PACKS`). Las columnas `off*` y de nutrientes son el producto **general** de Open Food Facts enlazado (`@Embedded NutritionColumns`): valores **por 100 g/ml** (kcal y gramos); todas nulas = sin enlazar (desde la v12). |
 | `list_items` | `listId`, `itemId`, `quantity`, `isChecked` — PK (`listId`,`itemId`) | `listId → shopping_lists` (CASCADE), `itemId → products` (CASCADE) | La pertenencia de un elemento a una lista. |
 | `supermarkets` | `id` PK auto, `name` | — | |
-| `supermarket_items` | `supermarketId`, `itemId` — PK compuesta | ambas CASCADE | Dónde se puede comprar cada elemento. |
+| `supermarket_items` | `supermarketId`, `itemId` — PK compuesta; columnas Open Food Facts como en `products` | ambas CASCADE | Dónde se puede comprar cada elemento, y su producto de Open Food Facts **en ese supermercado** (desde la v13). Quitar el elemento del supermercado borra ese producto. Las inserciones son `IGNORE`, así que editar no lo pierde. |
 | `purchases` | `id` PK auto, `itemId`, `listId?`, `purchasedAt` | `itemId → products` (CASCADE), `listId → shopping_lists` (**SET NULL**) | Cada vez que un elemento pasó de "no comprado" a "comprado". Se **conserva** al desmarcar. Base de los recordatorios. |
 | `recipes` | `id` PK auto, `name`, `instructions`, `prepMinutes?`, `createdAt` | — | `instructions` es texto libre (ver `cookingSteps`). |
 | `recipe_ingredients` | `recipeId`, `itemId`, `quantity` — PK compuesta | ambas CASCADE | La cantidad va en la unidad del `Item`. |

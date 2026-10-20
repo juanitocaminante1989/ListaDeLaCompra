@@ -34,7 +34,7 @@ Menú lateral (drawer) ────► SettingsScreen
   |------|------------|
   | `Catalog` | `tab: String` (nombre de `CatalogTab`, def. `LISTS`) |
   | `ShoppingListDetail` | `listId: Long`, `listName: String` |
-  | `ItemDetail` | `listId: Long`, `itemId: Long` |
+  | `ItemDetail` | `listId: Long?` (null = desde la pestaña Elementos), `itemId: Long` |
   | `Settings` | — |
   | `RecipeDetail` | `recipeId: Long` |
   | `RecipeEditor` | `recipeId: Long = 0` (0 = crear) |
@@ -75,8 +75,8 @@ Reglas (ver [ARCHITECTURE.md](../ARCHITECTURE.md)):
 |---|---|---|
 | `lists/ShoppingListsScreen` | `ShoppingListsViewModel` | Listas con progreso, lista destacada/fijada, orden por nombre o fecha de creación (`NameDateSort`, las completadas siempre aparte), crear/renombrar/borrar. |
 | `detail/ShoppingListDetailScreen` | `ShoppingListDetailViewModel(listId)` | Elementos de una lista: búsqueda, orden, filtro comprado/pendiente, filtros por categoría y supermercado, vista plana o agrupada por categoría (grupos plegables que se abren al buscar), añadir/editar/marcar/quitar. |
-| `itemdetail/ItemDetailScreen` | `ItemDetailViewModel(listId, itemId)` | Detalle: datos, listas y supermercados del elemento, historial de compras, previsión de próxima compra. |
-| `items/AllItemsScreen` | `AllItemsViewModel` | Catálogo de todos los elementos con filtros y orden (`NameDateSort`). |
+| `itemdetail/ItemDetailScreen` | `ItemDetailViewModel(listId?, itemId)` | Detalle: datos, listas y supermercados del elemento, historial de compras, previsión de próxima compra, valor nutricional. **La misma pantalla** desde una lista y desde la pestaña Elementos: con lista muestra y edita la cantidad y permite quitarlo de esa lista; sin lista (`listId` null; en Koin llega como `NO_LIST` = 0) edita también sus supermercados y permite borrarlo. |
+| `items/AllItemsScreen` | `AllItemsViewModel` | Catálogo de todos los elementos con filtros y orden (`NameDateSort`); crear y borrar. Pulsar un elemento abre su `ItemDetailScreen` (sin lista). |
 | `categories/` | `CategoriesViewModel` | CRUD de categorías. |
 | `supermarkets/` | `SupermarketsViewModel` | CRUD de supermercados y sus elementos (agrupados por categoría); el nombre se edita en la propia pantalla. |
 | `recipes/RecipesScreen` | `RecipesViewModel` | Listado de recetas, filtro, búsqueda, receta de hoy destacada. |

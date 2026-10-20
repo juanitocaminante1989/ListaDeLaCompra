@@ -4,6 +4,7 @@ import com.example.listadelacompra.AppViewModel
 import com.example.listadelacompra.presentation.categories.CategoriesViewModel
 import com.example.listadelacompra.presentation.detail.ShoppingListDetailViewModel
 import com.example.listadelacompra.presentation.itemdetail.ItemDetailViewModel
+import com.example.listadelacompra.presentation.itemdetail.NO_LIST
 import com.example.listadelacompra.presentation.items.AllItemsViewModel
 import com.example.listadelacompra.presentation.lists.ShoppingListsViewModel
 import com.example.listadelacompra.presentation.mealplan.MealPlanViewModel
@@ -56,7 +57,7 @@ val viewModelModule = module {
     }
     viewModel { (listId: Long, itemId: Long) ->
         ItemDetailViewModel(
-            listId = listId,
+            listId = listId.takeIf { it != NO_LIST },
             itemId = itemId,
             getShoppingItems = get(),
             getItems = get(),
@@ -69,6 +70,11 @@ val viewModelModule = module {
             setItemLists = get(),
             updateShoppingItem = get(),
             removeShoppingItem = get(),
+            updateItem = get(),
+            deleteItem = get(),
+            searchNutritionProducts = get(),
+            linkItemNutrition = get(),
+            unlinkItemNutrition = get(),
             clock = get()
         )
     }

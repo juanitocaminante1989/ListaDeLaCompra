@@ -63,19 +63,19 @@ import com.example.listadelacompra.presentation.items.components.ItemTile
 private sealed interface EntryDialogState {
     data object None : EntryDialogState
     data object Create : EntryDialogState
-    data class Edit(val item: Item) : EntryDialogState
     data class ConfirmDelete(val item: Item) : EntryDialogState
 }
 
 /**
- * The items section of the items tab: every item with search, filters and sort, and creating,
- * editing and deleting.
+ * The items section of the items tab: every item with search, filters and sort, and creating and
+ * deleting. Tapping an item opens its detail through [onItemClick], where it is edited.
  */
 @Composable
 fun AllItemsTab(
     onMenuClick: () -> Unit,
     creating: Boolean,
     onCreatingHandled: () -> Unit,
+    onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     sectionTabs: @Composable () -> Unit = {},
     viewModel: AllItemsViewModel = koinViewModel()
@@ -145,7 +145,7 @@ fun AllItemsTab(
                     ItemTile(
                         entry = entry,
                         lists = uiState.allLists,
-                        onClick = { dialogState = EntryDialogState.Edit(entry.item) },
+                        onClick = { onItemClick(entry.item.id) },
                         onDeleteClick = { dialogState = EntryDialogState.ConfirmDelete(entry.item) },
                         onAddToList = { listId -> viewModel.addToList(entry.item, listId) }
                     )
@@ -165,24 +165,6 @@ fun AllItemsTab(
             supermarkets = uiState.supermarkets,
             onConfirm = { input ->
                 viewModel.create(input)
-                dialogState = EntryDialogState.None
-            },
-            onDismiss = { dialogState = EntryDialogState.None }
-        )
-
-        is EntryDialogState.Edit -> ItemSheet(
-            title = stringResource(Res.string.edit_item_title),
-            initialName = state.item.name,
-            initialUnit = state.item.unit,
-            categories = uiState.categories,
-            initialCategoryId = state.item.categoryId,
-            showQuantity = false,
-            lists = uiState.allLists,
-            initialListIds = state.item.listIds,
-            supermarkets = uiState.supermarkets,
-            initialSupermarketIds = state.item.supermarketIds,
-            onConfirm = { input ->
-                viewModel.update(state.item.id, input)
                 dialogState = EntryDialogState.None
             },
             onDismiss = { dialogState = EntryDialogState.None }

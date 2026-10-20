@@ -4,6 +4,8 @@
 
     <!-- Purchase reminders; asked for when the user turns them on in the settings. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Nutrition facts, searched in Open Food Facts when the user asks for them. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Text-to-speech engines, to read a recipe's preparation aloud. -->
     <queries>

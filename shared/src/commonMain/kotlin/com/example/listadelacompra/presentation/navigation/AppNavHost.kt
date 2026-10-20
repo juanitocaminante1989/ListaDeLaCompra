@@ -35,7 +35,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                 onSettingsClick = { navController.navigate(Screen.Settings) },
                 onRecipeClick = { recipeId -> navController.navigate(Screen.RecipeDetail(recipeId)) },
                 onCreateRecipe = { navController.navigate(Screen.RecipeEditor()) },
-                onMissingClick = { weekStart -> navController.navigate(Screen.MissingIngredients(weekStart.toEpochDays())) }
+                onMissingClick = { weekStart -> navController.navigate(Screen.MissingIngredients(weekStart.toEpochDays())) },
+                onItemClick = { itemId -> navController.navigate(Screen.ItemDetail(listId = null, itemId = itemId)) }
             )
         }
 

@@ -435,7 +435,7 @@ Implementa los puertos del dominio. Ver [modelo de datos](03-modelo-de-datos.md)
 
 #### `data/local/AppDatabase.kt`
 
-- **`AppDatabase`** (class) — Base de datos Room (v11, 13 entidades, esquema exportado). Expone los 7 DAOs. Nombre de archivo en `DATABASE_NAME`.
+- **`AppDatabase`** (class) — Base de datos Room (v13, 13 entidades, esquema exportado). Expone los 7 DAOs. Nombre de archivo en `DATABASE_NAME`.
 - **`AppDatabaseConstructor`** (object) — `expect object` que Room implementa por plataforma para construir `AppDatabase`.
 
 #### `data/local/Converters.kt`
@@ -444,7 +444,7 @@ Implementa los puertos del dominio. Ver [modelo de datos](03-modelo-de-datos.md)
 
 #### `data/local/Migrations.kt`
 
-Objetos `Migration` (SQL a mano): `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`.
+Objetos `Migration` (SQL a mano): `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`, `MIGRATION_12_13`.
 
 #### `data/local/RoomTransactionRunner.kt`
 

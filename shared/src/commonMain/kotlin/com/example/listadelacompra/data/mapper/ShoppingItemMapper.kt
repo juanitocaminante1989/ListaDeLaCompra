@@ -3,6 +3,7 @@ package com.example.listadelacompra.data.mapper
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ShoppingItemRow
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.ShoppingItem
 
 /** The item as it is in its list, from a query row. */
@@ -17,13 +18,22 @@ fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
     createdAt = createdAt
 )
 
-/** The item this row stands for, with the lists and supermarkets it is in. */
-fun ItemEntity.toDomain(listIds: Set<Long>, supermarketIds: Set<Long> = emptySet()): Item = Item(
+/**
+ * The item this row stands for, with the lists and supermarkets it is in and its Open Food Facts
+ * product in each of those supermarkets.
+ */
+fun ItemEntity.toDomain(
+    listIds: Set<Long>,
+    supermarketIds: Set<Long> = emptySet(),
+    supermarketNutrition: Map<Long, NutritionProduct> = emptyMap()
+): Item = Item(
     id = id,
     name = name,
     unit = unit,
     categoryId = categoryId,
     listIds = listIds,
     supermarketIds = supermarketIds,
-    createdAt = createdAt
+    createdAt = createdAt,
+    nutrition = nutrition?.toDomain(),
+    supermarketNutrition = supermarketNutrition
 )
