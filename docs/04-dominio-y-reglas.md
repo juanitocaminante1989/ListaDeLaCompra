@@ -142,6 +142,13 @@ recordatorios están desactivados, devuelve vacío.
 Al arrancar, alinea el planificador con el ajuste guardado (programa o cancela). Así sigue funcionando
 tras restaurar datos del dispositivo.
 
+### iOS — `ObserveUpcomingRemindersUseCase`, `ClaimRemindersToNotifyUseCase`, `ReleasePendingRemindersUseCase`
+iOS no comprueba a diario: las notificaciones se entregan al sistema de antemano, para la primera
+`REMINDER_HOUR` (10:00) desde que vencen (`reminderTime`). La regla "una vez por compra" se mantiene
+marcando la clave como notificada **al programarla**. Las que siguen pendientes se vuelven a programar
+en cada recálculo (por si cambian los datos) y, si dejan de estarlo sin mostrarse (compra nueva,
+límite de 64, recordatorios desactivados), pierden la marca.
+
 ### Pantalla de detalle — `GetItemReminderUseCase` + `ItemForecast`
 Calcula el recordatorio de un elemento **aunque las notificaciones estén desactivadas**, y la UI lo
 muestra como previsión (`itemForecast`: días restantes —redondeo hacia arriba mientras es futuro—,

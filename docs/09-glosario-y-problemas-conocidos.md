@@ -74,7 +74,6 @@ Algunos archivos de `.idea/` están en git y cambian por configuración local de
   poner el suyo.
 
 ### Funcionalidad pendiente
-- **iOS sin recordatorios** (`NoOpReminderScheduler`).
 - **Sin tests de UI** ni de DAOs contra SQLite real; `ExampleInstrumentedTest` es la plantilla de
   Android Studio.
 - **Cantidades enteras** (`Int`): no se pueden expresar 0,5 kg; se resuelve cambiando de unidad

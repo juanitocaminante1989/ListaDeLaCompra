@@ -17,9 +17,9 @@ El compilador exige `-Xexpect-actual-classes` (configurado en `shared/build.grad
 |-----------|---------------------------|--------------------------|-----------------|
 | Base de datos y DataStore | `platformModule` | Ruta de `getDatabasePath` / `preferencesDataStoreFile("settings")` | `Documents/lista_de_la_compra.db` y `Documents/settings.preferences_pb` |
 | Idioma | `AppLocaleStore` | `AndroidAppLocaleStore` (AppCompat per-app locales) | `IosAppLocaleStore` (`AppleLanguages` en `NSUserDefaults`) |
-| Programar recordatorios | `ReminderScheduler` | `WorkManagerReminderScheduler` | `NoOpReminderScheduler` (no hace nada) |
-| Mostrar notificación | — (solo Android) | `ReminderNotifier`, `ReminderWorker` | — |
-| Permiso de notificaciones | `rememberNotificationPermissionRequester`, `areRemindersSupported` | Pide `POST_NOTIFICATIONS` (Android 13+) | `areRemindersSupported = false` |
+| Programar recordatorios | `ReminderScheduler` | `WorkManagerReminderScheduler` (comprobación diaria) | `LocalNotificationReminderScheduler` (notificaciones locales programadas de antemano) |
+| Mostrar notificación | — | `ReminderNotifier`, `ReminderWorker` | La muestra el sistema; `LocalNotificationReminderScheduler` también con la app abierta |
+| Permiso de notificaciones | `rememberNotificationPermissionRequester`, `areRemindersSupported` | Pide `POST_NOTIFICATIONS` (Android 13+) | `requestAuthorization` de `UNUserNotificationCenter` |
 | Guardar/abrir JSON y SQLite | `rememberJsonFileSaver/Opener`, `rememberDatabaseFileSaver/Opener` | Storage Access Framework (`CreateDocument`/`OpenDocument`) | `UIDocumentPickerViewController` |
 | Archivos temporales | `temporaryFilePath`, `deleteFile` | `java.io.tmpdir` (= caché de la app) | `NSTemporaryDirectory()` |
 | Leer en voz alta | `rememberTextReader()` → `TextReader` | `TextToSpeech` | `AVSpeechSynthesizer` |
@@ -67,9 +67,13 @@ recrea la actividad. Como `App` usa `key(language)`, la UI se recompone igualmen
 - `shared/src/iosMain/.../MainViewController.kt` crea `ComposeUIViewController { App(onDarkThemeChange = …) }`.
 - Targets: `iosX64`, `iosArm64`, `iosSimulatorArm64`.
 - `Config.xcconfig`: `TEAM_ID`, `PRODUCT_BUNDLE_IDENTIFIER` (incluye el team id), versión `1.0`.
-- **No hay recordatorios** en iOS (`NoOpReminderScheduler`; los ajustes ocultan la opción gracias a
-  `areRemindersSupported = false`). Para implementarlos habría que crear un `ReminderScheduler` real
-  (p. ej. `BGTaskScheduler` o notificaciones locales) y flip del flag.
+- **Recordatorios en iOS**: iOS no garantiza un trabajo diario en segundo plano, así que
+  `LocalNotificationReminderScheduler` programa de antemano una notificación local por recordatorio
+  (identificador `purchase_reminder:<clave>`, a las `REMINDER_HOUR` del día que vence; ver
+  `reminderTime`). Mientras están activados observa `ObserveUpcomingRemindersUseCase` (elementos,
+  compras y nº de compras) y la vuelta a primer plano, y reprograma con `ClaimRemindersToNotifyUseCase`.
+  Al desactivarlos quita las pendientes y las libera (`ReleasePendingRemindersUseCase`). Como mucho 60
+  pendientes (iOS admite 64); el resto se programa en recálculos posteriores.
 - Locale: `NSLocale.preferredLanguages` sigue a `AppleLanguages`; la recomposición por idioma es
   necesaria porque iOS no recrea la pantalla.
 

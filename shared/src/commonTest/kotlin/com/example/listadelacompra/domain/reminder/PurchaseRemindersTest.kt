@@ -2,11 +2,13 @@ package com.example.listadelacompra.domain.reminder
 
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.Purchase
+import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 private const val DAY = 24L * 60 * 60 * 1000
+private const val HOUR = 60L * 60 * 1000
 
 class PurchaseRemindersTest {
 
@@ -70,5 +72,24 @@ class PurchaseRemindersTest {
         val reminders = purchaseReminders(listOf(oats), purchases(1, 0, 7), purchaseCount = 1)
 
         assertEquals(7 * DAY, reminders.single().intervalMillis)
+    }
+
+    @Test
+    fun `a reminder is shown at the reminder hour of its due day`() {
+        assertEquals(3 * DAY + REMINDER_HOUR * HOUR, reminderTime(dueAt = 3 * DAY, now = 0, TimeZone.UTC))
+    }
+
+    @Test
+    fun `a reminder due after the reminder hour waits for the next day`() {
+        val dueAt = 3 * DAY + (REMINDER_HOUR + 1) * HOUR
+
+        assertEquals(4 * DAY + REMINDER_HOUR * HOUR, reminderTime(dueAt, now = 0, TimeZone.UTC))
+    }
+
+    @Test
+    fun `a reminder already due is shown at the next reminder hour from now`() {
+        val now = 10 * DAY + (REMINDER_HOUR + 2) * HOUR
+
+        assertEquals(11 * DAY + REMINDER_HOUR * HOUR, reminderTime(dueAt = 3 * DAY, now, TimeZone.UTC))
     }
 }

@@ -16,16 +16,18 @@ La UI es la misma Compose Multiplatform que Android; iOS solo aporta el arranque
 | Proyecto | `iosApp/iosApp.xcodeproj`, `iosApp/iosApp/Info.plist`, `Assets.xcassets` |
 | Configuración | `iosApp/Configuration/Config.xcconfig` (`TEAM_ID`, `PRODUCT_BUNDLE_IDENTIFIER = com.example.listadelacompra.ios$(TEAM_ID)`, versión 1.0). Cada desarrollador pone su `TEAM_ID`. |
 | Entrada Compose | `shared/src/iosMain/kotlin/com/example/listadelacompra/MainViewController.kt` (`ComposeUIViewController { App(onDarkThemeChange = …) }`, ajusta `overrideUserInterfaceStyle`) |
-| Koin de plataforma | `.../di/PlatformModule.ios.kt` (BD y DataStore en `Documents/`, `IosAppLocaleStore`, `NoOpReminderScheduler`) |
-| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`areRemindersSupported = false`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` (`UIActivityViewController`; usa `topViewController()` de `FilePickers.ios.kt`) |
-| Otros | `.../data/local/IosAppLocaleStore.kt` (`AppleLanguages` en `NSUserDefaults`), `TemporaryFiles.ios.kt` (`NSTemporaryDirectory()`), `.../data/reminder/NoOpReminderScheduler.kt` |
+| Koin de plataforma | `.../di/PlatformModule.ios.kt` (BD y DataStore en `Documents/`, `IosAppLocaleStore`, `LocalNotificationReminderScheduler`) |
+| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`requestAuthorization` de `UNUserNotificationCenter`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` (`UIActivityViewController`; usa `topViewController()` de `FilePickers.ios.kt`) |
+| Otros | `.../data/local/IosAppLocaleStore.kt` (`AppleLanguages` en `NSUserDefaults`), `TemporaryFiles.ios.kt` (`NSTemporaryDirectory()`), `.../data/reminder/LocalNotificationReminderScheduler.kt` |
 | Gradle | `shared/build.gradle.kts`: targets `iosX64`, `iosArm64`, `iosSimulatorArm64`; framework **estático** `Shared`; `-Xexpect-actual-classes` (por el `expect object AppDatabaseConstructor` de Room) |
 
 ## Puntos delicados
 
-- **Sin recordatorios en iOS**: `NoOpReminderScheduler` y la sección de notificaciones se oculta
-  con `areRemindersSupported = false`. Implementarlos = `ReminderScheduler` real (p. ej.
-  notificaciones locales / `BGTaskScheduler`), registrarlo en `PlatformModule.ios.kt` y cambiar el flag.
+- **Recordatorios en iOS**: no hay comprobación diaria como en Android. `LocalNotificationReminderScheduler`
+  programa de antemano una notificación local por recordatorio y la reprograma cuando cambian los
+  elementos, las compras o los ajustes, o la app vuelve a primer plano. Marca como notificado al
+  programar (`ClaimRemindersToNotifyUseCase`), como mucho 60 pendientes, y las muestra también con la
+  app abierta (delegado de `UNUserNotificationCenter`). Probar en un iPhone real.
 - Idioma: iOS no recrea la pantalla al cambiarlo; funciona porque `App()` recompone con
   `key(language)`. `NSLocale.preferredLanguages` sigue a `AppleLanguages`.
 - Todo `expect` nuevo en `commonMain` necesita su `actual` en `iosMain`, o falla la compilación de

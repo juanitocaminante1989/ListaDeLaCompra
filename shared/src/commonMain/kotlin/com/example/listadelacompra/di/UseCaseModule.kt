@@ -48,8 +48,11 @@ import com.example.listadelacompra.domain.usecase.list.GetPinnedListIdUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.SetPinnedListIdUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ClaimRemindersToNotifyUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ObserveUpcomingRemindersUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ReleasePendingRemindersUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurchaseCountUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SyncReminderScheduleUseCase
@@ -137,6 +140,9 @@ val useCaseModule = module {
     factoryOf(::SetNotificationPurchaseCountUseCase)
     factoryOf(::SyncReminderScheduleUseCase)
     factoryOf(::TakeDueRemindersUseCase)
+    factoryOf(::ObserveUpcomingRemindersUseCase)
+    factoryOf(::ClaimRemindersToNotifyUseCase)
+    factoryOf(::ReleasePendingRemindersUseCase)
 
     factoryOf(::SearchNutritionProductsUseCase)
     factoryOf(::LinkItemNutritionUseCase)

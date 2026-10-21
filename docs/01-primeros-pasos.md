@@ -47,8 +47,8 @@ Desde Linux/Windows `kotlin.native.enableKlibsCrossCompilation=true` (en `gradle
 permite compilar —no enlazar— las fuentes de iOS, útil para comprobar que el código común y
 `iosMain` compilan antes de subir cambios.
 
-> **Limitaciones en iOS hoy**: los recordatorios de compra no están disponibles (`NoOpReminderScheduler`
-> y los ajustes no ofrecen la opción). Ver [plataformas](06-plataformas.md).
+> **Recordatorios en iOS**: funcionan con notificaciones locales programadas de antemano, no con una
+> comprobación diaria como en Android. Ver [plataformas](06-plataformas.md).
 
 ## Tests
 

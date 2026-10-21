@@ -314,7 +314,7 @@ Kotlin puro; no depende de Room, Compose ni Android. Ver [reglas de negocio](04-
 
 #### `domain/reminder/PurchaseReminders.kt`
 
-`purchaseReminders`: calcula vencimientos.
+`purchaseReminders`: calcula vencimientos. `notificationKey`, `intervalDays`, `reminderTime` y `REMINDER_HOUR`: clave de "ya notificado", intervalo en días y hora de aviso.
 
 
 #### `domain/reminder/ReminderScheduler.kt`
@@ -408,6 +408,9 @@ Se invocan como función (`useCase(args)`). Los `Get…` devuelven `Flow`; los d
 | `SetNotificationsEnabledUseCase` | `(enabled: Boolean)` | Activa/desactiva recordatorios. |
 | `SyncReminderScheduleUseCase` | `()` | Alinea el planificador con el ajuste guardado. |
 | `TakeDueRemindersUseCase` | `()` → `List<PurchaseReminder>` | Devuelve los recordatorios vencidos aún no notificados y los marca. |
+| `ObserveUpcomingRemindersUseCase` | `()` → `Flow<List<PurchaseReminder>>` | Recordatorios actuales, el más próximo primero, al día con los datos. |
+| `ClaimRemindersToNotifyUseCase` | `(reminders, pendingKeys, limit)` → `List<PurchaseReminder>` | iOS: elige los que dejar programados y los marca como notificados. |
+| `ReleasePendingRemindersUseCase` | `(pendingKeys)` | iOS: quita la marca a los programados que se retiraron sin mostrarse. |
 
 **`usecase/settings/`**
 
@@ -1329,9 +1332,9 @@ Ver [plataformas](06-plataformas.md).
 #### `iosMain/data/local/TemporaryFiles.ios.kt`
 
   - `actual`: `temporaryFilePath`, `deleteFile`
-#### `iosMain/data/reminder/NoOpReminderScheduler.kt`
+#### `iosMain/data/reminder/LocalNotificationReminderScheduler.kt`
 
-- **`NoOpReminderScheduler`** (class) — Planificador vacío de iOS.
+- **`LocalNotificationReminderScheduler`** (class) — Planificador de iOS: programa notificaciones locales de antemano y las mantiene al día con los datos.
 #### `iosMain/di/PlatformModule.ios.kt`
 
   - `actual`: `platformModule`
@@ -1396,7 +1399,11 @@ Los nombres de test están en inglés (son frases en backticks que describen la 
 
 #### `commonTest/domain/reminder/PurchaseRemindersTest.kt`
 
-7 tests: `item bought every two weeks is due two weeks after its last purchase`; `only the latest purchases are used`; `interval is the average between the purchases used`; `purchases are used whatever their order`; `items with fewer than two purchases get no reminder`; `purchases all at the same moment give no reminder`; `a count below two still uses two purchases`
+10 tests: `item bought every two weeks is due two weeks after its last purchase`; `only the latest purchases are used`; `interval is the average between the purchases used`; `purchases are used whatever their order`; `items with fewer than two purchases get no reminder`; `purchases all at the same moment give no reminder`; `a count below two still uses two purchases`; `a reminder is shown at the reminder hour of its due day`; `a reminder due after the reminder hour waits for the next day`; `a reminder already due is shown at the next reminder hour from now`
+
+#### `commonTest/domain/usecase/ClaimRemindersToNotifyUseCaseTest.kt`
+
+6 tests: `new reminders are claimed and marked as notified`; `a reminder already shown is not claimed again`; `a pending reminder is claimed again`; `buying again replaces the reminder`; `reminders over the limit wait and pending ones left out lose their mark`; `released reminders are notified later`
 
 #### `commonTest/domain/usecase/CreateShoppingListUseCaseTest.kt`
 

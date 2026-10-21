@@ -1,6 +1,7 @@
 package com.example.listadelacompra.domain.usecase.reminder
 
 import com.example.listadelacompra.domain.model.PurchaseReminder
+import com.example.listadelacompra.domain.reminder.notificationKey
 import com.example.listadelacompra.domain.reminder.purchaseReminders
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
@@ -28,13 +29,11 @@ class TakeDueRemindersUseCase(
         )
         val notified = settingsRepository.getNotifiedReminders()
         val currentTime = clock.now().toEpochMilliseconds()
-        val due = reminders.filter { it.dueAt <= currentTime && it.key !in notified }
+        val due = reminders.filter { it.dueAt <= currentTime && it.notificationKey !in notified }
 
         // Keys of older purchases can't come back, so only the current ones are kept.
-        val currentKeys = reminders.mapTo(mutableSetOf()) { it.key }
-        settingsRepository.setNotifiedReminders((notified intersect currentKeys) + due.map { it.key })
+        val currentKeys = reminders.mapTo(mutableSetOf()) { it.notificationKey }
+        settingsRepository.setNotifiedReminders((notified intersect currentKeys) + due.map { it.notificationKey })
         return due
     }
-
-    private val PurchaseReminder.key get() = "$itemId:$lastPurchaseAt"
 }
