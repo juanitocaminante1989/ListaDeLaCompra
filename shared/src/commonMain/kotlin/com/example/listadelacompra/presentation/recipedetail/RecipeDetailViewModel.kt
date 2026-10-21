@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.model.MealPlanEntry
 import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.model.RecipeIngredient
+import com.example.listadelacompra.domain.model.ShareFile
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.recipe.IngredientStatus
@@ -29,6 +30,7 @@ import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetReferenceListIdUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SetRecipeListUseCase
+import com.example.listadelacompra.domain.usecase.share.ShareRecipeUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -104,6 +106,7 @@ class RecipeDetailViewModel(
     private val removeFromMealPlan: RemoveFromMealPlanUseCase,
     private val stopRecurringMeal: StopRecurringMealUseCase,
     private val deleteRecipe: DeleteRecipeUseCase,
+    private val shareRecipe: ShareRecipeUseCase,
     clock: Clock
 ) : ViewModel() {
 
@@ -143,6 +146,9 @@ class RecipeDetailViewModel(
         val recipe = state.recipe ?: return@combine state
         state.copy(nutrition = recipeNutrition(recipe.ingredients, items.associateBy { it.id }))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState())
+
+    /** The file to share the recipe in the app's own format; null until it's loaded. */
+    suspend fun shareFile(): ShareFile? = uiState.value.recipe?.let { shareRecipe(it) }
 
     /** Makes [listId] this recipe's list, the one its ingredients are compared with. */
     fun selectReferenceList(listId: Long) {

@@ -1,6 +1,8 @@
 package com.example.listadelacompra.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,6 +15,8 @@ import com.example.listadelacompra.presentation.itemdetail.ItemDetailScreen
 import com.example.listadelacompra.presentation.missing.MissingIngredientsScreen
 import com.example.listadelacompra.presentation.purchases.ItemPurchasesScreen
 import com.example.listadelacompra.presentation.purchases.PurchaseRecordsScreen
+import com.example.listadelacompra.presentation.received.ReceivedShareResult
+import com.example.listadelacompra.presentation.received.ReceivedShareScreen
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailScreen
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
@@ -20,10 +24,17 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The navigation graph: connects every [Screen] route with its screen and the navigation
- * callbacks between them.
+ * callbacks between them. While [hasReceivedShare], what was received from outside is shown over
+ * whatever screen is open.
  */
 @Composable
-fun AppNavHost(navController: NavHostController = rememberNavController()) {
+fun AppNavHost(navController: NavHostController = rememberNavController(), hasReceivedShare: Boolean = false) {
+    LaunchedEffect(hasReceivedShare) {
+        if (hasReceivedShare && navController.currentDestination?.hasRoute<Screen.ReceivedShare>() != true) {
+            navController.navigate(Screen.ReceivedShare)
+        }
+    }
+
     NavHost(navController = navController, startDestination = Screen.Catalog()) {
         composable<Screen.Catalog> { backStackEntry ->
             val route = backStackEntry.toRoute<Screen.Catalog>()
@@ -92,6 +103,22 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
         composable<Screen.RecipeEditor> { backStackEntry ->
             val route = backStackEntry.toRoute<Screen.RecipeEditor>()
             RecipeEditorScreen(recipeId = route.recipeId, onBackClick = { navController.popBackStack() })
+        }
+
+        composable<Screen.ReceivedShare> {
+            ReceivedShareScreen(
+                onBackClick = { navController.popBackStack() },
+                onDone = { result ->
+                    // Opens what was added in place of this screen.
+                    val destination = when (result) {
+                        is ReceivedShareResult.ListAdded -> Screen.ShoppingListDetail(result.listId, result.listName)
+                        is ReceivedShareResult.RecipeSaved -> Screen.RecipeDetail(result.recipeId)
+                    }
+                    navController.navigate(destination) {
+                        popUpTo<Screen.ReceivedShare> { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable<Screen.MissingIngredients> { backStackEntry ->

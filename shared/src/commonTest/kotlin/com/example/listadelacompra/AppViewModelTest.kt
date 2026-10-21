@@ -1,5 +1,6 @@
 package com.example.listadelacompra
 
+import com.example.listadelacompra.data.repository.SharedContentRepositoryImpl
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.model.ThemePalette
@@ -13,6 +14,7 @@ import com.example.listadelacompra.domain.usecase.reminder.SyncReminderScheduleU
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemePaletteUseCase
+import com.example.listadelacompra.domain.usecase.share.GetReceivedShareUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -80,7 +82,8 @@ class AppViewModelTest {
         getThemePalette = GetThemePaletteUseCase(appearance),
         getLanguage = GetLanguageUseCase(appearance),
         loadInitialData = LoadInitialDataUseCase(starterData, starterData) { "{}" },
-        syncReminderSchedule = SyncReminderScheduleUseCase(reminders, reminders)
+        syncReminderSchedule = SyncReminderScheduleUseCase(reminders, reminders),
+        getReceivedShare = GetReceivedShareUseCase(SharedContentRepositoryImpl())
     )
 
     @Test

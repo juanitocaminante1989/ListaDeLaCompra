@@ -154,6 +154,20 @@ Calcula el recordatorio de un elemento **aunque las notificaciones estén desact
 muestra como previsión (`itemForecast`: días restantes —redondeo hacia arriba mientras es futuro—,
 intervalo en días y fracción transcurrida 0..1).
 
+## Compartir en formato de la app — `domain/usecase/share/`
+Además del texto, una lista (solo lo **pendiente**, como el texto) o una receta se comparten como un
+archivo `.listacompra` (JSON `SharedFileData`, con `app` y `version`; **sin ids**: nombres, cantidad,
+unidad y nombre de categoría). `ShareListUseCase` / `ShareRecipeUseCase` lo generan.
+
+Al abrirlo con la app, `ReceiveSharedFileUseCase` lo deja pendiente (en memoria) y la app muestra
+`Screen.ReceivedShare`. Al añadirlo **no se borra nada** (no es la importación de copias):
+- `AddSharedListUseCase`: a una lista nueva con su nombre o a una existente. Cada elemento reutiliza
+  el del mismo nombre (sin mayúsculas), que **conserva su categoría** y solo toma la unidad; si no
+  existe se crea en la categoría con ese nombre (se crea si falta). Lo que ya está en la lista se
+  queda como estaba.
+- `SaveSharedRecipeUseCase`: receta **nueva** con `SaveRecipeUseCase` (crea su lista), mismas reglas
+  para los elementos. No se toca la dieta.
+
 ## Datos iniciales — `LoadInitialDataUseCase`
 Una sola vez por instalación y solo si no hay datos: importa `initial_data.json`. Si el archivo está
 corrupto no impide arrancar (se reintenta el siguiente arranque). Detalle en

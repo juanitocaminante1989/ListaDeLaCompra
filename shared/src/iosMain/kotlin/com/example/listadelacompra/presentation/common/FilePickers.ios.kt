@@ -16,17 +16,11 @@ import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.stringWithContentsOfURL
 import platform.Foundation.writeToURL
-import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
-import platform.UIKit.UIViewController
-import platform.UIKit.UIWindow
-import platform.UIKit.UIWindowScene
 import platform.UniformTypeIdentifiers.UTTypeData
 import platform.UniformTypeIdentifiers.UTTypeJSON
 import platform.darwin.NSObject
-import platform.darwin.dispatch_async
-import platform.darwin.dispatch_get_main_queue
 
 /** iOS: shows the document picker in export mode to save a JSON file. */
 @OptIn(BetaInteropApi::class, ExperimentalForeignApi::class)
@@ -137,36 +131,17 @@ private class DocumentPickerDelegate : NSObject(), UIDocumentPickerDelegateProto
     var onCancelled: () -> Unit = {}
 
     override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
+        closePresentationWindow()
         onPicked(didPickDocumentsAtURLs.filterIsInstance<NSURL>())
     }
 
     override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
+        closePresentationWindow()
         onCancelled()
     }
 }
 
 private fun present(picker: UIDocumentPickerViewController, delegate: DocumentPickerDelegate) {
     picker.delegate = delegate
-    // On the next main loop turn, so whatever Compose just closed is already gone.
-    dispatch_async(dispatch_get_main_queue()) {
-        topViewController()?.presentViewController(picker, animated = true, completion = null)
-    }
-}
-
-/**
- * The controller on top of the app's key window, so the picker shows over whatever is presented.
- * Controllers being dismissed are skipped, as nothing can be presented over them.
- */
-internal fun topViewController(): UIViewController? {
-    val windows = UIApplication.sharedApplication.connectedScenes
-        .filterIsInstance<UIWindowScene>()
-        .flatMap { it.windows.filterIsInstance<UIWindow>() }
-    val window = windows.firstOrNull { it.isKeyWindow() } ?: windows.firstOrNull()
-    var controller = window?.rootViewController
-    while (true) {
-        val presented = controller?.presentedViewController
-        if (presented == null || presented.isBeingDismissed()) break
-        controller = presented
-    }
-    return controller
+    presentOnTop(picker)
 }

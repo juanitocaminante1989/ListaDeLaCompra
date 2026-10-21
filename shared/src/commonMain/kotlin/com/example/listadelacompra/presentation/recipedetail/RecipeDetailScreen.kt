@@ -40,7 +40,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +61,9 @@ import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.rememberTextReader
+import com.example.listadelacompra.presentation.common.ShareFormat
+import com.example.listadelacompra.presentation.common.ShareFormatSheet
+import com.example.listadelacompra.presentation.common.rememberFileSharer
 import com.example.listadelacompra.presentation.common.rememberTextSharer
 import com.example.listadelacompra.presentation.common.recipeShareText
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
@@ -75,7 +77,6 @@ import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -92,7 +93,7 @@ import androidx.compose.material3.ButtonDefaults
 private val ScreenPadding = 20.dp
 
 /** Which sheet or dialog the recipe detail has open, if any. */
-private enum class RecipeSheet { NONE, ADD_TO_LIST, PLAN, CONFIRM_DELETE }
+private enum class RecipeSheet { NONE, ADD_TO_LIST, PLAN, CONFIRM_DELETE, SHARE }
 
 /**
  * A recipe in two tabs. Ingredients: when it is planned this week, its ingredients compared with
@@ -116,7 +117,9 @@ fun RecipeDetailScreen(
     val colors = MaterialTheme.colorScheme
     val textReader = rememberTextReader()
     val shareText = rememberTextSharer()
-    val scope = rememberCoroutineScope()
+    val shareFile = rememberFileSharer()
+    // Shared once the sheet to choose the format is gone.
+    var pendingShare by remember { mutableStateOf<ShareFormat?>(null) }
     var cooking by rememberSaveable { mutableStateOf(false) }
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
     val steps = remember(uiState.recipe?.instructions) { cookingSteps(uiState.recipe?.instructions.orEmpty()) }
@@ -126,6 +129,27 @@ fun RecipeDetailScreen(
     val recipeGone = uiState.isLoaded && uiState.recipe == null
     LaunchedEffect(recipeGone) {
         if (recipeGone) onBackClick()
+    }
+
+    // Every ingredient is shared, bought or not, along with the steps.
+    LaunchedEffect(pendingShare) {
+        val recipe = uiState.recipe
+        when (pendingShare) {
+            ShareFormat.TEXT -> if (recipe != null) {
+                val minutes = recipe.prepMinutes
+                shareText(
+                    recipeShareText(
+                        recipe = recipe,
+                        prepTime = minutes?.let { getPluralString(Res.plurals.minutes_short, it, it) },
+                        ingredientsTitle = getString(Res.string.ingredients_title),
+                        stepsTitle = getString(Res.string.preparation_title)
+                    ) { unit, quantity -> getPluralString(unit.quantityPluralsRes(), quantity, quantity) }
+                )
+            }
+            ShareFormat.APP_FILE -> viewModel.shareFile()?.let { shareFile(it.fileName, it.content) }
+            null -> return@LaunchedEffect
+        }
+        pendingShare = null
     }
 
     Scaffold(
@@ -172,21 +196,7 @@ fun RecipeDetailScreen(
                 BackButton(onBackClick)
                 Spacer(Modifier.weight(1f))
                 IconButton(
-                    onClick = {
-                        // Every ingredient is shared, bought or not, along with the steps.
-                        val recipe = uiState.recipe ?: return@IconButton
-                        scope.launch {
-                            val minutes = recipe.prepMinutes
-                            shareText(
-                                recipeShareText(
-                                    recipe = recipe,
-                                    prepTime = minutes?.let { getPluralString(Res.plurals.minutes_short, it, it) },
-                                    ingredientsTitle = getString(Res.string.ingredients_title),
-                                    stepsTitle = getString(Res.string.preparation_title)
-                                ) { unit, quantity -> getPluralString(unit.quantityPluralsRes(), quantity, quantity) }
-                            )
-                        }
-                    },
+                    onClick = { if (uiState.recipe != null) sheet = RecipeSheet.SHARE },
                     colors = headerButtonColors(),
                     shape = HeaderButtonShape
                 ) {
@@ -407,6 +417,12 @@ fun RecipeDetailScreen(
                 viewModel.updatePlan(added, repeatWeekly, removed)
                 sheet = RecipeSheet.NONE
             },
+            onDismiss = { sheet = RecipeSheet.NONE }
+        )
+
+        RecipeSheet.SHARE -> ShareFormatSheet(
+            title = stringResource(Res.string.share_recipe),
+            onSelect = { pendingShare = it },
             onDismiss = { sheet = RecipeSheet.NONE }
         )
 

@@ -26,6 +26,7 @@ fun App(
     val themePalette by viewModel.themePalette.collectAsStateWithLifecycle()
     // Once per screen, so a language changed in the system settings is picked up when it's recreated.
     val language by remember { viewModel.language() }.collectAsStateWithLifecycle()
+    val hasReceivedShare by viewModel.hasReceivedShare.collectAsStateWithLifecycle()
     val darkTheme = themeMode == ThemeMode.DARK
 
     LaunchedEffect(darkTheme) { onDarkThemeChange(darkTheme) }
@@ -35,7 +36,7 @@ fun App(
         // Strings are resolved against the platform locale when they are composed, so everything
         // is recomposed on a language change. The back stack lives outside, so the user stays put.
         key(language) {
-            AppNavHost(navController)
+            AppNavHost(navController, hasReceivedShare)
         }
     }
 }

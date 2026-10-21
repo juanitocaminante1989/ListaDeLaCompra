@@ -11,6 +11,7 @@ import com.example.listadelacompra.presentation.mealplan.MealPlanViewModel
 import com.example.listadelacompra.presentation.missing.MissingIngredientsViewModel
 import com.example.listadelacompra.presentation.purchases.ItemPurchasesViewModel
 import com.example.listadelacompra.presentation.purchases.PurchaseRecordsViewModel
+import com.example.listadelacompra.presentation.received.ReceivedShareViewModel
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailViewModel
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorViewModel
 import com.example.listadelacompra.presentation.recipes.RecipesViewModel
@@ -36,6 +37,7 @@ val viewModelModule = module {
     viewModelOf(::RecipesViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::PurchaseRecordsViewModel)
+    viewModelOf(::ReceivedShareViewModel)
 
     viewModel { (listId: Long) ->
         ShoppingListDetailViewModel(
@@ -52,7 +54,8 @@ val viewModelModule = module {
             setAllShoppingItemsChecked = get(),
             removeShoppingItem = get(),
             createCategory = get(),
-            createSupermarket = get()
+            createSupermarket = get(),
+            shareList = get()
         )
     }
     viewModel { (listId: Long, itemId: Long) ->
@@ -106,6 +109,7 @@ val viewModelModule = module {
             removeFromMealPlan = get(),
             stopRecurringMeal = get(),
             deleteRecipe = get(),
+            shareRecipe = get(),
             clock = get()
         )
     }
