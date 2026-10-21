@@ -20,9 +20,13 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIViewController
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
 import platform.UniformTypeIdentifiers.UTTypeData
 import platform.UniformTypeIdentifiers.UTTypeJSON
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 
 /** iOS: shows the document picker in export mode to save a JSON file. */
 @OptIn(BetaInteropApi::class, ExperimentalForeignApi::class)
@@ -143,15 +147,26 @@ private class DocumentPickerDelegate : NSObject(), UIDocumentPickerDelegateProto
 
 private fun present(picker: UIDocumentPickerViewController, delegate: DocumentPickerDelegate) {
     picker.delegate = delegate
-    topViewController()?.presentViewController(picker, animated = true, completion = null)
+    // On the next main loop turn, so whatever Compose just closed is already gone.
+    dispatch_async(dispatch_get_main_queue()) {
+        topViewController()?.presentViewController(picker, animated = true, completion = null)
+    }
 }
 
-/** The controller on top of the key window, so the picker shows over whatever is presented. */
-@Suppress("DEPRECATION")
+/**
+ * The controller on top of the app's key window, so the picker shows over whatever is presented.
+ * Controllers being dismissed are skipped, as nothing can be presented over them.
+ */
 internal fun topViewController(): UIViewController? {
-    var controller = UIApplication.sharedApplication.keyWindow?.rootViewController
-    while (controller?.presentedViewController != null) {
-        controller = controller.presentedViewController
+    val windows = UIApplication.sharedApplication.connectedScenes
+        .filterIsInstance<UIWindowScene>()
+        .flatMap { it.windows.filterIsInstance<UIWindow>() }
+    val window = windows.firstOrNull { it.isKeyWindow() } ?: windows.firstOrNull()
+    var controller = window?.rootViewController
+    while (true) {
+        val presented = controller?.presentedViewController
+        if (presented == null || presented.isBeingDismissed()) break
+        controller = presented
     }
     return controller
 }

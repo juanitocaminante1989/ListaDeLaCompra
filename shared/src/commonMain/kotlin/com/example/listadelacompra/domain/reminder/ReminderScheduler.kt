@@ -1,8 +1,9 @@
 package com.example.listadelacompra.domain.reminder
 
 /**
- * Runs the periodic check that notifies the due reminders, on each platform's own background
- * mechanism. Calling [schedule] again while scheduled keeps the existing schedule.
+ * Gets the due reminders notified, each platform its own way: Android with a periodic check in the
+ * background, iOS by scheduling the notifications in advance and keeping them up to date with the
+ * data. Calling [schedule] again while scheduled keeps the existing schedule.
  */
 interface ReminderScheduler {
     fun schedule()

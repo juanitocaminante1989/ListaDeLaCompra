@@ -113,6 +113,10 @@ fun SettingsScreen(
     val saveDatabaseFile = rememberDatabaseFileSaver(viewModel::onDatabaseExportResult)
     val openDatabaseFile = rememberDatabaseFileOpener(viewModel::onImportDatabaseFilePicked)
     var confirmImportDatabase by remember { mutableStateOf(false) }
+    // The file picker opens once the confirmation sheet is gone: on iOS, opening it from the sheet's
+    // button presents it over the sheet as it is removed, and it never shows.
+    var pendingImport by remember { mutableStateOf(false) }
+    var pendingDatabaseImport by remember { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     val permissionDeniedText = stringResource(Res.string.notifications_permission_denied)
@@ -129,6 +133,20 @@ fun SettingsScreen(
         if (pendingExport != null) {
             viewModel.onExportLaunched()
             saveFile(pendingExport.fileName, pendingExport.content)
+        }
+    }
+
+    LaunchedEffect(pendingImport) {
+        if (pendingImport) {
+            pendingImport = false
+            openFile()
+        }
+    }
+
+    LaunchedEffect(pendingDatabaseImport) {
+        if (pendingDatabaseImport) {
+            pendingDatabaseImport = false
+            openDatabaseFile()
         }
     }
 
@@ -233,7 +251,7 @@ fun SettingsScreen(
             confirmLabel = stringResource(Res.string.import_data_confirm),
             onConfirm = {
                 confirmImport = false
-                openFile()
+                pendingImport = true
             },
             onDismiss = { confirmImport = false }
         )
@@ -246,7 +264,7 @@ fun SettingsScreen(
             confirmLabel = stringResource(Res.string.import_data_confirm),
             onConfirm = {
                 confirmImportDatabase = false
-                openDatabaseFile()
+                pendingDatabaseImport = true
             },
             onDismiss = { confirmImportDatabase = false }
         )
