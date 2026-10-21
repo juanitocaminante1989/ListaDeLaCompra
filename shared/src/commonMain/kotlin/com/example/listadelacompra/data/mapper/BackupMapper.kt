@@ -79,9 +79,9 @@ fun PurchaseEntity.toBackup() = BackupPurchase(id, itemId, listId, purchasedAt)
 fun BackupPurchase.toEntity() = PurchaseEntity(id, itemId, listId, purchasedAt)
 
 /** The [RecipeEntity] row as it is written in an export file. */
-fun RecipeEntity.toBackup() = BackupRecipe(id, name, instructions, prepMinutes, createdAt)
+fun RecipeEntity.toBackup() = BackupRecipe(id, name, instructions, prepMinutes, createdAt, servings)
 /** The [RecipeEntity] row to insert for this entry of an export file. */
-fun BackupRecipe.toEntity() = RecipeEntity(id, name, instructions, prepMinutes, createdAt)
+fun BackupRecipe.toEntity() = RecipeEntity(id, name, instructions, prepMinutes, servings, createdAt)
 
 /** The [RecipeIngredientEntity] row as it is written in an export file. */
 fun RecipeIngredientEntity.toBackup() = BackupRecipeIngredient(recipeId, itemId, quantity)

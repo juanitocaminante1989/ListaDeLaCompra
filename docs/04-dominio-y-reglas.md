@@ -56,7 +56,8 @@ lista ya borrada; entonces simplemente no coincide con ninguna.
 ## Recetas
 
 ### Guardar una receta — `SaveRecipeUseCase`
-- Recorta textos; descarta ingredientes sin nombre o con cantidad ≤ 0; `prepMinutes` ≤ 0 → `null`.
+- Recorta textos; descarta ingredientes sin nombre o con cantidad ≤ 0; `prepMinutes` ≤ 0 → `null`;
+  `servings` se ajusta entre 1 y `MAX_SERVINGS` (99).
 - Cada ingrediente (`RecipeIngredientInput`) se resuelve a un elemento:
   - con `itemId` → ese; sin él → el elemento con ese nombre si existe; si no, **se crea** con la
     unidad, categoría y supermercados indicados.
@@ -84,6 +85,18 @@ Se compara con una **lista de referencia** (`ingredientStatus`):
 - `ingredientNeeds(entries, recipes, listItems)`: para las recetas planificadas suma las cantidades
   por elemento (una receta planificada dos veces cuenta dos veces), indica de qué recetas y fechas
   viene cada necesidad, y las ordena por nombre.
+
+### Personas de una receta — `domain/recipe/RecipeServings.kt`
+Cada receta guarda para cuántas personas son sus cantidades (`Recipe.servings`, 2 por defecto). En
+el detalle, un selector − / + (o escribiendo el número) recalcula para otras personas, sin guardarlo:
+
+- Cantidades: `scaledQuantity(cantidad, de, a)`, mostradas con hasta un decimal (`formatQuantity`).
+- «Añadir a la lista», marcar un ingrediente que falta y «Crear lista» usan la cantidad recalculada
+  **redondeada hacia arriba** y nunca menor que 1 (`quantityToBuy`): las listas guardan enteros.
+- Valor nutricional: `RecipeNutrition.forServings` multiplica **todo** (total y desglose, unidades y
+  paquetes incluidos) por personas elegidas / personas de la receta. La regla de los 100 g por
+  unidad se aplica a la receta tal como está escrita.
+- Compartir (texto o enlace) usa las cantidades guardadas e indica para cuántas personas son.
 
 ### Valor nutricional de una receta — `domain/recipe/RecipeNutrition.kt`
 `recipeNutrition(ingredients, items)` suma los valores de los ingredientes (por 100 g, de Open Food
@@ -156,10 +169,13 @@ intervalo en días y fracción transcurrida 0..1).
 
 ## Compartir en formato de la app — `domain/usecase/share/`
 Además del texto, una lista (solo lo **pendiente**, como el texto) o una receta se comparten como un
-archivo `.listacompra` (JSON `SharedFileData`, con `app` y `version`; **sin ids**: nombres, cantidad,
-unidad y nombre de categoría). `ShareListUseCase` / `ShareRecipeUseCase` lo generan.
+enlace `listadelacompra://compartir?d=<base64url>` que abre la app. El contenido va **dentro del
+enlace** (no hay servidor): JSON `SharedContentData`, con `app` y `version`; **sin ids**: nombres,
+cantidad, unidad y nombre de categoría. `ShareListUseCase` / `ShareRecipeUseCase` lo generan y se
+envía como texto (nombre + enlace). Muchas apps de mensajería (WhatsApp, Telegram) no hacen pulsable
+un esquema propio.
 
-Al abrirlo con la app, `ReceiveSharedFileUseCase` lo deja pendiente (en memoria) y la app muestra
+Al abrirlo con la app, `ReceiveSharedLinkUseCase` lo deja pendiente (en memoria) y la app muestra
 `Screen.ReceivedShare`. Al añadirlo **no se borra nada** (no es la importación de copias):
 - `AddSharedListUseCase`: a una lista nueva con su nombre o a una existente. Cada elemento reutiliza
   el del mismo nombre (sin mayúsculas), que **conserva su categoría** y solo toma la unidad; si no

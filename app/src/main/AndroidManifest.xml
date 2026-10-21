@@ -37,34 +37,18 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!--
-              Lists and recipes shared in the app's own format (.listacompra files). Messaging apps
-              send them as JSON or as an unknown binary, so both are accepted; MainActivity checks
-              the contents.
-            -->
+            <!-- Lists and recipes shared as links in the app's own format; MainActivity checks them. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="application/json" />
-                <data android:mimeType="application/octet-stream" />
+                <data
+                    android:host="compartir"
+                    android:scheme="listadelacompra" />
             </intent-filter>
         </activity>
-
-        <!-- Hands the files shared in the app's own format to the app chosen to send them. -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.share"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/share_paths" />
-        </provider>
     </application>
 
 </manifest>

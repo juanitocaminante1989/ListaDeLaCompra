@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.presentation.common.CardShape
 import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.SectionLabel
+import com.example.listadelacompra.presentation.common.ServingsStepper
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.recipedetail.cookingSteps
 
@@ -185,6 +186,11 @@ fun RecipeEditorScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
+                    )
+                    ServingsStepper(
+                        servings = uiState.servings,
+                        onChange = viewModel::onServingsChange,
+                        modifier = Modifier.padding(start = 12.dp)
                     )
                 }
 

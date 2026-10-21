@@ -26,45 +26,18 @@
 		<string>es</string>
 		<string>en</string>
 	</array>
-	<!-- Lists and recipes shared in the app's own format (.listacompra files), opened with the app. -->
-	<key>UTExportedTypeDeclarations</key>
+	<!-- Lists and recipes shared as links in the app's own format (listadelacompra://compartir?d=…). -->
+	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-			<key>UTTypeIdentifier</key>
+			<key>CFBundleURLName</key>
 			<string>com.example.listadelacompra.share</string>
-			<key>UTTypeDescription</key>
-			<string>Lista de la compra</string>
-			<key>UTTypeConformsTo</key>
+			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>public.json</string>
-			</array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key>
-				<array>
-					<string>listacompra</string>
-				</array>
-			</dict>
-		</dict>
-	</array>
-	<key>CFBundleDocumentTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>Lista de la compra</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Owner</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>com.example.listadelacompra.share</string>
+				<string>listadelacompra</string>
 			</array>
 		</dict>
 	</array>
-	<!-- The app gets its own copy of an opened file, which it reads once and deletes. -->
-	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- Required by Compose Multiplatform to render at the display's full refresh rate. -->

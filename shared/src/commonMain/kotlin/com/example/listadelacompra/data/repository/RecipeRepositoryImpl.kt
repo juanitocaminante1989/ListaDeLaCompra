@@ -30,8 +30,9 @@ class RecipeRepositoryImpl(
         name: String,
         instructions: String,
         prepMinutes: Int?,
+        servings: Int,
         ingredients: Map<Long, Int>
-    ): Long = dao.saveRecipe(id, name, instructions, prepMinutes, ingredients, clock.now().toEpochMilliseconds())
+    ): Long = dao.saveRecipe(id, name, instructions, prepMinutes, servings, ingredients, clock.now().toEpochMilliseconds())
 
     override suspend fun setRecipeList(recipeId: Long, listId: Long) =
         dao.insertRecipeList(RecipeListEntity(recipeId = recipeId, listId = listId))

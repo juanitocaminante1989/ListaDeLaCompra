@@ -38,13 +38,13 @@ class ShareTextTest {
         )
 
         assertEquals(
-            "Tortilla\n30 min\n\nIngredientes:\n- Patatas (3 units)\n- Huevos (4 units)\n\nPreparación:\n1. Pela las patatas\n2. Bate los huevos",
-            recipeShareText(recipe, "30 min", "Ingredientes", "Preparación", quantity)
+            "Tortilla\n30 min\nPara 4 personas\n\nIngredientes:\n- Patatas (3 units)\n- Huevos (4 units)\n\nPreparación:\n1. Pela las patatas\n2. Bate los huevos",
+            recipeShareText(recipe, "30 min", "Para 4 personas", "Ingredientes", "Preparación", quantity)
         )
     }
 
     @Test
     fun `a recipe leaves out the parts it doesn't have`() = runTest {
-        assertEquals("Tostada", recipeShareText(Recipe(name = "Tostada"), null, "Ingredientes", "Preparación", quantity))
+        assertEquals("Tostada", recipeShareText(Recipe(name = "Tostada"), null, null, "Ingredientes", "Preparación", quantity))
     }
 }

@@ -16,9 +16,9 @@ struct ContentView: View {
         // Compose handles the insets (status bar, keyboard...) itself.
         ComposeView()
             .ignoresSafeArea()
-            // A list or a recipe shared in the app's own format, opened from another app.
+            // A list or a recipe shared as a link in the app's own format, opened from another app.
             .onOpenURL { url in
-                MainViewControllerKt.receiveSharedFile(url: url)
+                MainViewControllerKt.receiveSharedLink(url: url)
             }
     }
 }

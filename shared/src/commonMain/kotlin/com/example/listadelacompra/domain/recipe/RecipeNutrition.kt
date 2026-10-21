@@ -77,14 +77,3 @@ fun ingredientGrams(ingredient: RecipeIngredient): Double = when (ingredient.uni
 
 private val ItemUnit.isWeight: Boolean
     get() = this == ItemUnit.GRAMS || this == ItemUnit.KILOGRAMS
-
-private fun NutritionFacts.scaled(factor: Double) = NutritionFacts(
-    energyKcal = energyKcal?.times(factor),
-    fat = fat?.times(factor),
-    saturatedFat = saturatedFat?.times(factor),
-    carbohydrates = carbohydrates?.times(factor),
-    sugars = sugars?.times(factor),
-    fiber = fiber?.times(factor),
-    proteins = proteins?.times(factor),
-    salt = salt?.times(factor)
-)

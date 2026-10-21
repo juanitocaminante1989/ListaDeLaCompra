@@ -1,7 +1,7 @@
 # 3. Modelo de datos
 
 Base de datos: **Room multiplataforma** sobre SQLite embebido (`BundledSQLiteDriver`, misma versión
-de SQLite en Android e iOS). Archivo `lista_de_la_compra.db`. **Versión actual: 11**.
+de SQLite en Android e iOS). Archivo `lista_de_la_compra.db`. **Versión actual: 14**.
 
 - Android: `context.getDatabasePath("lista_de_la_compra.db")`.
 - iOS: carpeta `Documents/`.
@@ -51,7 +51,7 @@ Todas las fechas/instantes son **epoch millis** salvo `date` (ver nota).
 | `supermarkets` | `id` PK auto, `name` | — | |
 | `supermarket_items` | `supermarketId`, `itemId` — PK compuesta; columnas Open Food Facts como en `products` | ambas CASCADE | Dónde se puede comprar cada elemento, y su producto de Open Food Facts **en ese supermercado** (desde la v13). Quitar el elemento del supermercado borra ese producto. Las inserciones son `IGNORE`, así que editar no lo pierde. |
 | `purchases` | `id` PK auto, `itemId`, `listId?`, `purchasedAt` | `itemId → products` (CASCADE), `listId → shopping_lists` (**SET NULL**) | Cada vez que un elemento pasó de "no comprado" a "comprado". Se **conserva** al desmarcar. Base de los recordatorios. |
-| `recipes` | `id` PK auto, `name`, `instructions`, `prepMinutes?`, `createdAt` | — | `instructions` es texto libre (ver `cookingSteps`). |
+| `recipes` | `id` PK auto, `name`, `instructions`, `prepMinutes?`, `servings` (por defecto 2), `createdAt` | — | `instructions` es texto libre (ver `cookingSteps`). `servings`: para cuántas personas son las cantidades de sus ingredientes (desde la v14; las recetas anteriores quedan en 2). |
 | `recipe_ingredients` | `recipeId`, `itemId`, `quantity` — PK compuesta | ambas CASCADE | La cantidad va en la unidad del `Item`. |
 | `recipe_lists` | `recipeId` PK, `listId` | `recipeId → recipes` (CASCADE), `listId → shopping_lists` (CASCADE) | **A lo sumo una** lista "de la receta". |
 | `meal_plan` | `id` PK auto, `date`, `meal`, `recipeId` | `recipeId → recipes` (CASCADE) | Plan para **un día concreto**. Índice único (`date`,`meal`,`recipeId`). `date` = días desde 1970-01-01. `meal` = texto del enum `MealType`. |

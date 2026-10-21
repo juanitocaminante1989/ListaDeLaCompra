@@ -1,12 +1,14 @@
 package com.example.listadelacompra.domain.usecase.recipe
 
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
+import com.example.listadelacompra.domain.recipe.validServings
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.RecipeRepository
 import com.example.listadelacompra.domain.repository.TransactionRunner
 
 /**
- * Creates ([id] 0) or updates a recipe, trimming what the user typed. Returns the recipe id.
+ * Creates ([id] 0) or updates a recipe, trimming what the user typed and keeping [servings]
+ * between 1 and [com.example.listadelacompra.domain.model.MAX_SERVINGS]. Returns the recipe id.
  *
  * An ingredient without item reuses the item with its name, or creates it with the ingredient's
  * unit, category and supermarkets. An existing item keeps its category and supermarkets and only
@@ -25,6 +27,7 @@ class SaveRecipeUseCase(
         name: String,
         instructions: String,
         prepMinutes: Int?,
+        servings: Int,
         ingredients: List<RecipeIngredientInput>
     ): Long {
         val validIngredients = ingredients
@@ -42,6 +45,7 @@ class SaveRecipeUseCase(
                 name = recipeName,
                 instructions = instructions.trim(),
                 prepMinutes = prepMinutes?.takeIf { it > 0 },
+                servings = validServings(servings),
                 ingredients = quantities
             )
             if (id == 0L) createRecipeList(recipeId, recipeName, quantities)

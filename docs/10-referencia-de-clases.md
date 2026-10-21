@@ -91,7 +91,7 @@ Kotlin puro; no depende de Room, Compose ni Android. Ver [reglas de negocio](04-
 #### `domain/model/Recipe.kt`
 
 - **`Recipe`** (data class) — Receta con ingredientes, preparación en texto libre, minutos y lista asociada.
-  - Campos: `id: Long`, `name: String`, `instructions: String`, `prepMinutes: Int?`, `ingredients: List<RecipeIngredient>`, `listId: Long?`
+  - Campos: `id: Long`, `name: String`, `instructions: String`, `prepMinutes: Int?`, `servings: Int`, `ingredients: List<RecipeIngredient>`, `listId: Long?`
 - **`RecipeIngredient`** (data class) — Ingrediente de una receta (elemento + cantidad + unidad).
   - Campos: `itemId: Long`, `name: String`, `quantity: Int`, `unit: ItemUnit`, `categoryId: Long?`
 - **`RecipeIngredientInput`** (data class) — Ingrediente tal como se teclea al crear/editar una receta (puede ser un elemento aún inexistente).
@@ -216,7 +216,7 @@ Kotlin puro; no depende de Room, Compose ni Android. Ver [reglas de negocio](04-
 - **`RecipeRepository`** (interface) — Recetas: listar, guardar, asociar lista, borrar.
   - Operaciones:
     - `fun getRecipes(): Flow<List<Recipe>>`
-    - `suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, ingredients: Map<Long, Int>): Long`
+    - `suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, servings: Int, ingredients: Map<Long, Int>): Long`
     - `suspend fun setRecipeList(recipeId: Long, listId: Long)`
     - `suspend fun deleteRecipe(id: Long)`
 
@@ -395,7 +395,7 @@ Se invocan como función (`useCase(args)`). Los `Get…` devuelven `Flow`; los d
 | `DeleteRecipeUseCase` | `(id: Long)` | Borra la receta y la quita de la dieta. |
 | `GetRecipesUseCase` | `()` → `Flow<List<Recipe>>` | Recetas con ingredientes. |
 | `GetReferenceListIdUseCase` | `()` → `Flow<Long?>` | Id de la lista de referencia. |
-| `SaveRecipeUseCase` | `(id: Long, name: String, instructions: String, prepMinutes: Int?, ingredients: List<RecipeIngredientInput>)` → `Long` | Crea/actualiza receta resolviendo sus ingredientes; la nueva crea su lista. |
+| `SaveRecipeUseCase` | `(id: Long, name: String, instructions: String, prepMinutes: Int?, servings: Int, ingredients: List<RecipeIngredientInput>)` → `Long` | Crea/actualiza receta resolviendo sus ingredientes; la nueva crea su lista. |
 | `SetReferenceListIdUseCase` | `(id: Long)` | Elige la lista de referencia. |
 
 **`usecase/reminder/`**
@@ -411,9 +411,9 @@ Se invocan como función (`useCase(args)`). Los `Get…` devuelven `Flow`; los d
 | `ObserveUpcomingRemindersUseCase` | `()` → `Flow<List<PurchaseReminder>>` | Recordatorios actuales, el más próximo primero, al día con los datos. |
 | `ClaimRemindersToNotifyUseCase` | `(reminders, pendingKeys, limit)` → `List<PurchaseReminder>` | iOS: elige los que dejar programados y los marca como notificados. |
 | `ReleasePendingRemindersUseCase` | `(pendingKeys)` | iOS: quita la marca a los programados que se retiraron sin mostrarse. |
-| `ShareListUseCase` | `(listName, items)` → `ShareFile` | Archivo `.listacompra` de una lista (nombres de categoría, sin ids). |
-| `ShareRecipeUseCase` | `(recipe)` → `ShareFile` | Archivo `.listacompra` de una receta. |
-| `ReceiveSharedFileUseCase` | `(text)` | Deja pendiente lo recibido de fuera, o lo marca ilegible. |
+| `ShareListUseCase` | `(listName, items)` → `String` | Enlace `listadelacompra://` de una lista (nombres de categoría, sin ids). |
+| `ShareRecipeUseCase` | `(recipe)` → `String` | Enlace `listadelacompra://` de una receta. |
+| `ReceiveSharedLinkUseCase` | `(link)` | Deja pendiente lo que trae un enlace abierto desde fuera, o lo marca ilegible. |
 | `GetReceivedShareUseCase` | `()` → `Flow<ReceivedShare?>` | Lo recibido pendiente de añadir. |
 | `DismissReceivedShareUseCase` | `()` | Olvida lo recibido. |
 | `AddSharedListUseCase` | `(list, listId?)` → `Long` | Añade una lista recibida a una nueva o existente, uniendo por nombre. |
@@ -454,7 +454,7 @@ Implementa los puertos del dominio. Ver [modelo de datos](03-modelo-de-datos.md)
 
 #### `data/local/AppDatabase.kt`
 
-- **`AppDatabase`** (class) — Base de datos Room (v13, 13 entidades, esquema exportado). Expone los 7 DAOs. Nombre de archivo en `DATABASE_NAME`.
+- **`AppDatabase`** (class) — Base de datos Room (v14, 13 entidades, esquema exportado). Expone los 7 DAOs. Nombre de archivo en `DATABASE_NAME`.
 - **`AppDatabaseConstructor`** (object) — `expect object` que Room implementa por plataforma para construir `AppDatabase`.
 
 #### `data/local/Converters.kt`
@@ -463,7 +463,7 @@ Implementa los puertos del dominio. Ver [modelo de datos](03-modelo-de-datos.md)
 
 #### `data/local/Migrations.kt`
 
-Objetos `Migration` (SQL a mano): `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`, `MIGRATION_12_13`.
+Objetos `Migration` (SQL a mano): `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`, `MIGRATION_5_6`, `MIGRATION_6_7`, `MIGRATION_7_8`, `MIGRATION_8_9`, `MIGRATION_9_10`, `MIGRATION_10_11`, `MIGRATION_11_12`, `MIGRATION_12_13`, `MIGRATION_13_14`.
 
 #### `data/local/RoomTransactionRunner.kt`
 
@@ -507,7 +507,7 @@ Objetos `Migration` (SQL a mano): `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3
 
 #### `data/local/entity/RecipeEntity.kt`
 
-- **`RecipeEntity`** — tabla `recipes`. Campos: `id: Long`, `name: String`, `instructions: String`, `prepMinutes: Int?`, `createdAt: Long`
+- **`RecipeEntity`** — tabla `recipes`. Campos: `id: Long`, `name: String`, `instructions: String`, `prepMinutes: Int?`, `servings: Int`, `createdAt: Long`
 
 #### `data/local/entity/RecipeIngredientEntity.kt`
 
@@ -631,7 +631,7 @@ DTOs `@Serializable` del archivo de exportación; independientes de las entidade
 - **`BackupSupermarket`** — `id: Long`, `name: String`
 - **`BackupSupermarketItem`** — `supermarketId: Long`, `itemId: Long`
 - **`BackupPurchase`** — `id: Long`, `itemId: Long`, `listId: Long?`, `purchasedAt: Long`
-- **`BackupRecipe`** — `id: Long`, `name: String`, `instructions: String`, `prepMinutes: Int?`, `createdAt: Long`
+- **`BackupRecipe`** — `id: Long`, `name: String`, `instructions: String`, `prepMinutes: Int?`, `servings: Int`, `createdAt: Long`
 - **`BackupRecipeIngredient`** — `recipeId: Long`, `itemId: Long`, `quantity: Int`
 - **`BackupRecipeList`** — `recipeId: Long`, `listId: Long`
 - **`BackupMealPlanEntry`** — `id: Long`, `date: Long`, `meal: String`, `recipeId: Long`
@@ -1145,10 +1145,10 @@ Detalle de receta.
   - Campos: `entry: MealPlanEntry`, `stopRepeating: Boolean`
 - **`PlanWeek`** (data class) — Días de una semana en que la receta está planificada.
   - Campos: `weekStart: LocalDate`, `entries: List<MealPlanEntry>`
-- **`IngredientLine`** (data class) — Ingrediente con su estado frente a la lista.
+- **`IngredientLine`** (data class) — Ingrediente con su estado frente a la lista y su `quantity: Double` para las personas elegidas (`toBuy`: redondeada hacia arriba).
   - Campos: `ingredient: RecipeIngredient`, `status: IngredientStatus`
 - **`RecipeDetailUiState`** (data class) — Estado del detalle de receta.
-  - Campos: `isLoaded: Boolean`, `recipe: Recipe?`, `lines: List<IngredientLine>`, `lists: List<ShoppingList>`, `referenceList: ShoppingList?`, `listItems: Map<Long, List<ShoppingItem>>`, `plannedEntries: List<MealPlanEntry>`, `nutrition: RecipeNutrition?`
+  - Campos: `isLoaded: Boolean`, `recipe: Recipe?`, `lines: List<IngredientLine>`, `lists: List<ShoppingList>`, `referenceList: ShoppingList?`, `listItems: Map<Long, List<ShoppingItem>>`, `plannedEntries: List<MealPlanEntry>`, `servings: Int`, `nutrition: RecipeNutrition?`; `toBuy` (ingredientes con la cantidad a añadir a una lista)
 - **`RecipeDetailViewModel`** (class) — Detalle de receta: ingredientes vs. lista, añadir faltantes, crear lista, planificar, borrar, valor nutricional.
   - Métodos públicos: `missingIn`, `selectReferenceList`, `addToList`, `createList`, `setBought`, `showPlanWeek`, `updatePlan`, `delete`
 
@@ -1191,7 +1191,7 @@ Editor de receta.
 - **`IngredientDraft`** (data class) — Ingrediente en edición.
   - Campos: `key: Long`, `itemId: Long?`, `name: String`, `quantity: Int`, `unit: ItemUnit`, `categoryId: Long?`, `supermarketIds: Set<Long>`
 - **`RecipeEditorUiState`** (data class) — Estado del editor de recetas.
-  - Campos: `isNew: Boolean`, `isLoaded: Boolean`, `name: String`, `prepMinutes: String`, `instructions: String`, `ingredients: List<IngredientDraft>`, `items: List<Item>`, `categories: List<Category>`, `supermarkets: List<Supermarket>`, `planQuestion: UpcomingPlan?`, `isSaved: Boolean`
+  - Campos: `isNew: Boolean`, `isLoaded: Boolean`, `name: String`, `prepMinutes: String`, `servings: Int`, `instructions: String`, `ingredients: List<IngredientDraft>`, `items: List<Item>`, `categories: List<Category>`, `supermarkets: List<Supermarket>`, `planQuestion: UpcomingPlan?`, `isSaved: Boolean`
 - **`RecipeEditorViewModel`** (class) — Crear/editar receta; avisa de lo planificado al guardar.
   - Métodos públicos: `onNameChange`, `onPrepMinutesChange`, `onInstructionsChange`, `saveIngredient`, `removeIngredient`, `save`, `answerPlanQuestion`, `dismissPlanQuestion`
 

@@ -13,11 +13,11 @@ import com.example.listadelacompra.resources.share_as_text
 import com.example.listadelacompra.resources.share_as_text_description
 import org.jetbrains.compose.resources.stringResource
 
-/** How something is shared: as plain text anyone can read, or as a file in the app's own format. */
-enum class ShareFormat { TEXT, APP_FILE }
+/** How something is shared: as plain text anyone can read, or as a link that opens the app. */
+enum class ShareFormat { TEXT, APP_LINK }
 
 /**
- * Asks how to share: as plain text, or as a file that opens the app on the other side so it can be
+ * Asks how to share: as plain text, or as a link that opens the app on the other side so it can be
  * added there. Choosing closes the sheet; share once it's gone (e.g. from a `LaunchedEffect`), as
  * on iOS the share sheet doesn't show over a closing one.
  */
@@ -49,7 +49,7 @@ fun ShareFormatSheet(
                 showDivider = true,
                 onClick = {
                     onDismiss()
-                    onSelect(ShareFormat.APP_FILE)
+                    onSelect(ShareFormat.APP_LINK)
                 },
                 leading = { RowIcon(Icons.Outlined.ShoppingBasket, colors.primaryContainer, colors.onPrimaryContainer) }
             )

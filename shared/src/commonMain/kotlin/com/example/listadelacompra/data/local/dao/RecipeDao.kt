@@ -36,8 +36,8 @@ abstract class RecipeDao {
     @Insert
     abstract suspend fun insertRecipe(recipe: RecipeEntity): Long
 
-    @Query("UPDATE recipes SET name = :name, instructions = :instructions, prepMinutes = :prepMinutes WHERE id = :id")
-    abstract suspend fun updateRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?)
+    @Query("UPDATE recipes SET name = :name, instructions = :instructions, prepMinutes = :prepMinutes, servings = :servings WHERE id = :id")
+    abstract suspend fun updateRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, servings: Int)
 
     @Query("DELETE FROM recipes WHERE id = :id")
     abstract suspend fun deleteRecipe(id: Long)
@@ -58,13 +58,14 @@ abstract class RecipeDao {
         name: String,
         instructions: String,
         prepMinutes: Int?,
+        servings: Int,
         ingredients: Map<Long, Int>,
         now: Long
     ): Long {
         val recipeId = if (id == 0L) {
-            insertRecipe(RecipeEntity(name = name, instructions = instructions, prepMinutes = prepMinutes, createdAt = now))
+            insertRecipe(RecipeEntity(name = name, instructions = instructions, prepMinutes = prepMinutes, servings = servings, createdAt = now))
         } else {
-            updateRecipe(id, name, instructions, prepMinutes)
+            updateRecipe(id, name, instructions, prepMinutes, servings)
             deleteIngredients(id)
             id
         }

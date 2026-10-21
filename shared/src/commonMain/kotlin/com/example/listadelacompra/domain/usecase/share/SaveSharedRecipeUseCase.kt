@@ -34,6 +34,7 @@ class SaveSharedRecipeUseCase(
             name = recipe.name,
             instructions = recipe.instructions,
             prepMinutes = recipe.prepMinutes,
+            servings = recipe.servings,
             ingredients = ingredients
         )
     }

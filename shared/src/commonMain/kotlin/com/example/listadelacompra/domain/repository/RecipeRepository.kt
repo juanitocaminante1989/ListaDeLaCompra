@@ -9,9 +9,9 @@ interface RecipeRepository {
     fun getRecipes(): Flow<List<Recipe>>
     /**
      * Creates the recipe ([id] 0) or updates it, making it need exactly [ingredients] (item id to
-     * quantity). Returns the recipe id.
+     * quantity, for [servings] people). Returns the recipe id.
      */
-    suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, ingredients: Map<Long, Int>): Long
+    suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, servings: Int, ingredients: Map<Long, Int>): Long
     /** Makes [listId] the shopping list of the recipe [recipeId], replacing the one it had. */
     suspend fun setRecipeList(recipeId: Long, listId: Long)
     /** Deletes the recipe and takes it out of the diet; its items are kept. */

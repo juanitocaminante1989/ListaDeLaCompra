@@ -18,7 +18,7 @@ nativas. La UI (Compose Multiplatform) es la misma que en iOS.
 | Código Android compartido | `shared/src/androidMain/kotlin/com/example/listadelacompra/` |
 | Koin de plataforma | `.../di/PlatformModule.android.kt` (Room builder con `getDatabasePath`, DataStore, `AndroidAppLocaleStore`, `WorkManagerReminderScheduler`, `ReminderNotifier`) |
 | Recordatorios | `.../data/reminder/WorkManagerReminderScheduler.kt`, `ReminderWorker.kt`, `.../presentation/notification/ReminderNotifier.kt` |
-| `actual` de UI | `.../presentation/common/FilePickers.android.kt` (SAF `CreateDocument`/`OpenDocument`), `NotificationPermission.android.kt` (`POST_NOTIFICATIONS`, Android 13+), `TextReader.android.kt` (`TextToSpeech`), `TextSharer.android.kt` (chooser de `ACTION_SEND` en `text/plain`), `FileSharer.android.kt` (archivo `.listacompra` por `FileProvider` `<paquete>.share`) |
+| `actual` de UI | `.../presentation/common/FilePickers.android.kt` (SAF `CreateDocument`/`OpenDocument`), `NotificationPermission.android.kt` (`POST_NOTIFICATIONS`, Android 13+), `TextReader.android.kt` (`TextToSpeech`), `TextSharer.android.kt` (chooser de `ACTION_SEND` en `text/plain`) |
 | Otros `actual` | `.../data/local/TemporaryFiles.android.kt`, `AndroidAppLocaleStore.kt` |
 | Tests JVM | `shared/src/androidHostTest/.../di/KoinGraphTest.kt` (verifica el grafo; tipos de plataforma y argumentos de navegación en `extraTypes`) |
 
@@ -29,9 +29,9 @@ nativas. La UI (Compose Multiplatform) es la misma que en iOS.
 - Si no hay permiso de notificaciones, el worker **no consume** los recordatorios.
 - Manifest: `POST_NOTIFICATIONS` y `<queries>` para `TTS_SERVICE` (Android 11+).
   `MainActivity` con `configChanges="uiMode"`, `adjustResize` y `launchMode="singleTask"`, y un
-  `intent-filter` `VIEW` (`application/json`, `application/octet-stream`) para abrir lo compartido en
-  formato de la app: `MainActivity` lee el archivo (máx. 1 MB) y lo pasa a `ReceiveSharedFileUseCase`.
-  `<provider>` `FileProvider` con `res/xml/share_paths.xml` (`cache/shared/`).
+  `intent-filter` `VIEW` (`listadelacompra://compartir`) para abrir lo compartido en formato de la
+  app: `MainActivity` pasa `intent.dataString` a `ReceiveSharedLinkUseCase`. Para probarlo:
+  `adb shell am start -a android.intent.action.VIEW -d '<enlace>'`.
 - Tema de arranque: la ventana inicial sale del XML y sigue el modo **del sistema**; en API 31+
   `MainActivity` llama a `UiModeManager.setApplicationNightMode` para alinearla con el tema elegido.
 - Idioma: `AppCompatDelegate.setApplicationLocales` (persiste y recrea la actividad).

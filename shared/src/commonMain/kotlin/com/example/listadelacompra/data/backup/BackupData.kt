@@ -1,5 +1,6 @@
 package com.example.listadelacompra.data.backup
 
+import com.example.listadelacompra.domain.model.DEFAULT_SERVINGS
 import kotlinx.serialization.Serializable
 
 /**
@@ -98,7 +99,9 @@ data class BackupRecipe(
     val name: String,
     val instructions: String = "",
     val prepMinutes: Int? = null,
-    val createdAt: Long
+    val createdAt: Long,
+    /** Missing in files exported before recipes said how many people they are for. */
+    val servings: Int = DEFAULT_SERVINGS
 )
 
 /** An item a recipe needs, in an export file. */

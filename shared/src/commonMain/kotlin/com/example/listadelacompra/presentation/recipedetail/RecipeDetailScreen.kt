@@ -63,12 +63,13 @@ import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.rememberTextReader
 import com.example.listadelacompra.presentation.common.ShareFormat
 import com.example.listadelacompra.presentation.common.ShareFormatSheet
-import com.example.listadelacompra.presentation.common.rememberFileSharer
 import com.example.listadelacompra.presentation.common.rememberTextSharer
+import com.example.listadelacompra.presentation.common.appLinkShareText
 import com.example.listadelacompra.presentation.common.recipeShareText
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.common.recipeMeta
-import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
+import com.example.listadelacompra.presentation.common.quantityText
+import com.example.listadelacompra.presentation.common.ServingsStepper
 import com.example.listadelacompra.presentation.recipedetail.components.AddToListSheet
 import com.example.listadelacompra.presentation.recipedetail.components.IngredientSheet
 import com.example.listadelacompra.presentation.recipedetail.components.PlanRecipeSheet
@@ -117,7 +118,6 @@ fun RecipeDetailScreen(
     val colors = MaterialTheme.colorScheme
     val textReader = rememberTextReader()
     val shareText = rememberTextSharer()
-    val shareFile = rememberFileSharer()
     // Shared once the sheet to choose the format is gone.
     var pendingShare by remember { mutableStateOf<ShareFormat?>(null) }
     var cooking by rememberSaveable { mutableStateOf(false) }
@@ -141,12 +141,15 @@ fun RecipeDetailScreen(
                     recipeShareText(
                         recipe = recipe,
                         prepTime = minutes?.let { getPluralString(Res.plurals.minutes_short, it, it) },
+                        // The quantities shared are the recipe's own, so it says who they are for.
+                        servings = recipe.servings.takeIf { recipe.ingredients.isNotEmpty() }
+                            ?.let { getPluralString(Res.plurals.servings_for, it, it) },
                         ingredientsTitle = getString(Res.string.ingredients_title),
                         stepsTitle = getString(Res.string.preparation_title)
                     ) { unit, quantity -> getPluralString(unit.quantityPluralsRes(), quantity, quantity) }
                 )
             }
-            ShareFormat.APP_FILE -> viewModel.shareFile()?.let { shareFile(it.fileName, it.content) }
+            ShareFormat.APP_LINK -> if (recipe != null) shareText(appLinkShareText(recipe.name, viewModel.shareLink(recipe)))
             null -> return@LaunchedEffect
         }
         pendingShare = null
@@ -272,6 +275,20 @@ fun RecipeDetailScreen(
                 }
             }
 
+            if (recipe.ingredients.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ServingsStepper(servings = uiState.servings, onChange = viewModel::setServings)
+                    if (uiState.servings != recipe.servings) {
+                        Text(
+                            text = pluralStringResource(Res.plurals.recipe_written_for, recipe.servings, recipe.servings),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                }
+            }
+
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SectionLabel(stringResource(Res.string.ingredients_title), modifier = Modifier.weight(1f))
@@ -306,7 +323,7 @@ fun RecipeDetailScreen(
                             showDivider = false,
                             // Without a list there is nowhere to mark it as bought.
                             onClick = if (uiState.referenceList != null) ({ markingItemId = ingredient.itemId }) else null,
-                            meta = pluralStringResource(ingredient.unit.quantityPluralsRes(), ingredient.quantity, ingredient.quantity),
+                            meta = quantityText(ingredient.unit, line.quantity),
                             done = bought,
                             leading = {
                                 if (line.status == IngredientStatus.MISSING) {
@@ -394,7 +411,7 @@ fun RecipeDetailScreen(
             } else {
                 AddToListSheet(
                     recipeName = recipe.name,
-                    ingredients = recipe.ingredients,
+                    ingredients = uiState.toBuy,
                     lists = uiState.lists,
                     initialListId = list.id,
                     missingIn = uiState::missingIn,
@@ -548,8 +565,9 @@ private fun CookingStep(steps: List<String>, index: Int, lines: List<IngredientL
             SectionLabel(stringResource(Res.string.in_this_step))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 mentioned.forEach { ingredient ->
-                    val missing = lines.firstOrNull { it.ingredient.itemId == ingredient.itemId }?.status == IngredientStatus.MISSING
-                    val quantity = pluralStringResource(ingredient.unit.quantityPluralsRes(), ingredient.quantity, ingredient.quantity)
+                    val line = lines.firstOrNull { it.ingredient.itemId == ingredient.itemId }
+                    val missing = line?.status == IngredientStatus.MISSING
+                    val quantity = quantityText(ingredient.unit, line?.quantity ?: ingredient.quantity.toDouble())
                     Text(
                         text = "${ingredient.name} · $quantity",
                         style = MaterialTheme.typography.labelLarge,

@@ -57,7 +57,7 @@ class BackupMapperTest {
 
     @Test
     fun `recipes and the diet survive a round trip through the backup`() {
-        val recipe = RecipeEntity(id = 2, name = "Lentejas", instructions = "Cocer", prepMinutes = 45, createdAt = 1_000L)
+        val recipe = RecipeEntity(id = 2, name = "Lentejas", instructions = "Cocer", prepMinutes = 45, servings = 4, createdAt = 1_000L)
         val ingredient = RecipeIngredientEntity(recipeId = 2, itemId = 4, quantity = 400)
         val entry = MealPlanEntryEntity(id = 3, date = 20_000L, meal = MealType.DINNER, recipeId = 2)
 
