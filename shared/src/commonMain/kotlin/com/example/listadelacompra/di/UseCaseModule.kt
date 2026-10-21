@@ -57,6 +57,13 @@ import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurcha
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SyncReminderScheduleUseCase
 import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCase
+import com.example.listadelacompra.domain.usecase.share.AddSharedListUseCase
+import com.example.listadelacompra.domain.usecase.share.DismissReceivedShareUseCase
+import com.example.listadelacompra.domain.usecase.share.GetReceivedShareUseCase
+import com.example.listadelacompra.domain.usecase.share.ReceiveSharedFileUseCase
+import com.example.listadelacompra.domain.usecase.share.SaveSharedRecipeUseCase
+import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
+import com.example.listadelacompra.domain.usecase.share.ShareRecipeUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetThemeModeUseCase
@@ -143,6 +150,14 @@ val useCaseModule = module {
     factoryOf(::ObserveUpcomingRemindersUseCase)
     factoryOf(::ClaimRemindersToNotifyUseCase)
     factoryOf(::ReleasePendingRemindersUseCase)
+
+    factoryOf(::ShareListUseCase)
+    factoryOf(::ShareRecipeUseCase)
+    factoryOf(::ReceiveSharedFileUseCase)
+    factoryOf(::GetReceivedShareUseCase)
+    factoryOf(::DismissReceivedShareUseCase)
+    factoryOf(::AddSharedListUseCase)
+    factoryOf(::SaveSharedRecipeUseCase)
 
     factoryOf(::SearchNutritionProductsUseCase)
     factoryOf(::LinkItemNutritionUseCase)

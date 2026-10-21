@@ -3,12 +3,10 @@ package com.example.listadelacompra.presentation.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.ShareFile
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
-import com.example.listadelacompra.presentation.common.CategoryFilter
-import com.example.listadelacompra.presentation.common.ItemFilterOptions
-import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
@@ -20,8 +18,12 @@ import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemChecked
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
+import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
+import com.example.listadelacompra.presentation.common.CategoryFilter
+import com.example.listadelacompra.presentation.common.ItemFilterOptions
+import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +62,8 @@ class ShoppingListDetailViewModel(
     private val setAllShoppingItemsChecked: SetAllShoppingItemsCheckedUseCase,
     private val removeShoppingItem: RemoveShoppingItemUseCase,
     private val createCategory: CreateCategoryUseCase,
-    private val createSupermarket: CreateSupermarketUseCase
+    private val createSupermarket: CreateSupermarketUseCase,
+    private val shareList: ShareListUseCase
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -286,6 +289,12 @@ class ShoppingListDetailViewModel(
     fun removeItem(id: Long) {
         viewModelScope.launch { removeShoppingItem(listId, id) }
     }
+
+    /**
+     * The file to share what is still to buy in the app's own format, like the text: every item not
+     * bought, whatever the search and filters show.
+     */
+    suspend fun pendingShareFile(listName: String): ShareFile = shareList(listName, uiState.value.pendingItems)
 }
 
 /** Ids of the supermarkets each item is in; items in no supermarket are left out. */

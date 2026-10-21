@@ -17,7 +17,7 @@ La UI es la misma Compose Multiplatform que Android; iOS solo aporta el arranque
 | Configuración | `iosApp/Configuration/Config.xcconfig` (`TEAM_ID`, `PRODUCT_BUNDLE_IDENTIFIER = com.example.listadelacompra.ios$(TEAM_ID)`, versión 1.0). Cada desarrollador pone su `TEAM_ID`. |
 | Entrada Compose | `shared/src/iosMain/kotlin/com/example/listadelacompra/MainViewController.kt` (`ComposeUIViewController { App(onDarkThemeChange = …) }`, ajusta `overrideUserInterfaceStyle`) |
 | Koin de plataforma | `.../di/PlatformModule.ios.kt` (BD y DataStore en `Documents/`, `IosAppLocaleStore`, `LocalNotificationReminderScheduler`) |
-| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`requestAuthorization` de `UNUserNotificationCenter`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` (`UIActivityViewController`; usa `topViewController()` de `FilePickers.ios.kt`) |
+| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`requestAuthorization` de `UNUserNotificationCenter`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` y `FileSharer.ios.kt` (`UIActivityViewController`); todos se muestran con `presentOnTop()` de `SystemPresenter.ios.kt` |
 | Otros | `.../data/local/IosAppLocaleStore.kt` (`AppleLanguages` en `NSUserDefaults`), `TemporaryFiles.ios.kt` (`NSTemporaryDirectory()`), `.../data/reminder/LocalNotificationReminderScheduler.kt` |
 | Gradle | `shared/build.gradle.kts`: targets `iosX64`, `iosArm64`, `iosSimulatorArm64`; framework **estático** `Shared`; `-Xexpect-actual-classes` (por el `expect object AppDatabaseConstructor` de Room) |
 
@@ -28,6 +28,16 @@ La UI es la misma Compose Multiplatform que Android; iOS solo aporta el arranque
   elementos, las compras o los ajustes, o la app vuelve a primer plano. Marca como notificado al
   programar (`ClaimRemindersToNotifyUseCase`), como mucho 60 pendientes, y las muestra también con la
   app abierta (delegado de `UNUserNotificationCenter`). Probar en un iPhone real.
+- **Mostrar controladores del sistema** (compartir, selector de archivos): siempre con `presentOnTop()`
+  (`SystemPresenter.ios.kt`), que los presenta en una ventana propia transparente por encima de todo y
+  la quita al cerrarlos (`closePresentationWindow()`). Compose pone sus hojas y menús en otra ventana
+  (nivel 2001, sin controlador) que se vuelve la activa al tocarla; presentar desde la ventana de la
+  app justo después de cerrar una hoja fallaba (en iPad no salía nada). En iPad el compartir es un
+  popover centrado y sin flecha.
+- **Abrir lo compartido**: `Info.plist` exporta el UTI `com.example.listadelacompra.share`
+  (extensión `.listacompra`, conforma a `public.json`) y lo declara en `CFBundleDocumentTypes`
+  (`Owner`); `ContentView.swift` pasa la URL de `onOpenURL` a `MainViewControllerKt.receiveSharedFile`,
+  que lee el archivo (máx. 1 MB), borra la copia de `Documents/Inbox` y llama a `ReceiveSharedFileUseCase`.
 - Idioma: iOS no recrea la pantalla al cambiarlo; funciona porque `App()` recompone con
   `key(language)`. `NSLocale.preferredLanguages` sigue a `AppleLanguages`.
 - Todo `expect` nuevo en `commonMain` necesita su `actual` en `iosMain`, o falla la compilación de

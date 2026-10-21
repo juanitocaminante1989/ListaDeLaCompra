@@ -411,6 +411,13 @@ Se invocan como función (`useCase(args)`). Los `Get…` devuelven `Flow`; los d
 | `ObserveUpcomingRemindersUseCase` | `()` → `Flow<List<PurchaseReminder>>` | Recordatorios actuales, el más próximo primero, al día con los datos. |
 | `ClaimRemindersToNotifyUseCase` | `(reminders, pendingKeys, limit)` → `List<PurchaseReminder>` | iOS: elige los que dejar programados y los marca como notificados. |
 | `ReleasePendingRemindersUseCase` | `(pendingKeys)` | iOS: quita la marca a los programados que se retiraron sin mostrarse. |
+| `ShareListUseCase` | `(listName, items)` → `ShareFile` | Archivo `.listacompra` de una lista (nombres de categoría, sin ids). |
+| `ShareRecipeUseCase` | `(recipe)` → `ShareFile` | Archivo `.listacompra` de una receta. |
+| `ReceiveSharedFileUseCase` | `(text)` | Deja pendiente lo recibido de fuera, o lo marca ilegible. |
+| `GetReceivedShareUseCase` | `()` → `Flow<ReceivedShare?>` | Lo recibido pendiente de añadir. |
+| `DismissReceivedShareUseCase` | `()` | Olvida lo recibido. |
+| `AddSharedListUseCase` | `(list, listId?)` → `Long` | Añade una lista recibida a una nueva o existente, uniendo por nombre. |
+| `SaveSharedRecipeUseCase` | `(recipe)` → `Long` | Guarda una receta recibida como nueva, con su lista. |
 
 **`usecase/settings/`**
 

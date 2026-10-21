@@ -37,4 +37,8 @@ sealed interface Screen {
     /** What the diet of the week starting on [weekStart] (days since 1970-01-01) is missing. */
     @Serializable
     data class MissingIngredients(val weekStart: Long) : Screen
+
+    /** A list or a recipe received from someone else, opened from outside the app, to add it. */
+    @Serializable
+    data object ReceivedShare : Screen
 }

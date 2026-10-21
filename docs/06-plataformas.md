@@ -23,6 +23,9 @@ El compilador exige `-Xexpect-actual-classes` (configurado en `shared/build.grad
 | Guardar/abrir JSON y SQLite | `rememberJsonFileSaver/Opener`, `rememberDatabaseFileSaver/Opener` | Storage Access Framework (`CreateDocument`/`OpenDocument`) | `UIDocumentPickerViewController` |
 | Archivos temporales | `temporaryFilePath`, `deleteFile` | `java.io.tmpdir` (= caché de la app) | `NSTemporaryDirectory()` |
 | Leer en voz alta | `rememberTextReader()` → `TextReader` | `TextToSpeech` | `AVSpeechSynthesizer` |
+| Compartir texto | `rememberTextSharer()` | Chooser de `ACTION_SEND` (`text/plain`) | `UIActivityViewController` |
+| Compartir en formato de la app | `rememberFileSharer()` | Archivo en `cache/shared/` + `FileProvider` (`<paquete>.share`, `res/xml/share_paths.xml`), `ACTION_SEND` como `application/json` | Archivo en `tmp/shared/` + `UIActivityViewController` |
+| Abrir lo compartido | `ReceiveSharedFileUseCase` | `intent-filter` `VIEW` (`application/json` y `octet-stream`) en `MainActivity` (`singleTask`; `onCreate`/`onNewIntent`) | UTI `com.example.listadelacompra.share` (`.listacompra`) en `Info.plist`, `onOpenURL` → `MainViewControllerKt.receiveSharedFile` |
 | Tema nativo (barra de estado) | `App(onDarkThemeChange)` | `MainActivity.syncLaunchWindowTheme` (`UiModeManager`, API 31+) | `overrideUserInterfaceStyle` en las ventanas |
 
 ## Android

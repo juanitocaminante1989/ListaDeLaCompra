@@ -52,11 +52,14 @@ abren al buscar y se cierran al limpiar, sugerencias de elementos del catálogo 
 lista, crear categoría o supermercado desde la hoja del elemento, marcar todo/desmarcar todo.
 Pulsar un elemento abre `Screen.ItemDetail(listId, itemId)`.
 
-**Compartir** (menú ⋮, "Compartir pendientes"): texto plano con el nombre de la lista y una línea
-por elemento **pendiente** (`uiState.pendingItems`: todos los no comprados por nombre, **sin**
-aplicar búsqueda ni filtros). Desactivado si no queda nada. Texto en
-`S/presentation/common/ShareText.kt` (`shoppingListShareText`), hoja del sistema con
-`rememberTextSharer()` (expect, `TextSharer.kt`).
+**Compartir** (menú ⋮, "Compartir pendientes"): abre `ShareFormatSheet` para elegir formato. Ambos
+envían solo lo **pendiente** (`uiState.pendingItems`: todos los no comprados por nombre, **sin**
+aplicar búsqueda ni filtros); desactivado si no queda nada.
+- Como texto: `shoppingListShareText` (`S/presentation/common/ShareText.kt`) con `rememberTextSharer()`.
+- En formato de la app: archivo `.listacompra` de `ShareListUseCase` (`viewModel.pendingShareFile`)
+  con `rememberFileSharer()`. Quien lo abre lo añade desde `Screen.ReceivedShare` a una lista nueva
+  o existente (`AddSharedListUseCase`; ver `docs/04-dominio-y-reglas.md`).
+- Se comparte en un `LaunchedEffect` cuando la hoja ya se ha cerrado (en iOS no se ve sobre una que se cierra).
 
 ## Reglas
 

@@ -69,10 +69,13 @@ azúcares ya están dentro). Se calcula al vuelo: no hay nada guardado en BD.
 
 ## Compartir
 
-Botón de compartir en la cabecera del detalle: texto plano con nombre, minutos (si hay), **todos**
-los ingredientes con su cantidad (comprados o no) y los pasos numerados de `cookingSteps`.
-`recipeShareText` en `S/presentation/common/ShareText.kt`; hoja del sistema con
-`rememberTextSharer()`.
+Botón de compartir en la cabecera del detalle: abre `ShareFormatSheet`.
+- Como texto: nombre, minutos (si hay), **todos** los ingredientes con su cantidad (comprados o no) y
+  los pasos numerados de `cookingSteps`. `recipeShareText` en `S/presentation/common/ShareText.kt`;
+  hoja del sistema con `rememberTextSharer()`.
+- En formato de la app: archivo `.listacompra` de `ShareRecipeUseCase` (`viewModel.shareFile()`) con
+  `rememberFileSharer()`. Quien lo abre la guarda como receta **nueva**, con su lista
+  (`SaveSharedRecipeUseCase` → `SaveRecipeUseCase`), desde `Screen.ReceivedShare`.
 
 ## Pasos de cocina
 

@@ -49,18 +49,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
-import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +83,9 @@ import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.TextFieldSheet
 import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
+import com.example.listadelacompra.presentation.common.ShareFormat
+import com.example.listadelacompra.presentation.common.ShareFormatSheet
+import com.example.listadelacompra.presentation.common.rememberFileSharer
 import com.example.listadelacompra.presentation.common.rememberTextSharer
 import com.example.listadelacompra.presentation.common.shoppingListShareText
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
@@ -101,6 +103,7 @@ private sealed interface ItemDialogState {
     data object CreateSupermarket : ItemDialogState
     data class Edit(val item: ShoppingItem) : ItemDialogState
     data class ConfirmRemove(val item: ShoppingItem) : ItemDialogState
+    data object ChooseShareFormat : ItemDialogState
 }
 
 private val ScreenPadding = 20.dp
@@ -122,7 +125,23 @@ fun ShoppingListDetailScreen(
     val colors = MaterialTheme.colorScheme
     val categoryNames = remember(uiState.categories) { uiState.categories.associate { it.id to it.name } }
     val shareText = rememberTextSharer()
-    val scope = rememberCoroutineScope()
+    val shareFile = rememberFileSharer()
+    // Shared once the sheet to choose the format is gone.
+    var pendingShare by remember { mutableStateOf<ShareFormat?>(null) }
+
+    // Only what is still to buy is shared, whatever the search and filters show.
+    LaunchedEffect(pendingShare) {
+        when (pendingShare) {
+            ShareFormat.TEXT -> shareText(
+                shoppingListShareText(listName, uiState.pendingItems) { unit, quantity ->
+                    getPluralString(unit.quantityPluralsRes(), quantity, quantity)
+                }
+            )
+            ShareFormat.APP_FILE -> viewModel.pendingShareFile(listName).let { shareFile(it.fileName, it.content) }
+            null -> return@LaunchedEffect
+        }
+        pendingShare = null
+    }
 
     Scaffold(
         containerColor = colors.background,
@@ -157,16 +176,7 @@ fun ShoppingListDetailScreen(
                 onClearSupermarkets = viewModel::clearSupermarketFilter,
                 onToggleFilters = viewModel::toggleFiltersVisible,
                 onToggleAllCategories = viewModel::toggleAllCategoriesExpanded,
-                // Only what is still to buy is shared, whatever the search and filters show.
-                onShare = {
-                    scope.launch {
-                        shareText(
-                            shoppingListShareText(listName, uiState.pendingItems) { unit, quantity ->
-                                getPluralString(unit.quantityPluralsRes(), quantity, quantity)
-                            }
-                        )
-                    }
-                }
+                onShare = { dialogState = ItemDialogState.ChooseShareFormat }
             )
             LazyColumn(
                 contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 4.dp, bottom = 24.dp),
@@ -304,6 +314,12 @@ fun ShoppingListDetailScreen(
                 viewModel.removeItem(state.item.id)
                 dialogState = ItemDialogState.None
             },
+            onDismiss = { dialogState = ItemDialogState.None }
+        )
+
+        is ItemDialogState.ChooseShareFormat -> ShareFormatSheet(
+            title = stringResource(Res.string.share_list),
+            onSelect = { pendingShare = it },
             onDismiss = { dialogState = ItemDialogState.None }
         )
     }

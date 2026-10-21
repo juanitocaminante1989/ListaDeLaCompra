@@ -1,5 +1,6 @@
 package com.example.listadelacompra.presentation.detail
 
+import com.example.listadelacompra.data.repository.SharedContentRepositoryImpl
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
@@ -19,6 +20,7 @@ import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemChecked
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
+import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.CreateSupermarketUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import kotlinx.coroutines.Dispatchers
@@ -80,7 +82,8 @@ class ShoppingListDetailViewModelTest {
             setAllShoppingItemsChecked = SetAllShoppingItemsCheckedUseCase(items, items, DirectTransactionRunner, FakeClock()),
             removeShoppingItem = RemoveShoppingItemUseCase(items),
             createCategory = CreateCategoryUseCase(categories),
-            createSupermarket = CreateSupermarketUseCase(supermarkets)
+            createSupermarket = CreateSupermarketUseCase(supermarkets),
+            shareList = ShareListUseCase(categories, SharedContentRepositoryImpl())
         )
         // The state is only computed while observed, as by the screen.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
