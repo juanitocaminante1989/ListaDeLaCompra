@@ -60,7 +60,7 @@ import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCa
 import com.example.listadelacompra.domain.usecase.share.AddSharedListUseCase
 import com.example.listadelacompra.domain.usecase.share.DismissReceivedShareUseCase
 import com.example.listadelacompra.domain.usecase.share.GetReceivedShareUseCase
-import com.example.listadelacompra.domain.usecase.share.ReceiveSharedFileUseCase
+import com.example.listadelacompra.domain.usecase.share.ReceiveSharedLinkUseCase
 import com.example.listadelacompra.domain.usecase.share.SaveSharedRecipeUseCase
 import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
 import com.example.listadelacompra.domain.usecase.share.ShareRecipeUseCase
@@ -153,7 +153,7 @@ val useCaseModule = module {
 
     factoryOf(::ShareListUseCase)
     factoryOf(::ShareRecipeUseCase)
-    factoryOf(::ReceiveSharedFileUseCase)
+    factoryOf(::ReceiveSharedLinkUseCase)
     factoryOf(::GetReceivedShareUseCase)
     factoryOf(::DismissReceivedShareUseCase)
     factoryOf(::AddSharedListUseCase)

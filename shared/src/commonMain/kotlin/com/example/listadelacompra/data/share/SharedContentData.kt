@@ -3,12 +3,12 @@ package com.example.listadelacompra.data.share
 import kotlinx.serialization.Serializable
 
 /**
- * Contents of a file shared in the app's own format: a [list] or a [recipe]. [app] tells it apart
- * from any other JSON file. Bump [CURRENT_VERSION] when the format changes in a way older apps
- * can't read.
+ * What a link shared in the app's own format carries: a [list] or a [recipe]. [app] tells it apart
+ * from any other JSON. Bump [CURRENT_VERSION] when the format changes in a way older apps can't
+ * read.
  */
 @Serializable
-data class SharedFileData(
+data class SharedContentData(
     val app: String = APP_ID,
     val version: Int = CURRENT_VERSION,
     val list: SharedListData? = null,
@@ -28,7 +28,9 @@ data class SharedRecipeData(
     val name: String,
     val instructions: String = "",
     val prepMinutes: Int? = null,
-    val ingredients: List<SharedItemData> = emptyList()
+    val ingredients: List<SharedItemData> = emptyList(),
+    /** Missing in links sent before recipes said how many people they are for. */
+    val servings: Int? = null
 )
 
 /** [unit] is the name of an [com.example.listadelacompra.domain.model.ItemUnit]. */

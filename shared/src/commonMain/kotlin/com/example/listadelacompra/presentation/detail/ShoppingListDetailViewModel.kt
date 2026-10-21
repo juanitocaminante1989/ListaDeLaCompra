@@ -3,7 +3,6 @@ package com.example.listadelacompra.presentation.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
-import com.example.listadelacompra.domain.model.ShareFile
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
@@ -291,10 +290,10 @@ class ShoppingListDetailViewModel(
     }
 
     /**
-     * The file to share what is still to buy in the app's own format, like the text: every item not
+     * The link to share what is still to buy in the app's own format, like the text: every item not
      * bought, whatever the search and filters show.
      */
-    suspend fun pendingShareFile(listName: String): ShareFile = shareList(listName, uiState.value.pendingItems)
+    suspend fun pendingShareLink(listName: String): String = shareList(listName, uiState.value.pendingItems)
 }
 
 /** Ids of the supermarkets each item is in; items in no supermarket are left out. */

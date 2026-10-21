@@ -56,8 +56,8 @@ Pulsar un elemento abre `Screen.ItemDetail(listId, itemId)`.
 envían solo lo **pendiente** (`uiState.pendingItems`: todos los no comprados por nombre, **sin**
 aplicar búsqueda ni filtros); desactivado si no queda nada.
 - Como texto: `shoppingListShareText` (`S/presentation/common/ShareText.kt`) con `rememberTextSharer()`.
-- En formato de la app: archivo `.listacompra` de `ShareListUseCase` (`viewModel.pendingShareFile`)
-  con `rememberFileSharer()`. Quien lo abre lo añade desde `Screen.ReceivedShare` a una lista nueva
+- En formato de la app: enlace `listadelacompra://` de `ShareListUseCase` (`viewModel.pendingShareLink`),
+  enviado como texto (`appLinkShareText`: nombre + enlace) con `rememberTextSharer()`. Quien lo abre lo añade desde `Screen.ReceivedShare` a una lista nueva
   o existente (`AddSharedListUseCase`; ver `docs/04-dominio-y-reglas.md`).
 - Se comparte en un `LaunchedEffect` cuando la hoja ya se ha cerrado (en iOS no se ve sobre una que se cierra).
 

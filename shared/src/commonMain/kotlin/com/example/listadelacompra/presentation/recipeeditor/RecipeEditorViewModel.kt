@@ -3,12 +3,14 @@ package com.example.listadelacompra.presentation.recipeeditor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.DEFAULT_SERVINGS
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.UpcomingPlan
 import com.example.listadelacompra.domain.recipe.today
+import com.example.listadelacompra.domain.recipe.validServings
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetUpcomingPlanUseCase
@@ -45,6 +47,7 @@ data class IngredientDraft(
 private data class RecipeForm(
     val name: String = "",
     val prepMinutes: String = "",
+    val servings: Int = DEFAULT_SERVINGS,
     val instructions: String = "",
     val ingredients: List<IngredientDraft> = emptyList()
 )
@@ -56,6 +59,8 @@ data class RecipeEditorUiState(
     val isLoaded: Boolean = false,
     val name: String = "",
     val prepMinutes: String = "",
+    /** How many people the ingredients' quantities are for. */
+    val servings: Int = DEFAULT_SERVINGS,
     val instructions: String = "",
     val ingredients: List<IngredientDraft> = emptyList(),
     /** Every item, suggested when adding an ingredient. */
@@ -102,6 +107,7 @@ class RecipeEditorViewModel(
                     form.value = RecipeForm(
                         name = recipe.name,
                         prepMinutes = recipe.prepMinutes?.toString().orEmpty(),
+                        servings = recipe.servings,
                         instructions = recipe.instructions,
                         ingredients = recipe.ingredients.map {
                             IngredientDraft(nextKey++, it.itemId, it.name, it.quantity, it.unit, it.categoryId)
@@ -122,6 +128,7 @@ class RecipeEditorViewModel(
             isLoaded = isLoaded,
             name = current.name,
             prepMinutes = current.prepMinutes,
+            servings = current.servings,
             instructions = current.instructions,
             ingredients = current.ingredients,
             items = items,
@@ -138,6 +145,8 @@ class RecipeEditorViewModel(
     fun onPrepMinutesChange(text: String) {
         if (text.all { it.isDigit() } && text.length <= 4) form.update { it.copy(prepMinutes = text) }
     }
+
+    fun onServingsChange(servings: Int) = form.update { it.copy(servings = validServings(servings)) }
 
     fun onInstructionsChange(instructions: String) = form.update { it.copy(instructions = instructions) }
 
@@ -208,6 +217,7 @@ class RecipeEditorViewModel(
             name = current.name,
             instructions = current.instructions,
             prepMinutes = current.prepMinutes.toIntOrNull(),
+            servings = current.servings,
             ingredients = current.ingredients.map {
                 RecipeIngredientInput(it.itemId, it.name, it.quantity, it.unit, it.categoryId, it.supermarketIds)
             }

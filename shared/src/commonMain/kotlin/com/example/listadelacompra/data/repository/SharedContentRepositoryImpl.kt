@@ -1,9 +1,10 @@
 package com.example.listadelacompra.data.repository
 
-import com.example.listadelacompra.data.share.SharedFileData
+import com.example.listadelacompra.data.share.SharedContentData
 import com.example.listadelacompra.data.share.SharedItemData
 import com.example.listadelacompra.data.share.SharedListData
 import com.example.listadelacompra.data.share.SharedRecipeData
+import com.example.listadelacompra.domain.model.DEFAULT_SERVINGS
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ReceivedShare
 import com.example.listadelacompra.domain.model.SharedContent
@@ -15,40 +16,54 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlin.io.encoding.Base64
 
-/** Shared files as JSON ([SharedFileData]); what was received is kept in memory until it's handled. */
+/**
+ * Shared links as `listadelacompra://compartir?d=…`, carrying the JSON of [SharedContentData] in
+ * URL-safe base64 so nothing goes through a server; what was received is kept in memory until it's
+ * handled. `AndroidManifest.xml` and `Info.plist` open the app with the links of this scheme.
+ */
 class SharedContentRepositoryImpl : SharedContentRepository {
 
-    private val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-    }
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private val base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
 
     private val received = MutableStateFlow<ReceivedShare?>(null)
 
-    override fun encode(content: SharedContent): String {
+    override fun encodeLink(content: SharedContent): String {
         val items = content.items.map { it.toData() }
         val data = when (content) {
-            is SharedList -> SharedFileData(list = SharedListData(content.name, items))
-            is SharedRecipe -> SharedFileData(
-                recipe = SharedRecipeData(content.name, content.instructions, content.prepMinutes, items)
+            is SharedList -> SharedContentData(list = SharedListData(content.name, items))
+            is SharedRecipe -> SharedContentData(
+                recipe = SharedRecipeData(content.name, content.instructions, content.prepMinutes, items, content.servings)
             )
         }
-        return json.encodeToString(data)
+        return LINK_PREFIX + base64.encode(json.encodeToString(data).encodeToByteArray())
     }
 
-    override fun decode(text: String): SharedContent? {
+    override fun decodeLink(link: String): SharedContent? {
+        val payload = link.trim().takeIf { it.startsWith(LINK_PREFIX) }?.removePrefix(LINK_PREFIX)
+            // Anything after the payload, like other parameters some apps add, is left out.
+            ?.substringBefore('&')?.substringBefore('#')
+            ?: return null
         val data = try {
-            json.decodeFromString<SharedFileData>(text)
+            json.decodeFromString<SharedContentData>(base64.decode(payload).decodeToString())
         } catch (_: SerializationException) {
             return null
         } catch (_: IllegalArgumentException) {
             return null
         }
-        if (data.app != SharedFileData.APP_ID) return null
+        if (data.app != SharedContentData.APP_ID) return null
         data.list?.let { list -> return SharedList(list.name, list.items.map { it.toDomain() }) }
         data.recipe?.let { recipe ->
-            return SharedRecipe(recipe.name, recipe.instructions, recipe.prepMinutes, recipe.ingredients.map { it.toDomain() })
+            return SharedRecipe(
+                recipe.name,
+                recipe.instructions,
+                recipe.prepMinutes,
+                recipe.ingredients.map { it.toDomain() },
+                recipe.servings ?: DEFAULT_SERVINGS
+            )
         }
         return null
     }
@@ -68,4 +83,8 @@ class SharedContentRepositoryImpl : SharedContentRepository {
         unit = ItemUnit.entries.firstOrNull { it.name == unit } ?: ItemUnit.UNITS,
         categoryName = category
     )
+
+    private companion object {
+        const val LINK_PREFIX = "listadelacompra://compartir?d="
+    }
 }

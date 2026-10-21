@@ -20,6 +20,7 @@ fun RecipeEntity.toDomain(ingredients: List<RecipeIngredient>, listId: Long? = n
     name = name,
     instructions = instructions,
     prepMinutes = prepMinutes,
+    servings = servings,
     ingredients = ingredients,
     listId = listId
 )

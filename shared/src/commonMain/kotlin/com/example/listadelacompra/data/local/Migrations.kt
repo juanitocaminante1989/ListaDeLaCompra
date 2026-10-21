@@ -204,6 +204,16 @@ val MIGRATION_12_13 = object : Migration(12, 13) {
     }
 }
 
+/**
+ * v13 -> v14: a recipe says how many people its ingredients are for. Existing recipes are taken
+ * to be for 2, as [com.example.listadelacompra.domain.model.DEFAULT_SERVINGS].
+ */
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `recipes` ADD COLUMN `servings` INTEGER NOT NULL DEFAULT 2")
+    }
+}
+
 /** The columns of [com.example.listadelacompra.data.local.entity.NutritionColumns], all nullable. */
 private fun addNutritionColumns(connection: SQLiteConnection, table: String) {
     listOf("offCode", "offName", "offBrand").forEach {

@@ -85,8 +85,8 @@ import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.ShareFormat
 import com.example.listadelacompra.presentation.common.ShareFormatSheet
-import com.example.listadelacompra.presentation.common.rememberFileSharer
 import com.example.listadelacompra.presentation.common.rememberTextSharer
+import com.example.listadelacompra.presentation.common.appLinkShareText
 import com.example.listadelacompra.presentation.common.shoppingListShareText
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.detail.components.ItemSheet
@@ -125,7 +125,6 @@ fun ShoppingListDetailScreen(
     val colors = MaterialTheme.colorScheme
     val categoryNames = remember(uiState.categories) { uiState.categories.associate { it.id to it.name } }
     val shareText = rememberTextSharer()
-    val shareFile = rememberFileSharer()
     // Shared once the sheet to choose the format is gone.
     var pendingShare by remember { mutableStateOf<ShareFormat?>(null) }
 
@@ -137,7 +136,7 @@ fun ShoppingListDetailScreen(
                     getPluralString(unit.quantityPluralsRes(), quantity, quantity)
                 }
             )
-            ShareFormat.APP_FILE -> viewModel.pendingShareFile(listName).let { shareFile(it.fileName, it.content) }
+            ShareFormat.APP_LINK -> shareText(appLinkShareText(listName, viewModel.pendingShareLink(listName)))
             null -> return@LaunchedEffect
         }
         pendingShare = null

@@ -19,19 +19,28 @@ suspend fun shoppingListShareText(
 }
 
 /**
- * The plain text shared for a recipe: its name, its [prepTime] when given, every ingredient with
+ * The text shared as a link in the app's own format: the [name] of what is shared, so the receiver
+ * knows what it is before opening it, and the [link].
+ */
+fun appLinkShareText(name: String, link: String): String = "$name\n$link"
+
+/**
+ * The plain text shared for a recipe: its name, its [prepTime] and the people its quantities are
+ * for ([servings]) when given, every ingredient with
  * its [quantity] under [ingredientsTitle] and the numbered steps of its instructions under
  * [stepsTitle]. Sections with nothing in them are left out.
  */
 suspend fun recipeShareText(
     recipe: Recipe,
     prepTime: String?,
+    servings: String?,
     ingredientsTitle: String,
     stepsTitle: String,
     quantity: suspend (unit: ItemUnit, quantity: Int) -> String
 ): String = buildString {
     append(recipe.name)
     if (prepTime != null) append('\n').append(prepTime)
+    if (servings != null) append('\n').append(servings)
     if (recipe.ingredients.isNotEmpty()) {
         append("\n\n").append(ingredientsTitle).append(':')
         recipe.ingredients.forEach { append("\n- ").append(it.name).append(" (").append(quantity(it.unit, it.quantity)).append(')') }

@@ -12,10 +12,9 @@ import com.example.listadelacompra.domain.recipe.IngredientStatus
 import com.example.listadelacompra.presentation.common.AppSheet
 import com.example.listadelacompra.presentation.common.SheetButtons
 import com.example.listadelacompra.presentation.common.StatusChip
-import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
+import com.example.listadelacompra.presentation.common.quantityText
 import com.example.listadelacompra.presentation.recipedetail.IngredientLine
 import com.example.listadelacompra.resources.*
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -45,7 +44,7 @@ fun IngredientSheet(
         }
     ) {
         Text(
-            text = pluralStringResource(ingredient.unit.quantityPluralsRes(), ingredient.quantity, ingredient.quantity),
+            text = quantityText(ingredient.unit, line.quantity),
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onSurfaceVariant
         )

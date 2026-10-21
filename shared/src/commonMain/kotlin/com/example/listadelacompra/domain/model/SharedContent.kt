@@ -21,7 +21,8 @@ data class SharedRecipe(
     override val name: String,
     val instructions: String,
     val prepMinutes: Int?,
-    override val items: List<SharedItem>
+    override val items: List<SharedItem>,
+    val servings: Int = DEFAULT_SERVINGS
 ) : SharedContent
 
 /** An item of a [SharedContent]: [quantity] of it in [unit], and its category's name if it has one. */
@@ -32,13 +33,10 @@ data class SharedItem(
     val categoryName: String? = null
 )
 
-/** A file ready to be shared: the name to suggest for it and its contents. */
-data class ShareFile(val fileName: String, val content: String)
-
 /** What the app was given to open from outside, waiting for the user to add it or dismiss it. */
 sealed interface ReceivedShare {
     data class Content(val content: SharedContent) : ReceivedShare
 
-    /** The file isn't one of the app's, or it is damaged. */
+    /** The link isn't one of the app's, or it is damaged. */
     data object Unreadable : ReceivedShare
 }

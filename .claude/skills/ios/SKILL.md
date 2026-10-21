@@ -17,7 +17,7 @@ La UI es la misma Compose Multiplatform que Android; iOS solo aporta el arranque
 | Configuración | `iosApp/Configuration/Config.xcconfig` (`TEAM_ID`, `PRODUCT_BUNDLE_IDENTIFIER = com.example.listadelacompra.ios$(TEAM_ID)`, versión 1.0). Cada desarrollador pone su `TEAM_ID`. |
 | Entrada Compose | `shared/src/iosMain/kotlin/com/example/listadelacompra/MainViewController.kt` (`ComposeUIViewController { App(onDarkThemeChange = …) }`, ajusta `overrideUserInterfaceStyle`) |
 | Koin de plataforma | `.../di/PlatformModule.ios.kt` (BD y DataStore en `Documents/`, `IosAppLocaleStore`, `LocalNotificationReminderScheduler`) |
-| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`requestAuthorization` de `UNUserNotificationCenter`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` y `FileSharer.ios.kt` (`UIActivityViewController`); todos se muestran con `presentOnTop()` de `SystemPresenter.ios.kt` |
+| `actual` de UI | `.../presentation/common/FilePickers.ios.kt` (`UIDocumentPickerViewController`), `NotificationPermission.ios.kt` (`requestAuthorization` de `UNUserNotificationCenter`), `TextReader.ios.kt` (`AVSpeechSynthesizer`), `TextSharer.ios.kt` (`UIActivityViewController`); todos se muestran con `presentOnTop()` de `SystemPresenter.ios.kt` |
 | Otros | `.../data/local/IosAppLocaleStore.kt` (`AppleLanguages` en `NSUserDefaults`), `TemporaryFiles.ios.kt` (`NSTemporaryDirectory()`), `.../data/reminder/LocalNotificationReminderScheduler.kt` |
 | Gradle | `shared/build.gradle.kts`: targets `iosX64`, `iosArm64`, `iosSimulatorArm64`; framework **estático** `Shared`; `-Xexpect-actual-classes` (por el `expect object AppDatabaseConstructor` de Room) |
 
@@ -34,10 +34,9 @@ La UI es la misma Compose Multiplatform que Android; iOS solo aporta el arranque
   (nivel 2001, sin controlador) que se vuelve la activa al tocarla; presentar desde la ventana de la
   app justo después de cerrar una hoja fallaba (en iPad no salía nada). En iPad el compartir es un
   popover centrado y sin flecha.
-- **Abrir lo compartido**: `Info.plist` exporta el UTI `com.example.listadelacompra.share`
-  (extensión `.listacompra`, conforma a `public.json`) y lo declara en `CFBundleDocumentTypes`
-  (`Owner`); `ContentView.swift` pasa la URL de `onOpenURL` a `MainViewControllerKt.receiveSharedFile`,
-  que lee el archivo (máx. 1 MB), borra la copia de `Documents/Inbox` y llama a `ReceiveSharedFileUseCase`.
+- **Abrir lo compartido**: `Info.plist` registra el esquema `listadelacompra` en `CFBundleURLTypes`;
+  `ContentView.swift` pasa la URL de `onOpenURL` a `MainViewControllerKt.receiveSharedLink`, que
+  llama a `ReceiveSharedLinkUseCase` con `absoluteString`.
 - Idioma: iOS no recrea la pantalla al cambiarlo; funciona porque `App()` recompone con
   `key(language)`. `NSLocale.preferredLanguages` sigue a `AppleLanguages`.
 - Todo `expect` nuevo en `commonMain` necesita su `actual` en `iosMain`, o falla la compilación de

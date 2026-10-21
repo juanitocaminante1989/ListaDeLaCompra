@@ -19,10 +19,9 @@ import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.SaveRecipeUseCase
 import com.example.listadelacompra.domain.usecase.share.AddSharedListUseCase
 import com.example.listadelacompra.domain.usecase.share.GetReceivedShareUseCase
-import com.example.listadelacompra.domain.usecase.share.ReceiveSharedFileUseCase
+import com.example.listadelacompra.domain.usecase.share.ReceiveSharedLinkUseCase
 import com.example.listadelacompra.domain.usecase.share.SaveSharedRecipeUseCase
 import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
-import com.example.listadelacompra.domain.usecase.share.shareFileName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -36,7 +35,7 @@ private class SavedRecipes : RecipeRepository {
 
     override fun getRecipes(): Flow<List<Recipe>> = flowOf(emptyList())
 
-    override suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, ingredients: Map<Long, Int>): Long {
+    override suspend fun saveRecipe(id: Long, name: String, instructions: String, prepMinutes: Int?, servings: Int, ingredients: Map<Long, Int>): Long {
         this.ingredients = ingredients
         return 3L
     }
@@ -57,34 +56,27 @@ class SharedContentUseCasesTest {
     private val addSharedList = AddSharedListUseCase(lists, items, items, categories, DirectTransactionRunner)
 
     @Test
-    fun `the file name drops the characters file systems don't allow`() {
-        assertEquals("Cena_ viernes.listacompra", shareFileName("Cena/ viernes"))
-        assertEquals("compra.listacompra", shareFileName("  "))
-    }
-
-    @Test
     fun `a shared list carries the category names`() = runTest {
         categories.categories.value = listOf(Category(id = 4, name = "Lácteos"))
 
-        val file = ShareListUseCase(categories, sharedContent)(
+        val link = ShareListUseCase(categories, sharedContent)(
             "Cena",
             listOf(ShoppingItem(id = 1, listId = 1, name = "Leche", quantity = 2, categoryId = 4))
         )
 
-        assertEquals("Cena.listacompra", file.fileName)
-        assertEquals(SharedList("Cena", listOf(SharedItem("Leche", 2, ItemUnit.UNITS, "Lácteos"))), sharedContent.decode(file.content))
+        assertEquals(SharedList("Cena", listOf(SharedItem("Leche", 2, ItemUnit.UNITS, "Lácteos"))), sharedContent.decodeLink(link))
     }
 
     @Test
-    fun `a received file waits to be added, or is marked unreadable`() = runTest {
-        val receive = ReceiveSharedFileUseCase(sharedContent)
+    fun `a received link waits to be added, or is marked unreadable`() = runTest {
+        val receive = ReceiveSharedLinkUseCase(sharedContent)
         val received = GetReceivedShareUseCase(sharedContent)
         val list = SharedList("Cena", emptyList())
 
-        receive(sharedContent.encode(list))
+        receive(sharedContent.encodeLink(list))
         assertEquals(ReceivedShare.Content(list), received().first())
 
-        receive("{}")
+        receive("listadelacompra://compartir?d=e30")
         assertEquals(ReceivedShare.Unreadable, received().first())
     }
 

@@ -180,12 +180,12 @@
     <string name="share_recipe">Share recipe</string>
     <string name="share_as_text">As text</string>
     <string name="share_as_text_description">To read it in any messaging app</string>
-    <string name="share_as_app">In the app's format</string>
-    <string name="share_as_app_description">Whoever gets it can open it with Shopping List and add it</string>
+    <string name="share_as_app">App link</string>
+    <string name="share_as_app_description">Whoever gets it can open the link with Shopping List and add it</string>
     <string name="received_share_list">Shared list</string>
     <string name="received_share_recipe">Shared recipe</string>
     <string name="received_share_unreadable_title">Can't open it</string>
-    <string name="received_share_unreadable_message">The file isn't a list or a recipe shared from Shopping List, or it's damaged.</string>
+    <string name="received_share_unreadable_message">The link isn't from a list or a recipe shared from Shopping List, or it's incomplete.</string>
     <string name="received_share_add_to">Add to</string>
     <string name="received_share_new_list">New list "%1$s"</string>
     <string name="received_share_add_list">Add to the list</string>
@@ -577,5 +577,16 @@
     <plurals name="nutrition_others">
         <item quantity="one">Other (%1$d)</item>
         <item quantity="other">Others (%1$d)</item>
+    </plurals>
+    <string name="servings_label">Servings</string>
+    <string name="decrease_servings">One serving less</string>
+    <string name="increase_servings">One serving more</string>
+    <plurals name="recipe_written_for">
+        <item quantity="one">The recipe is written for %1$d serving. Adding to a list rounds up.</item>
+        <item quantity="other">The recipe is written for %1$d servings. Adding to a list rounds up.</item>
+    </plurals>
+    <plurals name="servings_for">
+        <item quantity="one">Serves %1$d</item>
+        <item quantity="other">Serves %1$d</item>
     </plurals>
 </resources>

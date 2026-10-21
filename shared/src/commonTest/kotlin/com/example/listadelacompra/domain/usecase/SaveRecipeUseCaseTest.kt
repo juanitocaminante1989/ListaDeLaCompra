@@ -1,6 +1,7 @@
 package com.example.listadelacompra.domain.usecase
 
 import com.example.listadelacompra.domain.model.ItemUnit
+import com.example.listadelacompra.domain.model.MAX_SERVINGS
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.repository.RecipeRepository
@@ -22,6 +23,7 @@ private class FakeRecipeRepository : RecipeRepository {
     var name: String? = null
     var instructions: String? = null
     var prepMinutes: Int? = -1
+    var servings: Int = -1
     var ingredients: Map<Long, Int> = emptyMap()
     /** Recipe id to the id of its shopping list. */
     val recipeLists = mutableMapOf<Long, Long>()
@@ -33,8 +35,10 @@ private class FakeRecipeRepository : RecipeRepository {
         name: String,
         instructions: String,
         prepMinutes: Int?,
+        servings: Int,
         ingredients: Map<Long, Int>
     ): Long {
+        this.servings = servings
         this.name = name
         this.instructions = instructions
         this.prepMinutes = prepMinutes
@@ -72,7 +76,7 @@ class SaveRecipeUseCaseTest {
             id = 0,
             name = "  Gazpacho ",
             instructions = "\nTriturar todo\n",
-            prepMinutes = 15,
+            prepMinutes = 15, servings = 2,
             ingredients = listOf(ingredient(" Tomate "), ingredient("  "), ingredient("Pepino", quantity = 0))
         )
 
@@ -86,9 +90,18 @@ class SaveRecipeUseCaseTest {
 
     @Test
     fun `a zero preparation time is saved as unknown`() = runTest {
-        saveRecipe(id = 0, name = "Ensalada", instructions = "", prepMinutes = 0, ingredients = emptyList())
+        saveRecipe(id = 0, name = "Ensalada", instructions = "", prepMinutes = 0, servings = 2, ingredients = emptyList())
 
         assertNull(recipes.prepMinutes)
+    }
+
+    @Test
+    fun `the people a recipe is for stay between 1 and the most allowed`() = runTest {
+        saveRecipe(id = 0, name = "Ensalada", instructions = "", prepMinutes = null, servings = 0, ingredients = emptyList())
+        assertEquals(1, recipes.servings)
+
+        saveRecipe(id = 0, name = "Ensalada", instructions = "", prepMinutes = null, servings = 500, ingredients = emptyList())
+        assertEquals(MAX_SERVINGS, recipes.servings)
     }
 
     @Test
@@ -96,7 +109,7 @@ class SaveRecipeUseCaseTest {
         val tomato = items.addItem("Tomate", unit = ItemUnit.UNITS, categoryId = 3)
 
         saveRecipe(
-            id = 0, name = "Salsa", instructions = "", prepMinutes = null,
+            id = 0, name = "Salsa", instructions = "", prepMinutes = null, servings = 2,
             ingredients = listOf(ingredient("tomate", quantity = 500, unit = ItemUnit.GRAMS, categoryId = 9))
         )
 
@@ -109,7 +122,7 @@ class SaveRecipeUseCaseTest {
     @Test
     fun `a new ingredient creates its item with its category and supermarkets`() = runTest {
         saveRecipe(
-            id = 0, name = "Salsa", instructions = "", prepMinutes = null,
+            id = 0, name = "Salsa", instructions = "", prepMinutes = null, servings = 2,
             ingredients = listOf(ingredient("Albahaca", categoryId = 4, supermarketIds = setOf(2L)))
         )
 
@@ -121,7 +134,7 @@ class SaveRecipeUseCaseTest {
     @Test
     fun `two ingredients of the same item keep the last quantity`() = runTest {
         saveRecipe(
-            id = 0, name = "Salsa", instructions = "", prepMinutes = null,
+            id = 0, name = "Salsa", instructions = "", prepMinutes = null, servings = 2,
             ingredients = listOf(ingredient("Ajo", quantity = 1), ingredient("ajo", quantity = 3))
         )
 
@@ -132,7 +145,7 @@ class SaveRecipeUseCaseTest {
     @Test
     fun `a new recipe gets a shopping list named after it with its ingredients`() = runTest {
         val id = saveRecipe(
-            id = 0, name = " Salsa ", instructions = "", prepMinutes = null,
+            id = 0, name = " Salsa ", instructions = "", prepMinutes = null, servings = 2,
             ingredients = listOf(ingredient("Tomate", quantity = 4), ingredient("Ajo", quantity = 2))
         )
 
@@ -144,7 +157,7 @@ class SaveRecipeUseCaseTest {
 
     @Test
     fun `editing a recipe doesn't create another list`() = runTest {
-        saveRecipe(id = 7, name = "Salsa", instructions = "", prepMinutes = null, ingredients = listOf(ingredient("Tomate")))
+        saveRecipe(id = 7, name = "Salsa", instructions = "", prepMinutes = null, servings = 2, ingredients = listOf(ingredient("Tomate")))
 
         assertTrue(lists.lists.value.isEmpty())
         assertTrue(recipes.recipeLists.isEmpty())
@@ -158,7 +171,7 @@ class SaveRecipeUseCaseTest {
         items.putInList(listId = 99, itemId = onion)
 
         saveRecipe(
-            id = 0, name = "Albóndigas", instructions = "", prepMinutes = null,
+            id = 0, name = "Albóndigas", instructions = "", prepMinutes = null, servings = 2,
             ingredients = listOf(ingredient("Carne picada", quantity = 500), ingredient("Cebolla"))
         )
 
