@@ -3,7 +3,9 @@ package com.example.listadelacompra.domain.nutrition
 import com.example.listadelacompra.domain.model.Supermarket
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StoreMatchingTest {
 
@@ -27,5 +29,15 @@ class StoreMatchingTest {
         assertNull(suggestedSupermarket(listOf("Mercadona", "Carrefour"), listOf(mercadona, carrefour)))
         assertNull(suggestedSupermarket(listOf("Alcampo"), listOf(mercadona, carrefour)))
         assertNull(suggestedSupermarket(emptyList(), listOf(mercadona)))
+    }
+
+    @Test
+    fun `an Open Prices shop is the supermarket of the same chain`() {
+        assertTrue(isSameStore("Dia & go", "Día"))
+        assertTrue(isSameStore("DIA&GO", "Dia"))
+        assertTrue(isSameStore("Mercadona", "mercadona"))
+        assertFalse(isSameStore("Media Markt", "Día"))
+        assertFalse(isSameStore("Lidl", "Mercadona"))
+        assertFalse(isSameStore("Lidl", " "))
     }
 }

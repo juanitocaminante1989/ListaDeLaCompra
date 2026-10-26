@@ -4,6 +4,7 @@ import com.example.listadelacompra.data.backup.BackupData
 import com.example.listadelacompra.data.backup.BackupItem
 import com.example.listadelacompra.data.backup.BackupMealPlanEntry
 import com.example.listadelacompra.data.backup.BackupRecurringMeal
+import com.example.listadelacompra.data.backup.BackupSupermarketItem
 import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
 import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
@@ -11,6 +12,7 @@ import com.example.listadelacompra.data.local.entity.NutritionColumns
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
+import com.example.listadelacompra.data.local.entity.PriceColumns
 import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
@@ -46,6 +48,22 @@ class BackupMapperTest {
 
         assertEquals(item, item.toBackup().toEntity(fallbackCreatedAt = 9_000L))
         assertEquals(inSupermarket, inSupermarket.toBackup().toEntity())
+    }
+
+    @Test
+    fun `the price of an item in a supermarket survives a round trip through the backup`() {
+        val withPrice = SupermarketItemEntity(supermarketId = 2, itemId = 4, price = PriceColumns(3.49, 500.0, 20_000L))
+        val perUnit = SupermarketItemEntity(supermarketId = 3, itemId = 4, price = PriceColumns(1.2, null, 20_001L))
+
+        assertEquals(withPrice, withPrice.toBackup().toEntity())
+        assertEquals(perUnit, perUnit.toBackup().toEntity())
+    }
+
+    @Test
+    fun `supermarket items exported before prices are read without one`() {
+        val link = Json.decodeFromString<BackupSupermarketItem>("""{"supermarketId":2,"itemId":4}""")
+
+        assertEquals(null, link.toEntity().price)
     }
 
     @Test

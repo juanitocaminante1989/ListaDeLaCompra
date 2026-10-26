@@ -1,6 +1,7 @@
 package com.example.listadelacompra.domain.usecase.fakes
 
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
@@ -137,6 +138,14 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
             supermarketId !in item.supermarketIds -> item
             product == null -> item.copy(supermarketNutrition = item.supermarketNutrition - supermarketId)
             else -> item.copy(supermarketNutrition = item.supermarketNutrition + (supermarketId to product))
+        }
+    }
+
+    override suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?) = replace(id) { item ->
+        when {
+            supermarketId !in item.supermarketIds -> item
+            price == null -> item.copy(supermarketPrices = item.supermarketPrices - supermarketId)
+            else -> item.copy(supermarketPrices = item.supermarketPrices + (supermarketId to price))
         }
     }
 

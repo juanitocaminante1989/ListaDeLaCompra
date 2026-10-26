@@ -36,6 +36,9 @@ import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseC
 import com.example.listadelacompra.domain.usecase.nutrition.LinkItemNutritionUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.SearchNutritionProductsUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.UnlinkItemNutritionUseCase
+import com.example.listadelacompra.domain.usecase.price.SearchPriceProductsUseCase
+import com.example.listadelacompra.domain.usecase.price.SearchSupermarketPricesUseCase
+import com.example.listadelacompra.domain.usecase.price.SetItemPriceUseCase
 import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
@@ -162,6 +165,10 @@ val useCaseModule = module {
     factoryOf(::SearchNutritionProductsUseCase)
     factoryOf(::LinkItemNutritionUseCase)
     factoryOf(::UnlinkItemNutritionUseCase)
+
+    factoryOf(::SearchSupermarketPricesUseCase)
+    factoryOf(::SearchPriceProductsUseCase)
+    factoryOf(::SetItemPriceUseCase)
 
     factoryOf(::ExportDataUseCase)
     factoryOf(::ImportDataUseCase)

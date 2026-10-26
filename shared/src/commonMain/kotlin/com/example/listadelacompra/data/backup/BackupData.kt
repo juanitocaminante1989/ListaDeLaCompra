@@ -83,10 +83,23 @@ data class BackupSupermarket(val id: Long, val name: String)
 
 /**
  * An item being available in a supermarket, in an export file. [nutrition] is the item's Open Food
- * Facts product in that supermarket; missing when it has none, or in files exported before.
+ * Facts product in that supermarket and [price] what it costs there; each missing when it has none,
+ * or in files exported before.
  */
 @Serializable
-data class BackupSupermarketItem(val supermarketId: Long, val itemId: Long, val nutrition: BackupNutrition? = null)
+data class BackupSupermarketItem(
+    val supermarketId: Long,
+    val itemId: Long,
+    val nutrition: BackupNutrition? = null,
+    val price: BackupPrice? = null
+)
+
+/**
+ * What an item costs in a supermarket, in an export file: [amount] euros for [grams] g or ml (null
+ * when per unit), seen on [date] (days since 1970-01-01).
+ */
+@Serializable
+data class BackupPrice(val amount: Double, val grams: Double? = null, val date: Long)
 
 /** A purchase record in an export file; [listId] is null if its list was deleted. */
 @Serializable

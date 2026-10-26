@@ -1,5 +1,6 @@
 package com.example.listadelacompra.di
 
+import android.content.pm.ApplicationInfo
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.listadelacompra.data.local.AndroidAppLocaleStore
@@ -25,4 +26,6 @@ actual val platformModule = module {
     single<AppLocaleStore> { AndroidAppLocaleStore() }
     single<ReminderScheduler> { WorkManagerReminderScheduler(androidContext()) }
     single { ReminderNotifier(androidContext()) }
+    // Set by the build type: debuggable in Debug, not in Release.
+    single { BuildMode(isDebug = androidContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) }
 }

@@ -6,6 +6,7 @@ import com.example.listadelacompra.data.backup.BackupList
 import com.example.listadelacompra.data.backup.BackupListItem
 import com.example.listadelacompra.data.backup.BackupMealPlanEntry
 import com.example.listadelacompra.data.backup.BackupNutrition
+import com.example.listadelacompra.data.backup.BackupPrice
 import com.example.listadelacompra.data.backup.BackupPurchase
 import com.example.listadelacompra.data.backup.BackupRecipe
 import com.example.listadelacompra.data.backup.BackupRecipeIngredient
@@ -19,6 +20,7 @@ import com.example.listadelacompra.data.local.entity.ItemEntity
 import com.example.listadelacompra.data.local.entity.ListItemEntity
 import com.example.listadelacompra.data.local.entity.MealPlanEntryEntity
 import com.example.listadelacompra.data.local.entity.NutritionColumns
+import com.example.listadelacompra.data.local.entity.PriceColumns
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.local.entity.RecipeEntity
 import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
@@ -69,9 +71,18 @@ fun SupermarketEntity.toBackup() = BackupSupermarket(id, name)
 fun BackupSupermarket.toEntity() = SupermarketEntity(id, name)
 
 /** The [SupermarketItemEntity] row as it is written in an export file. */
-fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(supermarketId, itemId, nutrition?.toBackup())
+fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(supermarketId, itemId, nutrition?.toBackup(), price?.toBackup())
 /** The [SupermarketItemEntity] row to insert for this entry of an export file. */
-fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(supermarketId, itemId, nutrition?.toColumns())
+fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(supermarketId, itemId, nutrition?.toColumns(), price?.toColumns())
+
+/** The price columns as written in an export file; null when there is no price. */
+fun PriceColumns.toBackup(): BackupPrice? {
+    val amount = price ?: return null
+    val date = priceDate ?: return null
+    return BackupPrice(amount, priceGrams, date)
+}
+/** The price columns to store for this entry of an export file. */
+fun BackupPrice.toColumns() = PriceColumns(amount, grams, date)
 
 /** The [PurchaseEntity] row as it is written in an export file. */
 fun PurchaseEntity.toBackup() = BackupPurchase(id, itemId, listId, purchasedAt)

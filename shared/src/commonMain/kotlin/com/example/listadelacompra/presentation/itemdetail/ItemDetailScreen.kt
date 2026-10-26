@@ -59,6 +59,8 @@ import com.example.listadelacompra.presentation.detail.components.ItemSheet
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
 import com.example.listadelacompra.presentation.itemdetail.components.NutritionCard
 import com.example.listadelacompra.presentation.itemdetail.components.NutritionSearchSheet
+import com.example.listadelacompra.presentation.itemdetail.components.PriceCard
+import com.example.listadelacompra.presentation.itemdetail.components.PriceSheet
 import com.example.listadelacompra.presentation.itemdetail.components.PurchasesSheet
 import com.example.listadelacompra.presentation.itemdetail.components.productTitle
 import com.example.listadelacompra.resources.*
@@ -73,11 +75,11 @@ private val ScreenPadding = 20.dp
 private data class NutritionSourceChoice(val supermarketId: Long?)
 
 /** Which sheet the item detail has open, if any. */
-private enum class ItemSheetState { NONE, PURCHASES, EDIT, CONFIRM_REMOVE, CONFIRM_DELETE, NUTRITION_SEARCH, CONFIRM_UNLINK_NUTRITION }
+private enum class ItemSheetState { NONE, PURCHASES, EDIT, CONFIRM_REMOVE, CONFIRM_DELETE, NUTRITION_SEARCH, CONFIRM_UNLINK_NUTRITION, PRICE }
 
 /**
  * Detail of an item: when it is due again, which lists it is in, how often it was bought lately,
- * where it is sold and its nutrition values. The same screen opens from a list and from the items
+ * where it is sold, its price in each of those supermarkets and its nutrition values. The same screen opens from a list and from the items
  * tab ([listId] null).
  *
  * From a list it shows the quantity there, edits it with the item and can take the item out of
@@ -94,6 +96,7 @@ fun ItemDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val nutritionSearch by viewModel.nutritionSearch.collectAsState()
     val isLinkingNutrition by viewModel.isLinkingNutrition.collectAsState()
+    val priceSearch by viewModel.priceSearch.collectAsState()
     // The source whose nutrition values are shown: until the user picks one, the first linked.
     var chosenSource by remember { mutableStateOf<NutritionSourceChoice?>(null) }
     val nutritionSource = uiState.nutritionSources.let { sources ->
@@ -162,6 +165,12 @@ fun ItemDetailScreen(
 
             SectionLabel(stringResource(Res.string.item_supermarkets_hint), modifier = Modifier.padding(top = 8.dp))
             SupermarketTags(uiState.supermarketNames)
+
+            SectionLabel(stringResource(Res.string.price_section), modifier = Modifier.padding(top = 8.dp))
+            PriceCard(uiState.prices) { source ->
+                viewModel.onPriceSearch(source.supermarketId)
+                sheet = ItemSheetState.PRICE
+            }
 
             SectionLabel(stringResource(Res.string.nutrition_section), modifier = Modifier.padding(top = 8.dp))
             NutritionCard(
@@ -265,6 +274,33 @@ fun ItemDetailScreen(
                 viewModel.onNutritionSearchClosed()
             }
         )
+
+        sheet == ItemSheetState.PRICE -> uiState.prices.firstOrNull { it.supermarketId == priceSearch.supermarketId }?.let { source ->
+            PriceSheet(
+                source = source,
+                state = priceSearch,
+                initialQuery = item.name,
+                onSearchProducts = viewModel::onPriceProductSearch,
+                onPickProduct = viewModel::onPriceProductPicked,
+                onClearProduct = viewModel::onPriceProductCleared,
+                onType = { amount, grams ->
+                    sheet = ItemSheetState.NONE
+                    viewModel.onTypePrice(source.supermarketId, amount, grams)
+                },
+                onPick = { price ->
+                    sheet = ItemSheetState.NONE
+                    viewModel.onPickPrice(source.supermarketId, price)
+                },
+                onRemove = {
+                    sheet = ItemSheetState.NONE
+                    viewModel.onRemovePrice(source.supermarketId)
+                },
+                onDismiss = {
+                    sheet = ItemSheetState.NONE
+                    viewModel.onPriceSearchClosed()
+                }
+            )
+        }
 
         sheet == ItemSheetState.CONFIRM_UNLINK_NUTRITION -> nutritionSource.product?.let { product ->
             ConfirmSheet(

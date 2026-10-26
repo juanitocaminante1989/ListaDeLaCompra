@@ -1,12 +1,12 @@
 ---
 name: base-de-datos
-description: Trabajo con el esquema de la base de datos Room de la app (lista_de_la_compra.db, versión 14) - las 13 tablas y sus claves foráneas y reglas de borrado, entidades, DAOs, convertidores, migraciones, JSON de schemas/, y las dos copias de seguridad (JSON y archivo SQLite) que dependen del esquema. Úsala antes de añadir, cambiar o borrar una tabla o columna, escribir una consulta, tocar una migración, depurar datos que desaparecen o no se importan, o cuando una petición pueda afectar a la estructura de datos.
+description: Trabajo con el esquema de la base de datos Room de la app (lista_de_la_compra.db, versión 15) - las 13 tablas y sus claves foráneas y reglas de borrado, entidades, DAOs, convertidores, migraciones, JSON de schemas/, y las dos copias de seguridad (JSON y archivo SQLite) que dependen del esquema. Úsala antes de añadir, cambiar o borrar una tabla o columna, escribir una consulta, tocar una migración, depurar datos que desaparecen o no se importan, o cuando una petición pueda afectar a la estructura de datos.
 ---
 
 # Base de datos
 
 Room multiplataforma sobre SQLite embebido (`BundledSQLiteDriver`). Archivo
-`lista_de_la_compra.db`, **versión 14**, `exportSchema = true`. Documento de referencia completo:
+`lista_de_la_compra.db`, **versión 15**, `exportSchema = true`. Documento de referencia completo:
 `docs/03-modelo-de-datos.md`; receta para cambiar el esquema: `docs/08-guia-de-contribucion.md`
 (recetas A, B y C).
 
@@ -15,7 +15,7 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 ## Fuente de verdad
 
 Si este documento y el código no coinciden, manda el código. El esquema exacto de la versión
-actual está en `shared/schemas/com.example.listadelacompra.data.local.AppDatabase/14.json`
+actual está en `shared/schemas/com.example.listadelacompra.data.local.AppDatabase/15.json`
 (lo genera Room al compilar). Para ver los `CREATE` reales:
 
 ```bash
@@ -24,7 +24,7 @@ d=json.load(open(sys.argv[1]))["database"]
 for e in d["entities"]:
     t=e["tableName"]; print(e["createSql"].replace("${TABLE_NAME}",t)+";")
     for i in e.get("indices",[]): print(i["createSql"].replace("${TABLE_NAME}",t)+";")
-' shared/schemas/com.example.listadelacompra.data.local.AppDatabase/14.json
+' shared/schemas/com.example.listadelacompra.data.local.AppDatabase/15.json
 ```
 
 ## Mapa de ficheros
@@ -35,14 +35,14 @@ for e in d["entities"]:
 | Entidades (una por tabla) | `S/data/local/entity/*Entity.kt`; proyecciones de JOIN: `ShoppingItemRow`, `RecipeIngredientRow` |
 | DAOs | `S/data/local/dao/` — `ShoppingListDao`, `ShoppingItemDao` (items, list_items, supermarket_items, purchases), `CategoryDao`, `SupermarketDao`, `RecipeDao`, `MealPlanDao`, `BackupDao` |
 | Convertidores | `S/data/local/Converters.kt` (`ItemUnit`, `MealType` ⇄ `String` por `name`) |
-| Migraciones | `S/data/local/Migrations.kt` (`MIGRATION_1_2` … `MIGRATION_13_14`), registradas en `S/di/DatabaseModule.kt` |
+| Migraciones | `S/data/local/Migrations.kt` (`MIGRATION_1_2` … `MIGRATION_14_15`), registradas en `S/di/DatabaseModule.kt` |
 | Transacciones | `S/data/local/RoomTransactionRunner.kt` (puerto `domain/repository/TransactionRunner`) |
 | Mappers | `S/data/mapper/*Mapper.kt` (entidad ⇄ dominio), `BackupMapper` (entidad ⇄ JSON) |
 | Copia JSON | `S/data/local/dao/BackupDao.kt` (`BackupTables`, `getAll`, `replaceAll`), `S/data/backup/BackupData.kt` (`CURRENT_VERSION`), `S/data/mapper/BackupMapper.kt` |
 | Copia SQLite | `S/data/repository/DatabaseFileRepositoryImpl.kt` (`VACUUM INTO` para exportar; `TABLES` para importar) |
 | Builder por plataforma | `shared/src/androidMain/.../di/PlatformModule.android.kt` (`getDatabasePath`), `shared/src/iosMain/.../di/PlatformModule.ios.kt` (`Documents/`) |
 
-## Esquema (v14)
+## Esquema (v15)
 
 `products` es la tabla central: listas, supermercados y recetas la referencian mediante tablas de
 unión. Borrar una lista, un supermercado o una receta borra el vínculo, nunca el elemento.
@@ -52,7 +52,7 @@ unión. Borrar una lista, un supermercado o una receta borra el vínculo, nunca 
 | Catálogo | `categories` | `id` PK, `name` **único** | — |
 | | `products` | `id` PK, `name`, `unit`, `categoryId?`, `createdAt`; Open Food Facts (todas nulables, `@Embedded NutritionColumns`): `offCode?`, `offName?`, `offBrand?`, `energyKcal?`, `fat?`, `saturatedFat?`, `carbohydrates?`, `sugars?`, `fiber?`, `proteins?`, `salt?` (por 100 g; producto **general**) | `categoryId → categories` **SET NULL** |
 | | `supermarkets` | `id` PK, `name` (no único) | — |
-| | `supermarket_items` | PK (`supermarketId`, `itemId`); las mismas columnas Open Food Facts nulables (producto del elemento **en ese supermercado**) | ambas CASCADE: quitar el elemento del supermercado borra su producto |
+| | `supermarket_items` | PK (`supermarketId`, `itemId`); las mismas columnas Open Food Facts nulables (producto del elemento **en ese supermercado**); precio allí (v15, `@Embedded PriceColumns`, nulables): `price?` (€), `priceGrams?` (g o ml; nulo = por unidad), `priceDate?` (días) | ambas CASCADE: quitar el elemento del supermercado borra su producto y su precio |
 | Listas | `shopping_lists` | `id` PK, `name`, `createdAt` | — |
 | | `list_items` | PK (`listId`, `itemId`), `quantity`, `isChecked` | ambas CASCADE |
 | | `purchases` | `id` PK, `itemId`, `listId?`, `purchasedAt` | `itemId` CASCADE, `listId` **SET NULL** |
@@ -65,7 +65,7 @@ unión. Borrar una lista, un supermercado o una receta borra el vínculo, nunca 
 
 Formatos:
 - `createdAt`, `purchasedAt`: epoch **milisegundos**.
-- `date`, `startDate`, `endDate`: **días** desde 1970-01-01 (`LocalDate.toEpochDays()`). No mezclar.
+- `date`, `startDate`, `endDate`, `priceDate`: **días** desde 1970-01-01 (`LocalDate.toEpochDays()`). No mezclar.
 - Enums como `TEXT` por nombre: `unit` ∈ `UNITS, GRAMS, KILOGRAMS, PACKS`; `meal` ∈
   `BREAKFAST, LUNCH, SNACK, DINNER`. **Renombrar un valor rompe los datos guardados.**
 - Booleanos como `INTEGER` 0/1. Cantidades `Int` (no hay decimales: 0,5 kg ⇒ 500 `GRAMS`).

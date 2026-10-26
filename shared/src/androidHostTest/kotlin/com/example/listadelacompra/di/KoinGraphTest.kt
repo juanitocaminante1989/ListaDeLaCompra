@@ -24,6 +24,7 @@ class KoinGraphTest {
                 DataStore::class,
                 AppLocaleStore::class,
                 ReminderScheduler::class,
+                BuildMode::class,
                 // Navigation arguments, passed with parametersOf.
                 Long::class,
                 LocalDate::class,

@@ -8,6 +8,8 @@ import com.example.listadelacompra.data.local.SETTINGS_DATASTORE_FILE
 import com.example.listadelacompra.data.local.createSettingsDataStore
 import com.example.listadelacompra.data.reminder.LocalNotificationReminderScheduler
 import com.example.listadelacompra.domain.reminder.ReminderScheduler
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlinx.cinterop.ExperimentalForeignApi
 import org.koin.dsl.module
 import platform.Foundation.NSDocumentDirectory
@@ -19,7 +21,12 @@ actual val platformModule = module {
     single { createSettingsDataStore { "${documentDirectory()}/$SETTINGS_DATASTORE_FILE" } }
     single<AppLocaleStore> { IosAppLocaleStore() }
     single<ReminderScheduler> { LocalNotificationReminderScheduler(get(), get(), get(), get()) }
+    single { BuildMode(isDebug = isDebugBinary()) }
 }
+
+/** True when Xcode built the framework for Debug. */
+@OptIn(ExperimentalNativeApi::class)
+private fun isDebugBinary(): Boolean = Platform.isDebugBinary
 
 @OptIn(ExperimentalForeignApi::class)
 private fun documentDirectory(): String {
