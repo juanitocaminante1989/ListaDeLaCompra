@@ -9,7 +9,7 @@ Idea central: **elemento ≠ elemento-en-una-lista**.
 
 | Modelo | Qué es |
 |--------|--------|
-| `Item` | El producto del catálogo, una sola vez: `name`, `unit` (`ItemUnit`: `UNITS/GRAMS/KILOGRAMS/PACKS`), `categoryId?`, `createdAt`, `listIds`, `supermarketIds`, `nutrition?` (producto general de Open Food Facts) y `supermarketNutrition` (producto en cada uno de sus supermercados, por id). |
+| `Item` | El producto del catálogo, una sola vez: `name`, `unit` (`ItemUnit`: `UNITS/GRAMS/KILOGRAMS/PACKS`), `categoryId?`, `createdAt`, `listIds`, `supermarketIds`, `nutrition?` (producto general de Open Food Facts) `supermarketNutrition` (producto en cada uno de sus supermercados, por id) y `supermarketPrices` (`ItemPrice` en cada uno, por id). |
 | `ShoppingItem` | Ese elemento dentro de **una** lista: lo de `Item` + `listId`, `quantity` (entero), `isChecked`. Su `id` es el del `Item`. Tabla `list_items`. |
 | `Purchase` | Cada vez que el elemento pasó de no comprado a comprado (`itemId`, `listId?`, `purchasedAt` epoch millis). |
 
@@ -27,6 +27,7 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 | Pestaña Elementos | `S/presentation/items/AllItemsScreen.kt`, `AllItemsViewModel.kt`, `components/ItemTile.kt` |
 | Detalle de elemento | `S/presentation/itemdetail/` (`ItemDetailScreen/ViewModel/UiState`, `ItemForecast.kt`, `PurchaseDateFormat.kt`, `components/PurchasesSheet.kt` con `PurchaseRow` reutilizable) |
 | Valor nutricional (Open Food Facts) | `S/domain/model/NutritionFacts.kt` (`NutritionFacts`, `NutritionProduct`), `S/domain/repository/NutritionRepository.kt` → `S/data/repository/NutritionRepositoryImpl.kt` sobre `S/data/remote/OpenFoodFactsApi.kt`, casos de uso en `S/domain/usecase/nutrition/`, UI en `S/presentation/itemdetail/components/NutritionCard.kt` y `NutritionSearchSheet.kt` |
+| Precios (Open Prices) | `S/domain/model/ItemPrice.kt` (`ItemPrice`, `StorePrice`, `SupermarketPrices`), `S/domain/repository/PriceRepository.kt` → `S/data/repository/PriceRepositoryImpl.kt` sobre `S/data/remote/OpenPricesApi.kt`, casos de uso en `S/domain/usecase/price/` (`SearchSupermarketPricesUseCase`, `SearchPriceProductsUseCase`, `SetItemPriceUseCase`), UI en `S/presentation/itemdetail/components/PriceCard.kt` y `PriceSheet.kt` |
 | Registros de compra (desde Ajustes) | `S/presentation/purchases/` (`PurchaseRecordsScreen/ViewModel`, `ItemPurchasesScreen/ViewModel`) |
 | Hoja de crear/editar | `S/presentation/detail/components/ItemSheet.kt` (`ItemInput`), `ItemUnitDisplay.kt` (`labelRes`, `quantityPluralsRes`) |
 | Orden compartido | `S/presentation/common/NameDateSort.kt` (`NameDateSort`, `comparator`, `SortMenuButton`) |
@@ -58,6 +59,17 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
   los valores por 100 g (sin red, los del resultado). `suggestedSupermarket` (`domain/nutrition`)
   sugiere el supermercado por las tiendas (`stores`) de Open Food Facts; el usuario decide.
   Mostrar siempre la atribución "Open Food Facts (ODbL)".
+- Precio: solo **por supermercado donde se vende** (`supermarket_items`), escrito a mano (fecha de
+  hoy) o elegido de Open Prices. Open Prices se consulta solo al abrir el precio de un supermercado,
+  por el código de barras del producto en ese supermercado o, si no hay, el general
+  (`Item.productCodeIn`). Sin producto enlazado, la hoja busca productos **por nombre** en Open
+  Prices (`/products?product_name__like`, solo los que tienen precios, de cualquier país) y muestra
+  los precios del elegido; ese producto **no se guarda** (ni como producto de Open Food Facts ni en
+  el precio), así que la próxima vez se vuelve a buscar. Los precios con código son
+  **por paquete** (el tamaño sale de `product_quantity` → €/kg); los de categoría (`price_per`
+  `KILOGRAM`/`UNIT`) son por kilo o por unidad. La API no filtra por país ni cadena: se separan los
+  de la cadena del supermercado por nombre con `isSameStore` (`domain/nutrition`). Atribución
+  "Open Prices (ODbL)".
 
 ## Pestaña Elementos
 

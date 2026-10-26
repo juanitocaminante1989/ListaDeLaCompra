@@ -7,6 +7,7 @@ import com.example.listadelacompra.data.repository.DatabaseFileRepositoryImpl
 import com.example.listadelacompra.data.repository.ItemRepositoryImpl
 import com.example.listadelacompra.data.repository.MealPlanRepositoryImpl
 import com.example.listadelacompra.data.repository.NutritionRepositoryImpl
+import com.example.listadelacompra.data.repository.PriceRepositoryImpl
 import com.example.listadelacompra.data.repository.RecipeRepositoryImpl
 import com.example.listadelacompra.data.repository.SharedContentRepositoryImpl
 import com.example.listadelacompra.data.repository.ShoppingItemRepositoryImpl
@@ -21,6 +22,7 @@ import com.example.listadelacompra.domain.repository.InitialDataRepository
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.MealPlanRepository
 import com.example.listadelacompra.domain.repository.NutritionRepository
+import com.example.listadelacompra.domain.repository.PriceRepository
 import com.example.listadelacompra.domain.repository.RecipeRepository
 import com.example.listadelacompra.domain.repository.ListSettingsRepository
 import com.example.listadelacompra.domain.repository.RecipeSettingsRepository
@@ -53,6 +55,7 @@ val repositoryModule = module {
     singleOf(::RecipeRepositoryImpl) { bind<RecipeRepository>() }
     singleOf(::MealPlanRepositoryImpl) { bind<MealPlanRepository>() }
     singleOf(::NutritionRepositoryImpl) { bind<NutritionRepository>() }
+    singleOf(::PriceRepositoryImpl) { bind<PriceRepository>() }
     // Keeps what was received from outside until it's handled, so it must be a single instance.
     singleOf(::SharedContentRepositoryImpl) { bind<SharedContentRepository>() }
     singleOf(::RoomTransactionRunner) { bind<TransactionRunner>() }

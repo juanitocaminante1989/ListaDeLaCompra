@@ -114,6 +114,16 @@ abstract class ShoppingItemDao {
         }
     }
 
+    /**
+     * Sets the price of the item [itemId] in the supermarket [supermarketId] (nothing if it isn't
+     * sold there); null [price] empties it.
+     */
+    @Query(
+        "UPDATE supermarket_items SET price = :price, priceGrams = :priceGrams, priceDate = :priceDate " +
+            "WHERE itemId = :itemId AND supermarketId = :supermarketId"
+    )
+    abstract suspend fun updatePrice(itemId: Long, supermarketId: Long, price: Double?, priceGrams: Double?, priceDate: Long?)
+
     @Query("SELECT id FROM products WHERE name = :name COLLATE NOCASE ORDER BY id ASC")
     abstract suspend fun findIdsByName(name: String): List<Long>
 

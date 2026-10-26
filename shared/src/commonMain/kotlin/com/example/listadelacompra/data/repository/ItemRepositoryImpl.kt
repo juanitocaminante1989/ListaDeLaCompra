@@ -5,6 +5,7 @@ import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.mapper.toColumns
 import com.example.listadelacompra.data.mapper.toDomain
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
@@ -31,6 +32,9 @@ class ItemRepositoryImpl(
                     supermarketIds = inSupermarkets.map { it.supermarketId }.toSet(),
                     supermarketNutrition = inSupermarkets
                         .mapNotNull { link -> link.nutrition?.toDomain()?.let { link.supermarketId to it } }
+                        .toMap(),
+                    supermarketPrices = inSupermarkets
+                        .mapNotNull { link -> link.price?.toDomain()?.let { link.supermarketId to it } }
                         .toMap()
                 )
             }
@@ -71,6 +75,11 @@ class ItemRepositoryImpl(
 
     override suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?) =
         dao.updateNutrition(id, supermarketId, product?.toColumns())
+
+    override suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?) {
+        val columns = price?.toColumns()
+        dao.updatePrice(id, supermarketId, columns?.price, columns?.priceGrams, columns?.priceDate)
+    }
 
     override suspend fun deleteItem(id: Long) =
         dao.deleteItem(id)

@@ -1,9 +1,10 @@
 package com.example.listadelacompra.domain.usecase
 
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ItemUnit
-import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.NotificationSettings
+import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
@@ -39,6 +40,7 @@ private class FakeItemRepository(private val items: List<Item>) : ItemRepository
     override suspend fun updateItemDetails(id: Long, name: String, unit: ItemUnit, categoryId: Long?) = Unit
     override suspend fun setItemUnit(id: Long, unit: ItemUnit) = Unit
     override suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?) = Unit
+    override suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?) = Unit
     override suspend fun deleteItem(id: Long) = Unit
 }
 

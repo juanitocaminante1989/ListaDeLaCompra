@@ -8,12 +8,18 @@ import com.example.listadelacompra.domain.model.Supermarket
  * one. Names match ignoring case, accents and extra words ("Carrefour Express" is "Carrefour").
  */
 fun suggestedSupermarket(stores: List<String>, supermarkets: List<Supermarket>): Supermarket? {
-    val storeNames = stores.map { it.normalized() }.filter { it.isNotEmpty() }
-    val matches = supermarkets.filter { supermarket ->
-        val name = supermarket.name.normalized()
-        name.isNotEmpty() && storeNames.any { store -> store.containsWord(name) || name.containsWord(store) }
-    }
+    val matches = supermarkets.filter { supermarket -> stores.any { isSameStore(it, supermarket.name) } }
     return matches.singleOrNull()
+}
+
+/**
+ * True when the shop [store] is the supermarket called [supermarketName], ignoring case, accents
+ * and extra words: "Dia & go" and "DIA" are "Día", but "Media Markt" isn't.
+ */
+fun isSameStore(store: String, supermarketName: String): Boolean {
+    val storeName = store.normalized()
+    val name = supermarketName.normalized()
+    return storeName.isNotEmpty() && name.isNotEmpty() && (storeName.containsWord(name) || name.containsWord(storeName))
 }
 
 /** True when [words] appear in this text as whole words, so "dia" doesn't match "media". */

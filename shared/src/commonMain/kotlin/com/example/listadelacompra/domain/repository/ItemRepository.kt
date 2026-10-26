@@ -1,6 +1,7 @@
 package com.example.listadelacompra.domain.repository
 
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
@@ -37,6 +38,11 @@ interface ItemRepository {
      * [supermarketId], only for that supermarket, and nothing happens if the item isn't sold there.
      */
     suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?)
+    /**
+     * Sets what the item costs in the supermarket [supermarketId]; null removes it. Nothing happens
+     * if the item isn't sold there.
+     */
+    suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?)
     /** Deletes the item, taking it out of every list and supermarket. */
     suspend fun deleteItem(id: Long)
 }

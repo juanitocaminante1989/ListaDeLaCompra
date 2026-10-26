@@ -44,7 +44,8 @@ Dos mecanismos independientes, ambos desde **Ajustes** (`SettingsViewModel`, est
   esquema no rompa archivos viejos. `ignoreUnknownKeys = true`; campos añadidos después tienen valor por
   defecto (p. ej. `BackupItem.createdAt` es opcional: si falta, se usa `exportedAt`; `BackupItem.nutrition`
   y `BackupSupermarketItem.nutrition` son opcionales: si faltan, el elemento queda sin producto de
-  Open Food Facts, en general o en ese supermercado).
+  Open Food Facts, en general o en ese supermercado; `BackupSupermarketItem.price` también: si falta,
+  queda sin precio en ese supermercado).
 - Fechas de calendario van como días desde 1970-01-01; `meal` y `unit` como nombre de enum;
   `dayOfWeek` ISO 1–7.
 - **Si cambias el formato de forma incompatible, sube `CURRENT_VERSION`** y mantén lectura de la

@@ -1,8 +1,13 @@
 package com.example.listadelacompra.presentation.itemdetail
 
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.NutritionProduct
+import com.example.listadelacompra.domain.model.PriceProduct
+import com.example.listadelacompra.domain.model.StorePrice
+import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.repository.NutritionRepository
+import com.example.listadelacompra.domain.repository.PriceRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.fakes.FakeClock
@@ -23,6 +28,9 @@ import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.LinkItemNutritionUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.SearchNutritionProductsUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.UnlinkItemNutritionUseCase
+import com.example.listadelacompra.domain.usecase.price.SearchPriceProductsUseCase
+import com.example.listadelacompra.domain.usecase.price.SearchSupermarketPricesUseCase
+import com.example.listadelacompra.domain.usecase.price.SetItemPriceUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
@@ -36,6 +44,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -56,12 +65,25 @@ private object NoNutrition : NutritionRepository {
     override suspend fun getProduct(code: String): NutritionProduct? = null
 }
 
+/** Open Prices as fixed prices by barcode and products, or failing when [fails]. */
+private class FakePrices : PriceRepository {
+    var prices: List<StorePrice> = emptyList()
+    var pricesByCode: Map<String, List<StorePrice>> = emptyMap()
+    var products: List<PriceProduct> = emptyList()
+    var fails = false
+    override suspend fun getPrices(code: String): List<StorePrice> =
+        if (fails) error("No connection") else pricesByCode[code] ?: prices
+    override suspend fun searchProducts(query: String): List<PriceProduct> =
+        if (fails) error("No connection") else products.filter { it.name.contains(query, ignoreCase = true) }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ItemDetailViewModelTest {
 
     private val items = InMemoryItems()
     private val lists = InMemoryShoppingLists()
     private val supermarkets = InMemorySupermarkets()
+    private val prices = FakePrices()
 
     @BeforeTest
     fun setUp() {
@@ -93,6 +115,9 @@ class ItemDetailViewModelTest {
             searchNutritionProducts = SearchNutritionProductsUseCase(NoNutrition),
             linkItemNutrition = LinkItemNutritionUseCase(items, NoNutrition),
             unlinkItemNutrition = UnlinkItemNutritionUseCase(items),
+            searchSupermarketPrices = SearchSupermarketPricesUseCase(prices),
+            searchPriceProducts = SearchPriceProductsUseCase(prices),
+            setItemPrice = SetItemPriceUseCase(items, FakeClock()),
             clock = FakeClock()
         )
         // The state is only computed while observed, as by the screen.
@@ -163,5 +188,100 @@ class ItemDetailViewModelTest {
         viewModel.onRemoveFromList()
 
         assertNull(viewModel.uiState.value.item)
+    }
+
+    @Test
+    fun `prices are looked up by the product of the item in that supermarket, those of its shops apart`() = runTest {
+        val mince = items.addItem("Carne picada", supermarketIds = setOf(1))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Día", setOf(mince)))
+        items.setItemNutrition(mince, 1, NutritionProduct("8480017000000", "Carne picada mixta"))
+        val atDia = StorePrice(ItemPrice(3.49, 500.0, LocalDate(2026, 9, 1)), "Dia & go", "Madrid")
+        val atLidl = StorePrice(ItemPrice(3.29, 500.0, LocalDate(2026, 9, 2)), "Lidl")
+        prices.prices = listOf(atLidl, atDia)
+        val viewModel = viewModel(listId = null, itemId = mince)
+
+        viewModel.onPriceSearch(1)
+
+        val results = viewModel.priceSearch.value.results
+        assertEquals(listOf(atDia), results?.inSupermarket)
+        assertEquals(listOf(atLidl), results?.elsewhere)
+
+        viewModel.onPickPrice(1, atDia.price)
+
+        assertEquals(atDia.price, viewModel.uiState.value.prices.single().price)
+        assertNull(viewModel.priceSearch.value.supermarketId)
+    }
+
+    @Test
+    fun `without a linked product there is nothing to look up, but a price can be typed`() = runTest {
+        val mince = items.addItem("Carne picada", supermarketIds = setOf(1))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Mercadona", setOf(mince)))
+        val viewModel = viewModel(listId = null, itemId = mince)
+
+        viewModel.onPriceSearch(1)
+        assertEquals(PriceSearchState(supermarketId = 1), viewModel.priceSearch.value)
+
+        viewModel.onTypePrice(1, 3.2, 500.0)
+        assertEquals(6.4, viewModel.uiState.value.prices.single().price?.pricePerKilogram)
+
+        viewModel.onRemovePrice(1)
+        assertNull(viewModel.uiState.value.prices.single().price)
+    }
+
+    @Test
+    fun `a failed look-up of prices is told`() = runTest {
+        val mince = items.addItem("Carne picada", supermarketIds = setOf(1))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Lidl", setOf(mince)))
+        items.setItemNutrition(mince, null, NutritionProduct("4056489000000", "Carne picada"))
+        prices.fails = true
+        val viewModel = viewModel(listId = null, itemId = mince)
+
+        viewModel.onPriceSearch(1)
+
+        assertTrue(viewModel.priceSearch.value.failed)
+    }
+
+    @Test
+    fun `without a linked product, prices are looked up by a product searched by name, which isn't kept`() = runTest {
+        val mince = items.addItem("Carne picada", supermarketIds = setOf(1))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Mercadona", setOf(mince)))
+        val hacendado = PriceProduct("8480000000001", "Carne picada mixta", "Hacendado", 500.0, priceCount = 3)
+        val atMercadona = StorePrice(ItemPrice(3.2, 500.0, LocalDate(2026, 9, 1)), "Mercadona", "León")
+        prices.products = listOf(hacendado, PriceProduct("4000000000002", "Leche", priceCount = 9))
+        prices.pricesByCode = mapOf(hacendado.code to listOf(atMercadona))
+        val viewModel = viewModel(listId = null, itemId = mince)
+        viewModel.onPriceSearch(1)
+
+        viewModel.onPriceProductSearch("picada")
+        assertEquals(listOf(hacendado), viewModel.priceSearch.value.products)
+
+        viewModel.onPriceProductPicked(hacendado)
+        assertEquals(hacendado, viewModel.priceSearch.value.pickedProduct)
+        assertEquals(listOf(atMercadona), viewModel.priceSearch.value.results?.inSupermarket)
+
+        viewModel.onPriceProductCleared()
+        assertNull(viewModel.priceSearch.value.pickedProduct)
+        assertNull(viewModel.priceSearch.value.results)
+        assertEquals(listOf(hacendado), viewModel.priceSearch.value.products)
+
+        viewModel.onPriceProductPicked(hacendado)
+        viewModel.onPickPrice(1, atMercadona.price)
+        assertEquals(atMercadona.price, items.item(mince).supermarketPrices[1])
+        assertNull(items.item(mince).supermarketNutrition[1])
+        assertNull(items.item(mince).nutrition)
+    }
+
+    @Test
+    fun `a failed search of products by name is told`() = runTest {
+        val mince = items.addItem("Carne picada", supermarketIds = setOf(1))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Lidl", setOf(mince)))
+        prices.fails = true
+        val viewModel = viewModel(listId = null, itemId = mince)
+        viewModel.onPriceSearch(1)
+
+        viewModel.onPriceProductSearch("picada")
+
+        assertTrue(viewModel.priceSearch.value.productsFailed)
+        assertNull(viewModel.priceSearch.value.products)
     }
 }

@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NutritionProduct
+import com.example.listadelacompra.domain.model.PriceProduct
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.nutrition.suggestedSupermarket
@@ -22,6 +24,9 @@ import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.LinkItemNutritionUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.SearchNutritionProductsUseCase
 import com.example.listadelacompra.domain.usecase.nutrition.UnlinkItemNutritionUseCase
+import com.example.listadelacompra.domain.usecase.price.SearchPriceProductsUseCase
+import com.example.listadelacompra.domain.usecase.price.SearchSupermarketPricesUseCase
+import com.example.listadelacompra.domain.usecase.price.SetItemPriceUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
@@ -41,8 +46,9 @@ import kotlin.time.Clock
 
 /**
  * Detail of the item [itemId]: when it is due again, how often it was bought, which lists it is in
- * and its nutrition values. It can be moved between lists, its purchase records deleted, and linked
- * to an Open Food Facts product.
+ * and its nutrition values and prices. It can be moved between lists, its purchase records deleted,
+ * linked to an Open Food Facts product and given a price in each supermarket, typed or from Open
+ * Prices.
  *
  * Opened from the list [listId], it shows the item as it is there: its quantity, edited with it,
  * and it can be taken out of that list. Opened from the items tab ([listId] null), it is the item
@@ -67,6 +73,9 @@ class ItemDetailViewModel(
     private val searchNutritionProducts: SearchNutritionProductsUseCase,
     private val linkItemNutrition: LinkItemNutritionUseCase,
     private val unlinkItemNutrition: UnlinkItemNutritionUseCase,
+    private val searchSupermarketPrices: SearchSupermarketPricesUseCase,
+    private val searchPriceProducts: SearchPriceProductsUseCase,
+    private val setItemPrice: SetItemPriceUseCase,
     private val clock: Clock
 ) : ViewModel() {
 
@@ -77,6 +86,10 @@ class ItemDetailViewModel(
     private val _isLinkingNutrition = MutableStateFlow(false)
     /** True while the chosen product is being read and saved. */
     val isLinkingNutrition: StateFlow<Boolean> = _isLinkingNutrition.asStateFlow()
+
+    private val _priceSearch = MutableStateFlow(PriceSearchState())
+    val priceSearch: StateFlow<PriceSearchState> = _priceSearch.asStateFlow()
+    private var priceJob: Job? = null
 
     private val catalog = combine(getShoppingLists(), getCategories(), getSupermarkets(), getItems(), ::Catalog)
 
@@ -110,7 +123,10 @@ class ItemDetailViewModel(
             categories = categories,
             supermarkets = supermarkets,
             nutritionSources = listOf(NutritionSource(null, null, catalogItem?.nutrition)) +
-                itemSupermarkets.map { NutritionSource(it.id, it.name, catalogItem?.supermarketNutrition?.get(it.id)) }
+                itemSupermarkets.map { NutritionSource(it.id, it.name, catalogItem?.supermarketNutrition?.get(it.id)) },
+            prices = itemSupermarkets.map {
+                PriceSource(it.id, it.name, catalogItem?.supermarketPrices?.get(it.id), catalogItem?.productCodeIn(it.id))
+            }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ItemDetailUiState())
 
@@ -199,6 +215,87 @@ class ItemDetailViewModel(
 
     fun onUnlinkNutrition(supermarketId: Long?) {
         viewModelScope.launch { unlinkItemNutrition(itemId, supermarketId) }
+    }
+
+    /**
+     * Looks up on Open Prices what the item costs in the supermarket [supermarketId], by its linked
+     * product, dropping any look-up still running. With no product linked there is nothing to look
+     * up by yet: the state only tells which supermarket it is for, and a product is searched by
+     * name with [onPriceProductSearch].
+     */
+    fun onPriceSearch(supermarketId: Long) {
+        priceJob?.cancel()
+        val source = uiState.value.prices.firstOrNull { it.supermarketId == supermarketId }
+        _priceSearch.value = PriceSearchState(supermarketId)
+        val code = source?.productCode ?: return
+        lookUpPrices(code, source.supermarketName)
+    }
+
+    /** Searches Open Prices for products called like [query], dropping any search still running. */
+    fun onPriceProductSearch(query: String) {
+        priceJob?.cancel()
+        priceJob = viewModelScope.launch {
+            _priceSearch.update { it.copy(isSearchingProducts = true, productsFailed = false, pickedProduct = null, results = null) }
+            val found = try {
+                searchPriceProducts(query)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            _priceSearch.update { it.copy(isSearchingProducts = false, products = found, productsFailed = found == null) }
+        }
+    }
+
+    /** Shows the prices of [product], found by name, in the supermarket of the open look-up. */
+    fun onPriceProductPicked(product: PriceProduct) {
+        val source = uiState.value.prices.firstOrNull { it.supermarketId == _priceSearch.value.supermarketId } ?: return
+        priceJob?.cancel()
+        _priceSearch.update { it.copy(pickedProduct = product) }
+        lookUpPrices(product.code, source.supermarketName)
+    }
+
+    /** Goes back from the prices of the product found by name to the products found. */
+    fun onPriceProductCleared() {
+        priceJob?.cancel()
+        _priceSearch.update { it.copy(pickedProduct = null, isSearching = false, results = null, failed = false) }
+    }
+
+    private fun lookUpPrices(code: String, supermarketName: String) {
+        priceJob = viewModelScope.launch {
+            _priceSearch.update { it.copy(isSearching = true, results = null, failed = false) }
+            val results = try {
+                searchSupermarketPrices(code, supermarketName)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            _priceSearch.update { it.copy(isSearching = false, results = results, failed = results == null) }
+        }
+    }
+
+    /** Forgets the last look-up of prices, so the next one starts clean. */
+    fun onPriceSearchClosed() {
+        priceJob?.cancel()
+        _priceSearch.value = PriceSearchState()
+    }
+
+    /** Gives the item [price], one found on Open Prices, in the supermarket [supermarketId]. */
+    fun onPickPrice(supermarketId: Long, price: ItemPrice) {
+        onPriceSearchClosed()
+        viewModelScope.launch { setItemPrice(itemId, supermarketId, price) }
+    }
+
+    /** Gives the item a price the user typed in the supermarket [supermarketId], as of today. */
+    fun onTypePrice(supermarketId: Long, amount: Double, grams: Double?) {
+        onPriceSearchClosed()
+        viewModelScope.launch { setItemPrice.typed(itemId, supermarketId, amount, grams) }
+    }
+
+    fun onRemovePrice(supermarketId: Long) {
+        onPriceSearchClosed()
+        viewModelScope.launch { setItemPrice(itemId, supermarketId, null) }
     }
 }
 

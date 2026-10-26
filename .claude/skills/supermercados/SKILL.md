@@ -46,8 +46,9 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 - Borrar un supermercado borra sus vínculos (`supermarket_items` CASCADE); los elementos quedan.
 - Borrar un elemento lo saca de todos los supermercados (CASCADE).
 - Cada fila de `supermarket_items` guarda el producto de Open Food Facts del elemento **en ese
-  supermercado** (valor nutricional). Un supermercado por sí solo no tiene valores. Quitar el
-  elemento del supermercado (editarlo, editar el supermercado o borrarlo) borra ese producto.
+  supermercado** (valor nutricional) y su **precio** allí (v15). Un supermercado por sí solo no
+  tiene valores ni precios. Quitar el elemento del supermercado (editarlo, editar el supermercado o
+  borrarlo) borra ese producto y ese precio.
   Los vínculos que se mantienen no lo pierden, porque se insertan con `IGNORE`: nunca uses
   `REPLACE` en `supermarket_items`.
 - En filtros (`ItemFilterOptions`): un supermercado borrado se ignora; un elemento en varios

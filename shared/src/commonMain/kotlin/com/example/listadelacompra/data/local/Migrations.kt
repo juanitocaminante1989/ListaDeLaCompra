@@ -214,6 +214,18 @@ val MIGRATION_13_14 = object : Migration(13, 14) {
     }
 }
 
+/**
+ * v14 -> v15: an item can have a price in each supermarket where it is sold, typed by the user or
+ * taken from Open Prices, kept in new `supermarket_items` columns. Existing links start without one.
+ */
+val MIGRATION_14_15 = object : Migration(14, 15) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `supermarket_items` ADD COLUMN `price` REAL")
+        connection.execSQL("ALTER TABLE `supermarket_items` ADD COLUMN `priceGrams` REAL")
+        connection.execSQL("ALTER TABLE `supermarket_items` ADD COLUMN `priceDate` INTEGER")
+    }
+}
+
 /** The columns of [com.example.listadelacompra.data.local.entity.NutritionColumns], all nullable. */
 private fun addNutritionColumns(connection: SQLiteConnection, table: String) {
     listOf("offCode", "offName", "offBrand").forEach {

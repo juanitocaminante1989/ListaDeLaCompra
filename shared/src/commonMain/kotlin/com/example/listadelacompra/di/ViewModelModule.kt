@@ -78,6 +78,9 @@ val viewModelModule = module {
             searchNutritionProducts = get(),
             linkItemNutrition = get(),
             unlinkItemNutrition = get(),
+            searchSupermarketPrices = get(),
+            searchPriceProducts = get(),
+            setItemPrice = get(),
             clock = get()
         )
     }

@@ -2,8 +2,11 @@ package com.example.listadelacompra.presentation.itemdetail
 
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NutritionProduct
+import com.example.listadelacompra.domain.model.PriceProduct
 import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.domain.model.SupermarketPrices
 
 /** A time the item was bought; [listName] is null when that list was deleted. */
 data class PurchaseRecord(
@@ -50,6 +53,37 @@ data class NutritionSearchState(
 )
 
 /**
+ * What the item costs in one of the supermarkets where it is sold: [price] is null when it has
+ * none, and [productCode] is the barcode its price is looked up by on Open Prices (its product
+ * there or its general one); null when it isn't linked to any.
+ */
+data class PriceSource(
+    val supermarketId: Long,
+    val supermarketName: String,
+    val price: ItemPrice?,
+    val productCode: String?
+)
+
+/**
+ * A look-up of Open Prices for the item in the supermarket [supermarketId]. [results] is null until
+ * it ends, and [failed] tells that it couldn't be done (usually, no connection).
+ *
+ * When the item isn't linked to any product, its prices are looked up by a product searched by
+ * name: [products] are those found (null until a search ends; [productsFailed] when it couldn't be
+ * done) and [pickedProduct] the one whose prices are shown, which is never kept.
+ */
+data class PriceSearchState(
+    val supermarketId: Long? = null,
+    val isSearching: Boolean = false,
+    val results: SupermarketPrices? = null,
+    val failed: Boolean = false,
+    val isSearchingProducts: Boolean = false,
+    val products: List<PriceProduct>? = null,
+    val productsFailed: Boolean = false,
+    val pickedProduct: PriceProduct? = null
+)
+
+/**
  * What the item detail shows: the item (and its quantity, when opened from a list), its lists, purchases, when it is
  * due again and its nutrition values.
  */
@@ -81,7 +115,9 @@ data class ItemDetailUiState(
     /** Every supermarket, offered when editing the item from the items tab. */
     val supermarkets: List<Supermarket> = emptyList(),
     /** In general first, then each supermarket where the item is sold, by name. */
-    val nutritionSources: List<NutritionSource> = listOf(NutritionSource(null, null, null))
+    val nutritionSources: List<NutritionSource> = listOf(NutritionSource(null, null, null)),
+    /** Each supermarket where the item is sold, by name, with its price there. */
+    val prices: List<PriceSource> = emptyList()
 ) {
     val lastPurchase: PurchaseRecord?
         get() = purchases.firstOrNull()
