@@ -19,6 +19,7 @@ import com.example.listadelacompra.presentation.received.ReceivedShareResult
 import com.example.listadelacompra.presentation.received.ReceivedShareScreen
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailScreen
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
+import com.example.listadelacompra.presentation.restock.RestockScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
 import kotlinx.datetime.LocalDate
 
@@ -44,6 +45,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController(), hasRe
                     navController.navigate(Screen.ShoppingListDetail(listId, listName))
                 },
                 onSettingsClick = { navController.navigate(Screen.Settings) },
+                onRestockClick = { navController.navigate(Screen.Restock) },
+                onPurchaseRecordsClick = { navController.navigate(Screen.PurchaseRecords) },
                 onRecipeClick = { recipeId -> navController.navigate(Screen.RecipeDetail(recipeId)) },
                 onCreateRecipe = { navController.navigate(Screen.RecipeEditor()) },
                 onMissingClick = { weekStart -> navController.navigate(Screen.MissingIngredients(weekStart.toEpochDays())) },
@@ -73,16 +76,20 @@ fun AppNavHost(navController: NavHostController = rememberNavController(), hasRe
         }
 
         composable<Screen.Settings> {
-            SettingsScreen(
-                onBackClick = { navController.popBackStack() },
-                onPurchaseRecordsClick = { navController.navigate(Screen.PurchaseRecords) }
-            )
+            SettingsScreen(onBackClick = { navController.popBackStack() })
         }
 
         composable<Screen.PurchaseRecords> {
             PurchaseRecordsScreen(
                 onBackClick = { navController.popBackStack() },
                 onItemClick = { itemId -> navController.navigate(Screen.ItemPurchases(itemId)) }
+            )
+        }
+
+        composable<Screen.Restock> {
+            RestockScreen(
+                onBackClick = { navController.popBackStack() },
+                onItemClick = { itemId -> navController.navigate(Screen.ItemDetail(listId = null, itemId = itemId)) }
             )
         }
 

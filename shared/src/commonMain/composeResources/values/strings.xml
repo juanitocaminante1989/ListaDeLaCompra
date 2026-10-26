@@ -86,6 +86,12 @@
     <string name="sort_oldest_first">Más antiguos primero</string>
     <string name="sort_short_newest">Recientes</string>
     <string name="sort_short_oldest">Antiguos</string>
+    <string name="sort_most_purchases">Más compras primero</string>
+    <string name="sort_fewest_purchases">Menos compras primero</string>
+    <string name="sort_short_most_purchases">Más compras</string>
+    <string name="sort_short_fewest_purchases">Menos compras</string>
+    <string name="sort_soonest_restock">Más cerca de reponer</string>
+    <string name="sort_short_soonest_restock">Próximos</string>
     <string name="no_items_match_filters">Ningún elemento coincide con los filtros</string>
     <string name="search_categories_hint">Buscar categorías</string>
     <string name="filter_categories_with_items">Con elementos</string>
@@ -215,8 +221,6 @@
     <string name="delete_all_purchases">Borrar todos</string>
     <string name="delete_all_purchases_title">Borrar todos los registros</string>
     <string name="delete_all_purchases_message">¿Seguro que quieres borrar todos los registros de compra de "%1$s"? No se puede deshacer.</string>
-    <string name="purchases_group">Compras</string>
-    <string name="purchase_records_description">Consulta cuándo compraste cada elemento y borra los registros que sobren</string>
     <string name="purchase_records_empty">Todavía no hay registros. Se crean cada vez que marcas un elemento como comprado.</string>
     <string name="last_purchase_on">última %1$s</string>
     <string name="data">Datos</string>
@@ -615,4 +619,10 @@
         <item quantity="one">Para %1$d persona</item>
         <item quantity="other">Para %1$d personas</item>
     </plurals>
+    <string name="restock_title">Por reponer</string>
+    <string name="restock_subtitle">Lo que se te acaba antes, según cada cuánto lo compras</string>
+    <string name="restock_empty">Aún no hay previsiones. Compra los elementos un par de veces para saber cada cuánto te tocan.</string>
+    <string name="restock_overdue">Atrasado</string>
+    <string name="restock_bought">Comprado</string>
+    <string name="restock_pending_in">Ya en %1$s</string>
 </resources>

@@ -1,14 +1,14 @@
 ---
 name: ajustes
-description: Trabajo en la pantalla de Ajustes y lo que gestiona - tema claro/oscuro, paletas de color, idioma, recordatorios de compra, acceso a los registros de compra, exportar/importar JSON y archivo SQLite, datos iniciales y el DataStore de preferencias. Úsala al añadir o cambiar un ajuste, tocar las copias de seguridad o depurar cualquier cosa de Ajustes.
+description: Trabajo en la pantalla de Ajustes y lo que gestiona - tema claro/oscuro, paletas de color, idioma, recordatorios de compra, exportar/importar JSON y archivo SQLite, datos iniciales y el DataStore de preferencias. Úsala al añadir o cambiar un ajuste, tocar las copias de seguridad o depurar cualquier cosa de Ajustes.
 ---
 
 # Ajustes
 
 Pantalla: `S/presentation/settings/SettingsScreen.kt` + `SettingsViewModel.kt` + `BackupUiState.kt`.
 Se abre desde el menú lateral (`Screen.Settings`). Grupos, en orden: Tema, Colores (paletas),
-Idioma, Notificaciones (solo si `areRemindersSupported`), **Compras** (abre
-`Screen.PurchaseRecords`, ver skill `elementos`) y Datos (exportar/importar).
+Idioma, Notificaciones (solo si `areRemindersSupported`) y Datos (exportar/importar). Los registros
+de compra ya no están aquí: se abren desde el menú lateral (ver skill `elementos`).
 
 Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 

@@ -20,8 +20,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.History
@@ -91,13 +89,11 @@ import androidx.compose.foundation.layout.height
 private class Action(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
 
 /**
- * Settings: theme, colors, language, purchase reminders, the way to the purchase records, and
- * exporting and importing the data.
+ * Settings: theme, colors, language, purchase reminders, and exporting and importing the data.
  */
 @Composable
 fun SettingsScreen(
     onBackClick: () -> Unit,
-    onPurchaseRecordsClick: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val themeMode by viewModel.themeMode.collectAsState()
@@ -206,13 +202,6 @@ fun SettingsScreen(
                     onPurchaseCountChange = viewModel::onNotificationPurchaseCountChange
                 )
             }
-            GroupTitle(stringResource(Res.string.purchases_group))
-            NavigationRow(
-                label = stringResource(Res.string.purchases_title),
-                description = stringResource(Res.string.purchase_records_description),
-                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
-                onClick = onPurchaseRecordsClick
-            )
             ActionGroup(
                 title = stringResource(Res.string.data),
                 enabled = !backupState.isWorking,
@@ -473,33 +462,6 @@ private fun PurchaseCountRow(count: Int, enabled: Boolean, onCountChange: (Int) 
             ),
             modifier = Modifier.width(72.dp)
         )
-    }
-}
-
-/** A full-width card that opens another screen: icon, label, a short description and a chevron. */
-@Composable
-private fun NavigationRow(label: String, description: String, icon: ImageVector, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(22.dp),
-        color = colors.surfaceContainerLowest,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = 60.dp)
-                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Icon(icon, contentDescription = null, tint = colors.primary)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = label, style = MaterialTheme.typography.bodyLarge)
-                Text(text = description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
-        }
     }
 }
 

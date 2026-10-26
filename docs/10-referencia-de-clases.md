@@ -88,6 +88,11 @@ Kotlin puro; no depende de Room, Compose ni Android. Ver [reglas de negocio](04-
 - **`NotificationSettings`** (data class) — Ajustes de recordatorios (activados, nº de compras a considerar: 2–50, def. 5).
   - Campos: `enabled: Boolean`, `purchaseCount: Int`
 
+#### `domain/model/RestockItem.kt`
+
+- **`RestockItem`** (data class) — Elemento que pronto toca volver a comprar y listas donde sigue pendiente.
+  - Campos: `reminder: PurchaseReminder`, `pendingListIds: Set<Long>`, `isBought: Boolean`
+
 #### `domain/model/Recipe.kt`
 
 - **`Recipe`** (data class) — Receta con ingredientes, preparación en texto libre, minutos y lista asociada.
@@ -409,6 +414,7 @@ Se invocan como función (`useCase(args)`). Los `Get…` devuelven `Flow`; los d
 | `SyncReminderScheduleUseCase` | `()` | Alinea el planificador con el ajuste guardado. |
 | `TakeDueRemindersUseCase` | `()` → `List<PurchaseReminder>` | Devuelve los recordatorios vencidos aún no notificados y los marca. |
 | `ObserveUpcomingRemindersUseCase` | `()` → `Flow<List<PurchaseReminder>>` | Recordatorios actuales, el más próximo primero, al día con los datos. |
+| `GetRestockItemsUseCase` | `(limit = RESTOCK_LIMIT)` → `Flow<List<RestockItem>>` | Los `limit` recordatorios más próximos (los comprados en alguna lista, detrás), con las listas donde cada uno sigue pendiente. |
 | `ClaimRemindersToNotifyUseCase` | `(reminders, pendingKeys, limit)` → `List<PurchaseReminder>` | iOS: elige los que dejar programados y los marca como notificados. |
 | `ReleasePendingRemindersUseCase` | `(pendingKeys)` | iOS: quita la marca a los programados que se retiraron sin mostrarse. |
 | `ShareListUseCase` | `(listName, items)` → `String` | Enlace `listadelacompra://` de una lista (nombres de categoría, sin ids). |
@@ -738,7 +744,7 @@ Pantalla principal: Scaffold + drawer + dock, y una pestaña por `CatalogTab`.
 
 #### `presentation/catalog/components/AppDrawerContent.kt`
 
-Contenido del menú lateral (acceso a ajustes).
+Contenido del menú lateral (acceso a "Por reponer", a los registros de compra y a ajustes).
 
   - Composables: `AppDrawerContent`
 
@@ -999,7 +1005,7 @@ Hoja con el historial de compras.
 
 #### `presentation/common/NameDateSort.kt`
 
-- **`NameDateSort`** (enum) — Orden por nombre o por fecha de creación (elementos y listas). `comparator(...)` lo convierte en un `Comparator`; `SortMenuButton` es el selector.
+- **`NameDateSort`** (enum) — Orden por nombre o por fecha de creación (elementos y listas). `comparator(...)` lo convierte en un `Comparator`; `SortMenuButton` es el selector, con una sobrecarga genérica (`options`, `label`, `shortLabel`) para otros órdenes como `PurchaseRecordsSort`.
   - Valores: `NAME_ASCENDING`, `NAME_DESCENDING`, `NEWEST_FIRST`, `OLDEST_FIRST`
 
 #### `presentation/items/components/ItemTile.kt`
@@ -1175,6 +1181,23 @@ Hoja para planificar la receta.
 Valor nutricional de la receta entera, alternando barras y tarta, con botón para desglosarlo por ingrediente y avisos de estimados y sin datos.
 
   - Composables: `RecipeNutritionCard`
+
+### `presentation/restock/`
+#### `presentation/restock/RestockScreen.kt`
+
+"Por reponer" (desde el menú lateral): los elementos que antes toca volver a comprar, los vencidos marcados y las listas donde ya están pendientes.
+
+  - Composables: `RestockScreen`
+
+#### `presentation/restock/RestockViewModel.kt`
+
+- **`RestockRow`** (data class) — Fila: elemento, previsión y nombres de las listas donde está pendiente.
+  - Campos: `itemId: Long`, `name: String`, `forecast: ItemForecast`, `pendingListNames: List<String>`, `isBought: Boolean`; `isOverdue` (vencido y no comprado)
+- **`RestockSort`** (enum) — Orden de "Por reponer": `SOONEST_FIRST`, `NAME_ASCENDING`, `NAME_DESCENDING`; `sorted(rows)` reordena los mismos elementos con los comprados al final.
+- **`RestockUiState`** (data class) — Estado de "Por reponer".
+  - Campos: `isLoaded: Boolean`, `items: List<RestockRow>`, `sort: RestockSort`
+- **`RestockViewModel`** (class) — Combina `GetRestockItemsUseCase` con los nombres de las listas, calcula la previsión con el `Clock` y aplica el orden elegido.
+  - Métodos públicos: `onSortChange`
 
 ### `presentation/recipeeditor/`
 

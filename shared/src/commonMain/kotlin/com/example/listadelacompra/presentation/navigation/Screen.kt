@@ -19,9 +19,13 @@ sealed interface Screen {
     @Serializable
     data object Settings : Screen
 
-    /** Every item that has been bought, from the settings. */
+    /** Every item that has been bought, from the side menu. */
     @Serializable
     data object PurchaseRecords : Screen
+
+    /** The items about to run out, by their purchase history, from the side menu. */
+    @Serializable
+    data object Restock : Screen
 
     /** The purchase records of one item, to delete them. */
     @Serializable

@@ -24,6 +24,7 @@ El código está en inglés y la UI/commits en español. Equivalencias:
 | Fijar lista | `pinnedListId` | Lista siempre destacada en la pantalla de listas. |
 | Faltan / en lista / comprado | `IngredientStatus` | `MISSING` / `IN_LIST` / `BOUGHT`. |
 | Recordatorio | `PurchaseReminder` | "Toca volver a comprar X", calculado del histórico. |
+| Por reponer | `RestockItem`, `RestockScreen` | Los 10 elementos que antes toca volver a comprar (no confundir con *pendiente*). |
 | Datos iniciales | `initial_data.json` | Datos de ejemplo de una instalación nueva. |
 | Caso de uso | `*UseCase` | Operación de negocio; la única puerta de la UI hacia los datos. |
 | Pasarela | — | Caso de uso que solo delega en el repositorio (intencionado). |

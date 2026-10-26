@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** How a screen orders its things: by name or by when they were created. */
@@ -44,9 +45,23 @@ fun <T> NameDateSort.comparator(name: (T) -> String, createdAt: (T) -> Long, id:
     }
 }
 
-/** Pill showing the current order; tapping it opens the menu to pick another one. */
+/** [SortMenuButton] for the name and date orders. */
 @Composable
-fun SortMenuButton(sort: NameDateSort, onSortChange: (NameDateSort) -> Unit) {
+fun SortMenuButton(sort: NameDateSort, onSortChange: (NameDateSort) -> Unit) =
+    SortMenuButton(sort, NameDateSort.entries, { it.labelRes() }, { it.shortLabelRes() }, onSortChange)
+
+/**
+ * Pill showing the current order, by its [shortLabel]; tapping it opens the menu to pick another of
+ * the [options], each by its [label].
+ */
+@Composable
+fun <T> SortMenuButton(
+    sort: T,
+    options: List<T>,
+    label: (T) -> StringResource,
+    shortLabel: (T) -> StringResource,
+    onSortChange: (T) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Box {
@@ -63,13 +78,13 @@ fun SortMenuButton(sort: NameDateSort, onSortChange: (NameDateSort) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(Res.string.sort_by))
-                Text(stringResource(sort.shortLabelRes()), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(shortLabel(sort)), style = MaterialTheme.typography.labelLarge)
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            NameDateSort.entries.forEach { option ->
+            options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(option.labelRes())) },
+                    text = { Text(stringResource(label(option))) },
                     onClick = {
                         onSortChange(option)
                         expanded = false

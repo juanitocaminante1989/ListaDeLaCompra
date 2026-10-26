@@ -76,6 +76,29 @@ class PurchaseRecordsViewModelTest {
     }
 
     @Test
+    fun `records are ordered by name either way or by how many purchases, ties by name`() = runTest {
+        val counts = mapOf("leche" to 2, "Arroz" to 1, "Sal" to 3, "huevos" to 2)
+        counts.forEach { (name, count) ->
+            val id = items.addItem(name)
+            repeat(count) { items.addPurchase(id, listId = 1, purchasedAt = it * 100L) }
+        }
+        val viewModel = recordsViewModel()
+        fun names() = viewModel.uiState.value.items.map { it.name }
+
+        assertEquals(listOf("Arroz", "huevos", "leche", "Sal"), names())
+
+        viewModel.onSortChange(PurchaseRecordsSort.NAME_DESCENDING)
+        assertEquals(listOf("Sal", "leche", "huevos", "Arroz"), names())
+
+        viewModel.onSortChange(PurchaseRecordsSort.MOST_PURCHASES)
+        assertEquals(listOf("Sal", "huevos", "leche", "Arroz"), names())
+
+        viewModel.onSortChange(PurchaseRecordsSort.FEWEST_PURCHASES)
+        assertEquals(listOf("Arroz", "huevos", "leche", "Sal"), names())
+        assertEquals(PurchaseRecordsSort.FEWEST_PURCHASES, viewModel.uiState.value.sort)
+    }
+
+    @Test
     fun `records of an item are deleted one by one or all at once`() = runTest {
         val milk = items.addItem("Leche")
         val apple = items.addItem("Manzana")

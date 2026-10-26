@@ -3,6 +3,8 @@ package com.example.listadelacompra.presentation.purchases
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,12 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.ListRow
 import com.example.listadelacompra.presentation.common.RowIcon
 import com.example.listadelacompra.presentation.common.ScreenTitle
+import com.example.listadelacompra.presentation.common.SortMenuButton
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.itemdetail.formatPurchaseDate
 import com.example.listadelacompra.resources.*
@@ -30,7 +34,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Every item that has been bought, by name; tapping one opens its records. */
+/** Every item that has been bought, by name or by how many times; tapping one opens its records. */
 @Composable
 fun PurchaseRecordsScreen(
     onBackClick: () -> Unit,
@@ -53,7 +57,19 @@ fun PurchaseRecordsScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.padding(bottom = 16.dp)
                 ) {
-                    BackButton(onBackClick)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BackButton(onBackClick)
+                        Spacer(modifier = Modifier.weight(1f))
+                        if (items.size > 1) {
+                            SortMenuButton(
+                                sort = uiState.sort,
+                                options = PurchaseRecordsSort.entries,
+                                label = { it.labelRes() },
+                                shortLabel = { it.shortLabelRes() },
+                                onSortChange = viewModel::onSortChange
+                            )
+                        }
+                    }
                     ScreenTitle(
                         title = stringResource(Res.string.purchases_title),
                         subtitle = if (items.isEmpty()) null else pluralStringResource(Res.plurals.item_count, items.size, items.size)
@@ -91,4 +107,18 @@ fun PurchaseRecordsScreen(
             }
         }
     }
+}
+
+private fun PurchaseRecordsSort.labelRes() = when (this) {
+    PurchaseRecordsSort.NAME_ASCENDING -> Res.string.sort_name_ascending
+    PurchaseRecordsSort.NAME_DESCENDING -> Res.string.sort_name_descending
+    PurchaseRecordsSort.MOST_PURCHASES -> Res.string.sort_most_purchases
+    PurchaseRecordsSort.FEWEST_PURCHASES -> Res.string.sort_fewest_purchases
+}
+
+private fun PurchaseRecordsSort.shortLabelRes() = when (this) {
+    PurchaseRecordsSort.NAME_ASCENDING -> Res.string.sort_short_ascending
+    PurchaseRecordsSort.NAME_DESCENDING -> Res.string.sort_short_descending
+    PurchaseRecordsSort.MOST_PURCHASES -> Res.string.sort_short_most_purchases
+    PurchaseRecordsSort.FEWEST_PURCHASES -> Res.string.sort_short_fewest_purchases
 }

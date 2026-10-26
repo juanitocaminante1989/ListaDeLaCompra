@@ -86,6 +86,12 @@
     <string name="sort_oldest_first">Oldest first</string>
     <string name="sort_short_newest">Newest</string>
     <string name="sort_short_oldest">Oldest</string>
+    <string name="sort_most_purchases">Most purchases first</string>
+    <string name="sort_fewest_purchases">Fewest purchases first</string>
+    <string name="sort_short_most_purchases">Most bought</string>
+    <string name="sort_short_fewest_purchases">Least bought</string>
+    <string name="sort_soonest_restock">Soonest to restock</string>
+    <string name="sort_short_soonest_restock">Soonest</string>
     <string name="no_items_match_filters">No items match the filters</string>
     <string name="search_categories_hint">Search categories</string>
     <string name="filter_categories_with_items">With items</string>
@@ -215,8 +221,6 @@
     <string name="delete_all_purchases">Delete all</string>
     <string name="delete_all_purchases_title">Delete all records</string>
     <string name="delete_all_purchases_message">Are you sure you want to delete every purchase record of "%1$s"? This can't be undone.</string>
-    <string name="purchases_group">Purchases</string>
-    <string name="purchase_records_description">See when you bought each item and delete the records you don't need</string>
     <string name="purchase_records_empty">No records yet. One is added every time you mark an item as bought.</string>
     <string name="last_purchase_on">last %1$s</string>
     <string name="data">Data</string>
@@ -615,4 +619,10 @@
         <item quantity="one">Serves %1$d</item>
         <item quantity="other">Serves %1$d</item>
     </plurals>
+    <string name="restock_title">To restock</string>
+    <string name="restock_subtitle">What runs out first, by how often you buy it</string>
+    <string name="restock_empty">No forecasts yet. Buy items a couple of times to learn how often they are due.</string>
+    <string name="restock_overdue">Overdue</string>
+    <string name="restock_bought">Bought</string>
+    <string name="restock_pending_in">Already in %1$s</string>
 </resources>

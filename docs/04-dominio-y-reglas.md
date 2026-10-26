@@ -167,6 +167,15 @@ Calcula el recordatorio de un elemento **aunque las notificaciones estén desact
 muestra como previsión (`itemForecast`: días restantes —redondeo hacia arriba mientras es futuro—,
 intervalo en días y fracción transcurrida 0..1).
 
+### Por reponer — `GetRestockItemsUseCase`
+Los `RESTOCK_LIMIT` (10) primeros de `ObserveUpcomingRemindersUseCase` (los vencidos primero, sin
+mirar si las notificaciones están activadas), cada uno con las listas donde sigue **pendiente**
+(`RestockItem.pendingListIds`). No los quita aunque ya estén en una lista: la pantalla lo señala.
+Los **marcados como comprados en alguna lista** (estado compartido, `boughtItemIds`) van detrás de
+los demás mientras sigan marcados (`RestockItem.isBought`), antes de tomar los 10, así que solo
+salen si quedan huecos; la pantalla los muestra como "Comprado" y **nunca como "Atrasado"**. Los
+recordatorios no los distinguen: pueden avisar de un elemento que "Por reponer" da por comprado.
+
 ## Compartir en formato de la app — `domain/usecase/share/`
 Además del texto, una lista (solo lo **pendiente**, como el texto) o una receta se comparten como un
 enlace `listadelacompra://compartir?d=<base64url>` que abre la app. El contenido va **dentro del

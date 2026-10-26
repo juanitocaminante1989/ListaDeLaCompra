@@ -53,6 +53,7 @@ import com.example.listadelacompra.domain.usecase.list.RenameShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.SetPinnedListIdUseCase
 import com.example.listadelacompra.domain.usecase.reminder.ClaimRemindersToNotifyUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetRestockItemsUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
 import com.example.listadelacompra.domain.usecase.reminder.ObserveUpcomingRemindersUseCase
 import com.example.listadelacompra.domain.usecase.reminder.ReleasePendingRemindersUseCase
@@ -151,6 +152,7 @@ val useCaseModule = module {
     factoryOf(::SyncReminderScheduleUseCase)
     factoryOf(::TakeDueRemindersUseCase)
     factoryOf(::ObserveUpcomingRemindersUseCase)
+    factoryOf(::GetRestockItemsUseCase)
     factoryOf(::ClaimRemindersToNotifyUseCase)
     factoryOf(::ReleasePendingRemindersUseCase)
 

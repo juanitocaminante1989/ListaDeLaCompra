@@ -13,7 +13,9 @@ CatalogScreen  (inicio, barra inferior flotante "FloatingDock")
  └─ Pestaña ELEMENTOS     → AllItemsTab   ┐ secciones de la misma pestaña
                           → CategoriesTab │ (ItemSectionTabs: Elementos | Categorías | Supermercados)
                           → SupermarketsTab┘
-Menú lateral (drawer) ────► SettingsScreen
+Menú lateral (drawer) ────► RestockScreen ("Por reponer") ──► ItemDetailScreen
+                      ├────► PurchaseRecordsScreen ──► ItemPurchasesScreen
+                      └────► SettingsScreen
 ```
 
 - La barra inferior tiene 4 pestañas (`CatalogTab` con `inBottomBar = true`: LISTS, MEAL_PLAN, RECIPES,
@@ -36,6 +38,7 @@ Menú lateral (drawer) ────► SettingsScreen
   | `ShoppingListDetail` | `listId: Long`, `listName: String` |
   | `ItemDetail` | `listId: Long?` (null = desde la pestaña Elementos), `itemId: Long` |
   | `Settings` | — |
+  | `Restock` | — |
   | `RecipeDetail` | `recipeId: Long` |
   | `RecipeEditor` | `recipeId: Long = 0` (0 = crear) |
   | `MissingIngredients` | `weekStart: Long` (días desde 1970-01-01 del lunes) |
@@ -84,15 +87,16 @@ Reglas (ver [ARCHITECTURE.md](../ARCHITECTURE.md)):
 | `recipeeditor/RecipeEditorScreen` | `RecipeEditorViewModel(recipeId)` | Crear/editar receta (ingredientes nuevos o existentes). Al guardar pregunta si quitar de la dieta lo ya planificado. |
 | `mealplan/MealPlanScreen` | `MealPlanViewModel` | Semana (lunes–domingo), navegación entre semanas, añadir recetas por comida (`AddRecipesSheet`), repetir semanalmente, quitar/detener. |
 | `missing/MissingIngredientsScreen` | `MissingIngredientsViewModel(weekStart)` | Necesidades de la semana por estado (faltan / en lista / comprado), vista por receta o por ingrediente, añadir los faltantes a la lista de referencia (se pueden desmarcar). |
-| `settings/SettingsScreen` | `SettingsViewModel` | Tema, paleta, idioma, recordatorios, acceso a los registros de compra, exportar/importar JSON y SQLite. |
-| `purchases/PurchaseRecordsScreen` | `PurchaseRecordsViewModel` | Elementos con registros de compra, por nombre, con nº de compras y la última. |
+| `settings/SettingsScreen` | `SettingsViewModel` | Tema, paleta, idioma, recordatorios, exportar/importar JSON y SQLite. |
+| `restock/RestockScreen` | `RestockViewModel` | "Por reponer", desde el menú lateral: los 10 elementos que antes toca volver a comprar (mismo cálculo que los recordatorios, aunque estén desactivados), con días restantes, los vencidos marcados como "Atrasado" y las listas donde ya están pendientes; los marcados como comprados en alguna lista van al final como "Comprado", nunca "Atrasado". Orden (`RestockSort`): más cerca de reponer (por defecto) o nombre A–Z/Z–A, siempre con los comprados al final y sobre los mismos 10; solo mientras la pantalla está abierta. Pulsar uno abre su `ItemDetailScreen` (sin lista). |
+| `purchases/PurchaseRecordsScreen` | `PurchaseRecordsViewModel` | Elementos con registros de compra, con nº de compras y la última; orden (`PurchaseRecordsSort`) por nombre A–Z/Z–A o por más/menos compras (empates por nombre), solo mientras la pantalla está abierta. Se abre desde el menú lateral. |
 | `purchases/ItemPurchasesScreen` | `ItemPurchasesViewModel(itemId)` | Registros de compra de un elemento; borrar uno a uno o todos. |
 | (raíz) `AppViewModel` | — | Tema/paleta/idioma globales; tareas de arranque. |
 
 ### Componentes comunes — `presentation/common/`
 `AppSheet`, `ConfirmSheet`, `TextFieldSheet` (hojas inferiores), `Chips`, `SegmentedTabs`,
 `ProgressRing`, `ListRow`, `ScreenComponents`, `CategoryFilter`/`SupermarketFilter` (modelos de
-filtro), `SortOrder`, `NameDateSort` (orden por nombre/fecha y su `SortMenuButton`), `RecipeUi`, y las abstracciones de plataforma `FilePickers`,
+filtro), `SortOrder`, `NameDateSort` (orden por nombre/fecha y `SortMenuButton`, que también acepta otras opciones de orden), `RecipeUi`, y las abstracciones de plataforma `FilePickers`,
 `NotificationPermission`, `TextReader` (ver [plataformas](06-plataformas.md)).
 Antes de crear un componente nuevo, busca aquí uno reutilizable.
 

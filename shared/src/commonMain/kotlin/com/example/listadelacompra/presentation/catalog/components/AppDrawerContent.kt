@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.Icon
@@ -24,9 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
 
-/** Side menu: the app's name and the settings. */
+/** Side menu: the app's name, the items to restock, the purchase records and the settings. */
 @Composable
-fun AppDrawerContent(onSettingsClick: () -> Unit) {
+fun AppDrawerContent(onRestockClick: () -> Unit, onPurchaseRecordsClick: () -> Unit, onSettingsClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     ModalDrawerSheet(
         drawerContainerColor = colors.surfaceContainerLow,
@@ -52,6 +54,20 @@ fun AppDrawerContent(onSettingsClick: () -> Unit) {
                 fontSize = 22.sp
             )
         }
+        NavigationDrawerItem(
+            label = { Text(stringResource(Res.string.restock_title), style = MaterialTheme.typography.labelLarge) },
+            icon = { Icon(Icons.Outlined.Inventory2, contentDescription = null) },
+            selected = false,
+            onClick = onRestockClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+        NavigationDrawerItem(
+            label = { Text(stringResource(Res.string.purchases_title), style = MaterialTheme.typography.labelLarge) },
+            icon = { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null) },
+            selected = false,
+            onClick = onPurchaseRecordsClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
         NavigationDrawerItem(
             label = { Text(stringResource(Res.string.settings), style = MaterialTheme.typography.labelLarge) },
             icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },

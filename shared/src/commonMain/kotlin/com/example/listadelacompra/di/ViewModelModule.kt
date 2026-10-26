@@ -11,6 +11,7 @@ import com.example.listadelacompra.presentation.mealplan.MealPlanViewModel
 import com.example.listadelacompra.presentation.missing.MissingIngredientsViewModel
 import com.example.listadelacompra.presentation.purchases.ItemPurchasesViewModel
 import com.example.listadelacompra.presentation.purchases.PurchaseRecordsViewModel
+import com.example.listadelacompra.presentation.restock.RestockViewModel
 import com.example.listadelacompra.presentation.received.ReceivedShareViewModel
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailViewModel
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorViewModel
@@ -37,6 +38,7 @@ val viewModelModule = module {
     viewModelOf(::RecipesViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::PurchaseRecordsViewModel)
+    viewModelOf(::RestockViewModel)
     viewModelOf(::ReceivedShareViewModel)
 
     viewModel { (listId: Long) ->
