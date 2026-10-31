@@ -199,6 +199,7 @@
     <string name="received_share_recipe_hint">Se guardará como receta nueva, con su propia lista de la compra.</string>
     <string name="received_share_items_hint">Los elementos que ya tienes se reutilizan con su categoría; los que no, se crean.</string>
     <string name="modify">Modificar</string>
+    <string name="notify">Notificar</string>
     <string name="eliminate">Eliminar</string>
     <string name="item_detail_units">Unidades</string>
     <string name="item_detail_created">Creado</string>
@@ -247,6 +248,8 @@
     <string name="notifications">Notificaciones</string>
     <string name="purchase_reminders">Recordatorios de compra</string>
     <string name="purchase_reminders_description">Te avisa cuando toca volver a comprar un elemento, según cada cuánto lo compras</string>
+    <string name="notify_all_items">Notificar todos los elementos</string>
+    <string name="notify_all_items_description">Vuelve a avisarte de los elementos que dejaste de notificar</string>
     <string name="reminder_purchase_count">Compras para el cálculo</string>
     <string name="reminder_purchase_count_description">Número de compras más recientes de cada elemento con las que se calcula cada cuánto lo compras</string>
     <string name="reminder_purchase_count_invalid">Entre %1$d y %2$d</string>

@@ -12,6 +12,9 @@ import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
  * [pendingKeys] are the reminders still scheduled and not shown yet: they are picked again, so
  * their time follows the current data, and lose their notified mark if they aren't. The rest of
  * the notified ones were already shown.
+ *
+ * Reminders of the [mutedItemIds] aren't picked: a pending one is dropped like any other not
+ * picked, and one already shown keeps its mark, so it isn't shown again if the item is unmuted.
  */
 class ClaimRemindersToNotifyUseCase(
     private val settingsRepository: ReminderSettingsRepository
@@ -19,10 +22,12 @@ class ClaimRemindersToNotifyUseCase(
     suspend operator fun invoke(
         reminders: List<PurchaseReminder>,
         pendingKeys: Set<String>,
-        limit: Int
+        limit: Int,
+        mutedItemIds: Set<Long> = emptySet()
     ): List<PurchaseReminder> {
         val notified = settingsRepository.getNotifiedReminders()
         val claimed = reminders
+            .filter { it.itemId !in mutedItemIds }
             .filter { it.notificationKey !in notified || it.notificationKey in pendingKeys }
             .take(limit)
 

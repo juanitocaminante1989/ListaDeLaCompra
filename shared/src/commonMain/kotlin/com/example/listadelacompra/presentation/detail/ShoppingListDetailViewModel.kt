@@ -15,6 +15,9 @@ import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.SetAllShoppingItemsCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ObserveMutedReminderItemsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SetItemNotifiedUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
@@ -62,7 +65,10 @@ class ShoppingListDetailViewModel(
     private val removeShoppingItem: RemoveShoppingItemUseCase,
     private val createCategory: CreateCategoryUseCase,
     private val createSupermarket: CreateSupermarketUseCase,
-    private val shareList: ShareListUseCase
+    private val shareList: ShareListUseCase,
+    getNotificationSettings: GetNotificationSettingsUseCase,
+    observeMutedReminderItems: ObserveMutedReminderItemsUseCase,
+    private val setItemNotified: SetItemNotifiedUseCase
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -176,15 +182,24 @@ class ShoppingListDetailViewModel(
         supermarketFilter.value = state.supermarketFilter
     }
 
+    // Muted items only matter while reminders are on: otherwise no item is notified anyway.
+    private val mutedItemIds = combine(
+        getNotificationSettings(),
+        observeMutedReminderItems()
+    ) { settings, muted -> if (settings.enabled) muted else null }
+
     // Existing items not in this list yet are offered as suggestions when adding one; the whole
     // catalogue is offered when creating a supermarket from here.
     val uiState: StateFlow<ShoppingListDetailUiState> = combine(
         listState,
         getItems(),
         filtersVisible,
-        expandedCategoryIds
-    ) { state, items, visible, expanded ->
+        expandedCategoryIds,
+        mutedItemIds
+    ) { state, items, visible, expanded, muted ->
         state.copy(
+            notificationsEnabled = muted != null,
+            mutedItemIds = muted.orEmpty(),
             suggestions = items.filter { listId !in it.listIds },
             catalogItems = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
             filtersVisible = visible,
@@ -260,6 +275,11 @@ class ShoppingListDetailViewModel(
 
     fun updateItem(id: Long, input: ItemInput) {
         viewModelScope.launch { updateShoppingItem(listId, id, input.name, input.quantity, input.unit, input.categoryId) }
+    }
+
+    /** Whether the item [itemId] is notified when it's due again, wherever it is (it's the same item in every list). */
+    fun setNotified(itemId: Long, notified: Boolean) {
+        viewModelScope.launch { setItemNotified(itemId, notified) }
     }
 
     fun toggleChecked(id: Long, isChecked: Boolean) {

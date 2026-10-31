@@ -200,7 +200,10 @@ fun ShoppingListDetailScreen(
                         // Without group headers, each row names its category.
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick, Modifier.animateItem()) {
+                        ItemRow(
+                            item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick,
+                            Modifier.animateItem(), notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified
+                        ) {
                             dialogState = it
                         }
                     }
@@ -215,7 +218,10 @@ fun ShoppingListDetailScreen(
                     items(inCart, key = { it.id }) { item ->
                         val categoryName = item.categoryId?.let(categoryNames::get)
                             ?: stringResource(Res.string.category_none)
-                        ItemRow(item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick, Modifier.animateItem()) {
+                        ItemRow(
+                            item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick,
+                            Modifier.animateItem(), notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified
+                        ) {
                             dialogState = it
                         }
                     }
@@ -240,7 +246,8 @@ fun ShoppingListDetailScreen(
                             items(group.items, key = { it.id }) { item ->
                                 ItemRow(
                                     item, viewModel::toggleChecked, null, uiState.supermarketNames[item.id],
-                                    onItemClick, Modifier.animateItem()
+                                    onItemClick, Modifier.animateItem(),
+                                    notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified
                                 ) {
                                     dialogState = it
                                 }
@@ -729,6 +736,8 @@ private fun ItemRow(
     supermarketNames: List<String>?,
     onItemClick: (itemId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    notified: Boolean? = null,
+    onNotifiedChange: (itemId: Long, notified: Boolean) -> Unit = { _, _ -> },
     setDialog: (ItemDialogState) -> Unit
 ) {
     ShoppingItemRow(
@@ -741,6 +750,8 @@ private fun ItemRow(
         showDivider = false,
         modifier = modifier,
         categoryName = categoryName,
-        supermarketNames = supermarketNames.orEmpty()
+        supermarketNames = supermarketNames.orEmpty(),
+        notified = notified,
+        onNotifiedChange = { onNotifiedChange(item.id, it) }
     )
 }

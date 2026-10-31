@@ -115,6 +115,21 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    private val mutedReminderItemsKey = stringSetPreferencesKey("muted_reminder_items")
+
+    /** Ids of the items the user chose not to be notified about; saved as strings. */
+    val mutedReminderItems: Flow<Set<Long>> = dataStore.data.map { preferences ->
+        preferences[mutedReminderItemsKey].orEmpty().mapNotNullTo(mutableSetOf()) { it.toLongOrNull() }
+    }
+
+    /** Applies [transform] to the muted item ids in one edit, so concurrent changes aren't lost. */
+    suspend fun updateMutedReminderItems(transform: (Set<Long>) -> Set<Long>) {
+        dataStore.edit { preferences ->
+            val current = preferences[mutedReminderItemsKey].orEmpty().mapNotNullTo(mutableSetOf()) { it.toLongOrNull() }
+            preferences[mutedReminderItemsKey] = transform(current).mapTo(mutableSetOf()) { it.toString() }
+        }
+    }
+
     private val referenceListIdKey = longPreferencesKey("reference_list_id")
 
     /** The list recipes and the diet are compared with, or null if the user never chose one. */

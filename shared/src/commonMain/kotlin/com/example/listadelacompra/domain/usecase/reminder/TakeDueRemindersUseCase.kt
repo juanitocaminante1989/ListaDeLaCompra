@@ -12,6 +12,8 @@ import kotlin.time.Clock
  * The reminders that are due and weren't notified yet, recorded as notified so each is shown once.
  * An item bought again before its reminder is due gets a later due date, so it isn't notified;
  * after being notified, the next reminder comes only once it's bought again and that one is due.
+ * Items the user muted aren't notified; their reminders are left as they are, so an item that is
+ * notified again doesn't repeat one it already showed.
  */
 class TakeDueRemindersUseCase(
     private val itemRepository: ItemRepository,
@@ -27,9 +29,12 @@ class TakeDueRemindersUseCase(
             purchases = itemRepository.getAllPurchases(),
             purchaseCount = settings.purchaseCount
         )
+        val muted = settingsRepository.getMutedReminderItems().first()
         val notified = settingsRepository.getNotifiedReminders()
         val currentTime = clock.now().toEpochMilliseconds()
-        val due = reminders.filter { it.dueAt <= currentTime && it.notificationKey !in notified }
+        val due = reminders.filter {
+            it.itemId !in muted && it.dueAt <= currentTime && it.notificationKey !in notified
+        }
 
         // Keys of older purchases can't come back, so only the current ones are kept.
         val currentKeys = reminders.mapTo(mutableSetOf()) { it.notificationKey }

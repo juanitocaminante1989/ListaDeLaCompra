@@ -79,6 +79,16 @@ class SettingsRepositoryImpl(
         settingsDataStore.setNotifiedReminders(keys)
     }
 
+    override fun getMutedReminderItems(): Flow<Set<Long>> = settingsDataStore.mutedReminderItems
+
+    override suspend fun setReminderItemMuted(itemId: Long, muted: Boolean) {
+        settingsDataStore.updateMutedReminderItems { if (muted) it + itemId else it - itemId }
+    }
+
+    override suspend fun unmuteAllReminderItems() {
+        settingsDataStore.updateMutedReminderItems { emptySet() }
+    }
+
     override fun getReferenceListId(): Flow<Long?> = settingsDataStore.referenceListId
 
     override suspend fun setReferenceListId(id: Long) {

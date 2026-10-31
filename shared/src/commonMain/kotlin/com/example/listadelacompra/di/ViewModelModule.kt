@@ -57,7 +57,10 @@ val viewModelModule = module {
             removeShoppingItem = get(),
             createCategory = get(),
             createSupermarket = get(),
-            shareList = get()
+            shareList = get(),
+            getNotificationSettings = get(),
+            observeMutedReminderItems = get(),
+            setItemNotified = get()
         )
     }
     viewModel { (listId: Long, itemId: Long) ->

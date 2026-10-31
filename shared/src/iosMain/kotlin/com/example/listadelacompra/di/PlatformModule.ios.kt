@@ -20,7 +20,7 @@ actual val platformModule = module {
     single { Room.databaseBuilder<AppDatabase>(name = "${documentDirectory()}/${AppDatabase.DATABASE_NAME}") }
     single { createSettingsDataStore { "${documentDirectory()}/$SETTINGS_DATASTORE_FILE" } }
     single<AppLocaleStore> { IosAppLocaleStore() }
-    single<ReminderScheduler> { LocalNotificationReminderScheduler(get(), get(), get(), get()) }
+    single<ReminderScheduler> { LocalNotificationReminderScheduler(get(), get(), get(), get(), get()) }
     single { BuildMode(isDebug = isDebugBinary()) }
 }
 
