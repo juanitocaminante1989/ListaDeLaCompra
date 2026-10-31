@@ -151,6 +151,20 @@ de "ya notificado" es `"itemId:lastPurchaseAt"`: **se notifica una vez por compr
 genera clave nueva. Solo se conservan las claves de las compras vigentes (limpieza). Si los
 recordatorios están desactivados, devuelve vacío.
 
+### Elementos sin notificar — `ObserveMutedReminderItemsUseCase`, `SetItemNotifiedUseCase`, `NotifyAllItemsUseCase`
+Cada elemento se notifica salvo que el usuario lo desactive («Notificar» en el menú ⋮ de la fila del
+detalle de lista, solo visible con los recordatorios activados). La marca es del **elemento**, no de
+la lista: vale en todas. Se guarda en DataStore (`muted_reminder_items`, ids), así que **no entra en
+las copias de seguridad** y, por decisión del usuario, importar una copia no la toca: tras importar,
+el usuario activa o desactiva los elementos a mano (o usa «Notificar todos los elementos»);
+`DeleteItemUseCase` quita el id al borrar el elemento y
+`ObserveMutedReminderItemsUseCase` ignora ids de elementos que ya no existen. El filtro se aplica
+**solo al notificar** (`TakeDueRemindersUseCase` y `ClaimRemindersToNotifyUseCase`), no en
+`ObserveUpcomingRemindersUseCase`: «Por reponer» y la previsión del detalle siguen mostrándolos. Un
+recordatorio ya mostrado conserva su marca, así que reactivar el elemento no lo repite. En Ajustes,
+«Notificar todos los elementos» (solo con recordatorios activados y algún elemento desactivado)
+los reactiva todos; no hay acción inversa: no notificar ninguno es desactivar los recordatorios.
+
 ### Programación — `SyncReminderScheduleUseCase`
 Al arrancar, alinea el planificador con el ajuste guardado (programa o cancela). Así sigue funcionando
 tras restaurar datos del dispositivo.

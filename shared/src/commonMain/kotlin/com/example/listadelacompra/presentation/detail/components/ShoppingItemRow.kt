@@ -32,7 +32,8 @@ import com.example.listadelacompra.presentation.common.Tag
  * pass the [shape] matching the row's position and [showDivider] for every row but the first.
  * [categoryName], when given, is shown after the quantity (the flat view, where no group header
  * names it). [supermarketNames] show as tags underneath, so the list tells where each item can be
- * bought. Tapping the row calls [onClick]; the options button offers [onEditClick] and [onRemoveClick].
+ * bought. Tapping the row calls [onClick]; the options button offers [onEditClick] and [onRemoveClick],
+ * and, when [notified] isn't null, turning the item's notifications on or off ([onNotifiedChange]).
  */
 @Composable
 fun ShoppingItemRow(
@@ -45,7 +46,9 @@ fun ShoppingItemRow(
     showDivider: Boolean,
     modifier: Modifier = Modifier,
     categoryName: String? = null,
-    supermarketNames: List<String> = emptyList()
+    supermarketNames: List<String> = emptyList(),
+    notified: Boolean? = null,
+    onNotifiedChange: (Boolean) -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
     val quantity = pluralStringResource(item.unit.quantityPluralsRes(), item.quantity, item.quantity)
@@ -67,7 +70,7 @@ fun ShoppingItemRow(
         } else {
             null
         },
-        trailing = { RowOptionsMenu(onEditClick, onRemoveClick) }
+        trailing = { RowOptionsMenu(onEditClick, onRemoveClick, notified, onNotifiedChange) }
     )
 }
 

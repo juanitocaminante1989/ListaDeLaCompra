@@ -15,6 +15,7 @@ pequeñas, de modo que cada caso de uso depende solo de la suya:
 | `ReminderSettingsRepository` | recordatorios activados (def. `false`) | `notifications_enabled` |
 | | nº de compras a considerar (def. 5; 2–50) | `notification_purchase_count` |
 | | recordatorios ya notificados | `notified_reminders` (set de `"itemId:lastPurchaseAt"`) |
+| | elementos que no se notifican | `muted_reminder_items` (set de ids de elemento) |
 | `RecipeSettingsRepository` | lista de referencia de la dieta (y de las recetas sin lista propia) | `reference_list_id` |
 | `ListSettingsRepository` | lista fijada | `pinned_list_id` |
 | `InitialDataRepository` | datos iniciales ya tratados | `initial_data_loaded` |

@@ -3,6 +3,7 @@ package com.example.listadelacompra.presentation.items
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
+import com.example.listadelacompra.domain.usecase.fakes.InMemoryReminderSettings
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryCategories
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryShoppingLists
@@ -59,7 +60,7 @@ class AllItemsViewModelTest {
             getCategories = GetCategoriesUseCase(categories),
             getSupermarkets = GetSupermarketsUseCase(supermarkets),
             createItem = CreateItemUseCase(items),
-            deleteItem = DeleteItemUseCase(items),
+            deleteItem = DeleteItemUseCase(items, InMemoryReminderSettings()),
             setItemLists = SetItemListsUseCase(items)
         )
         // The state is only computed while observed, as by the screen.

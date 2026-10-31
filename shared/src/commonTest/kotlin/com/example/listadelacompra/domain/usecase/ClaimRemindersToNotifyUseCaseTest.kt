@@ -18,6 +18,9 @@ private class FakeNotifiedReminders : ReminderSettingsRepository {
     override fun getNotificationSettings(): Flow<NotificationSettings> = flowOf(NotificationSettings(enabled = true))
     override suspend fun setNotificationsEnabled(enabled: Boolean) = Unit
     override suspend fun setNotificationPurchaseCount(count: Int) = Unit
+    override fun getMutedReminderItems(): Flow<Set<Long>> = flowOf(emptySet())
+    override suspend fun setReminderItemMuted(itemId: Long, muted: Boolean) = Unit
+    override suspend fun unmuteAllReminderItems() = Unit
     override suspend fun getNotifiedReminders(): Set<String> = notified
     override suspend fun setNotifiedReminders(keys: Set<String>) {
         notified = keys
@@ -53,6 +56,27 @@ class ClaimRemindersToNotifyUseCaseTest {
         // No longer pending: the system showed it.
         assertTrue(claim(listOf(reminder(1)), pendingKeys = emptySet(), limit = 10).isEmpty())
         assertEquals(setOf("1:0"), settings.notified)
+    }
+
+    @Test
+    fun `a muted item's pending reminder is dropped and comes back when unmuted`() = runTest {
+        claim(listOf(reminder(1), reminder(2)), pendingKeys = emptySet(), limit = 10)
+
+        val claimed = claim(listOf(reminder(1), reminder(2)), pendingKeys = setOf("1:0", "2:0"), limit = 10, mutedItemIds = setOf(1L))
+
+        assertEquals(listOf(2L), claimed.map { it.itemId })
+        assertEquals(setOf("2:0"), settings.notified)
+        assertEquals(listOf(1L), claim(listOf(reminder(1)), pendingKeys = emptySet(), limit = 10).map { it.itemId })
+    }
+
+    @Test
+    fun `a muted item's reminder already shown keeps its mark`() = runTest {
+        claim(listOf(reminder(1)), pendingKeys = emptySet(), limit = 10)
+
+        claim(listOf(reminder(1)), pendingKeys = emptySet(), limit = 10, mutedItemIds = setOf(1L))
+
+        assertEquals(setOf("1:0"), settings.notified)
+        assertTrue(claim(listOf(reminder(1)), pendingKeys = emptySet(), limit = 10).isEmpty())
     }
 
     @Test

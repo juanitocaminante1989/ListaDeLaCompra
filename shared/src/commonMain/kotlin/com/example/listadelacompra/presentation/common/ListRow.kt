@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -140,9 +143,17 @@ fun RowIcon(icon: ImageVector, container: Color, content: Color) {
     }
 }
 
-/** The ⋮ button of a row, with the actions to edit and delete what the row stands for. */
+/**
+ * The ⋮ button of a row, with the actions to edit and delete what the row stands for. With a
+ * non-null [notified] it also offers to turn its notifications on or off through [onNotifiedChange].
+ */
 @Composable
-fun RowOptionsMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
+fun RowOptionsMenu(
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    notified: Boolean? = null,
+    onNotifiedChange: (Boolean) -> Unit = {}
+) {
     var expanded by remember { mutableStateOf(false) }
     // The menu anchors to this box, so it opens next to the button.
     Box {
@@ -154,6 +165,19 @@ fun RowOptionsMenu(onEditClick: () -> Unit, onDeleteClick: () -> Unit) {
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (notified != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.notify)) },
+                    leadingIcon = { Icon(Icons.Outlined.NotificationsActive, contentDescription = null) },
+                    // The whole item toggles it, so the checkbox itself takes no clicks.
+                    trailingIcon = { Checkbox(checked = notified, onCheckedChange = null) },
+                    modifier = Modifier.semantics { role = Role.Checkbox },
+                    onClick = {
+                        expanded = false
+                        onNotifiedChange(!notified)
+                    }
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.modify)) },
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },

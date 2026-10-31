@@ -15,4 +15,16 @@ interface ReminderSettingsRepository {
      */
     suspend fun getNotifiedReminders(): Set<String>
     suspend fun setNotifiedReminders(keys: Set<String>)
+
+    /**
+     * Items the user chose not to be notified about; every other item is notified while reminders
+     * are on. May hold ids of items that no longer exist.
+     */
+    fun getMutedReminderItems(): Flow<Set<Long>>
+
+    /** Mutes the item [itemId] or, with [muted] false, has it notified again. */
+    suspend fun setReminderItemMuted(itemId: Long, muted: Boolean)
+
+    /** Has every item notified again. */
+    suspend fun unmuteAllReminderItems()
 }

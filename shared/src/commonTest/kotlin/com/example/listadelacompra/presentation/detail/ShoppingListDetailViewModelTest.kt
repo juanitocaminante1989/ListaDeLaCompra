@@ -5,12 +5,14 @@ import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
+import com.example.listadelacompra.domain.usecase.fakes.InMemoryReminderSettings
 import com.example.listadelacompra.domain.usecase.fakes.DirectTransactionRunner
 import com.example.listadelacompra.domain.usecase.fakes.FakeClock
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryAppearance
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryCategories
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
 import com.example.listadelacompra.domain.usecase.fakes.InMemorySupermarkets
+import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetShoppingItemsUseCase
@@ -18,6 +20,9 @@ import com.example.listadelacompra.domain.usecase.item.RemoveShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.item.SetAllShoppingItemsCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.ToggleShoppingItemCheckedUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
+import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ObserveMutedReminderItemsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.SetItemNotifiedUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.settings.SetItemsViewModeUseCase
 import com.example.listadelacompra.domain.usecase.share.ShareListUseCase
@@ -35,6 +40,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val LIST = 1L
@@ -46,6 +52,7 @@ class ShoppingListDetailViewModelTest {
     private val categories = InMemoryCategories()
     private val supermarkets = InMemorySupermarkets()
     private val appearance = InMemoryAppearance()
+    private val reminders = InMemoryReminderSettings()
 
     private var apple = 0L
     private var pear = 0L
@@ -83,11 +90,38 @@ class ShoppingListDetailViewModelTest {
             removeShoppingItem = RemoveShoppingItemUseCase(items),
             createCategory = CreateCategoryUseCase(categories),
             createSupermarket = CreateSupermarketUseCase(supermarkets),
-            shareList = ShareListUseCase(categories, SharedContentRepositoryImpl())
+            shareList = ShareListUseCase(categories, SharedContentRepositoryImpl()),
+            getNotificationSettings = GetNotificationSettingsUseCase(reminders),
+            observeMutedReminderItems = ObserveMutedReminderItemsUseCase(items, reminders),
+            setItemNotified = SetItemNotifiedUseCase(reminders)
         )
         // The state is only computed while observed, as by the screen.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         return viewModel
+    }
+
+    @Test
+    fun `notifying an item can't be chosen while reminders are off`() = runTest {
+        val viewModel = viewModel()
+
+        assertNull(viewModel.uiState.value.notifiedOf(apple))
+    }
+
+    @Test
+    fun `items are notified unless muted, and muting one applies to the item itself`() = runTest {
+        reminders.settings.value = NotificationSettings(enabled = true)
+        val viewModel = viewModel()
+        assertEquals(true, viewModel.uiState.value.notifiedOf(apple))
+
+        viewModel.setNotified(apple, false)
+
+        assertEquals(false, viewModel.uiState.value.notifiedOf(apple))
+        assertEquals(true, viewModel.uiState.value.notifiedOf(milk))
+        assertEquals(setOf(apple), reminders.muted.value)
+
+        viewModel.setNotified(apple, true)
+
+        assertEquals(true, viewModel.uiState.value.notifiedOf(apple))
     }
 
     @Test

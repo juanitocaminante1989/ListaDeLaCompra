@@ -12,6 +12,7 @@ import com.example.listadelacompra.domain.usecase.fakes.FakeClock
 import com.example.listadelacompra.domain.usecase.reminder.TakeDueRemindersUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -50,6 +51,10 @@ private class FakeReminderSettingsRepository(var settings: NotificationSettings)
     override fun getNotificationSettings(): Flow<NotificationSettings> = flowOf(settings)
     override suspend fun setNotificationsEnabled(enabled: Boolean) = Unit
     override suspend fun setNotificationPurchaseCount(count: Int) = Unit
+    var muted: Set<Long> = emptySet()
+    override fun getMutedReminderItems(): Flow<Set<Long>> = flow { emit(muted) }
+    override suspend fun setReminderItemMuted(itemId: Long, muted: Boolean) = Unit
+    override suspend fun unmuteAllReminderItems() = Unit
     override suspend fun getNotifiedReminders(): Set<String> = notified
     override suspend fun setNotifiedReminders(keys: Set<String>) {
         notified = keys
@@ -89,6 +94,28 @@ class TakeDueRemindersUseCaseTest {
         assertEquals(listOf(1L), takeDueReminders().map { it.itemId })
 
         today = 43
+        assertTrue(takeDueReminders().isEmpty())
+    }
+
+    @Test
+    fun `a muted item is not notified until it is unmuted`() = runTest {
+        settings.muted = setOf(1L)
+        today = 42
+        assertTrue(takeDueReminders().isEmpty())
+
+        settings.muted = emptySet()
+        today = 43
+        assertEquals(listOf(1L), takeDueReminders().map { it.itemId })
+    }
+
+    @Test
+    fun `muting an item after its reminder doesn't show it again when unmuted`() = runTest {
+        today = 42
+        takeDueReminders()
+        settings.muted = setOf(1L)
+        takeDueReminders()
+
+        settings.muted = emptySet()
         assertTrue(takeDueReminders().isEmpty())
     }
 

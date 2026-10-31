@@ -67,8 +67,15 @@ data class ShoppingListDetailUiState(
     /** Existing items not in this list, offered when adding an item. */
     val suggestions: List<Item> = emptyList(),
     /** Every item, sorted by name, offered when creating a supermarket. */
-    val catalogItems: List<Item> = emptyList()
+    val catalogItems: List<Item> = emptyList(),
+    /** Whether purchase reminders are on, so each item's menu offers to notify it or not. */
+    val notificationsEnabled: Boolean = false,
+    /** Ids of the items the user chose not to be notified about; the rest are notified. */
+    val mutedItemIds: Set<Long> = emptySet()
 ) {
+    /** Whether the item [itemId] is notified, or null while reminders are off and it can't be chosen. */
+    fun notifiedOf(itemId: Long): Boolean? = if (notificationsEnabled) itemId !in mutedItemIds else null
+
     /**
      * How many of the filters behind the filters button (category, supermarket) are narrowing the
      * list; the bought-state chips are always shown, so they don't count.

@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationAdd
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
@@ -101,6 +103,7 @@ fun SettingsScreen(
     val currentLanguage by remember { viewModel.currentLanguage() }.collectAsState()
     val backupState by viewModel.backupState.collectAsState()
     val notificationSettings by viewModel.notificationSettings.collectAsState()
+    val hasMutedItems by viewModel.hasMutedItems.collectAsState()
     var confirmImport by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -196,6 +199,8 @@ fun SettingsScreen(
             if (areRemindersSupported) {
                 NotificationGroup(
                     settings = notificationSettings,
+                    hasMutedItems = hasMutedItems,
+                    onNotifyAllClick = viewModel::onNotifyAllItemsClick,
                     onEnabledChange = { enabled ->
                         if (enabled) requestNotificationPermission() else viewModel.onNotificationsEnabledChange(false)
                     },
@@ -351,19 +356,27 @@ private fun GroupTitle(title: String) {
     SectionLabel(title, modifier = Modifier.padding(top = 8.dp))
 }
 
-/** Purchase reminders on or off and how many purchases they are computed from. */
+/**
+ * Purchase reminders on or off and how many purchases they are computed from. While they are on and
+ * [hasMutedItems], it also offers to notify every item again.
+ */
 @Composable
 private fun NotificationGroup(
     settings: NotificationSettings,
+    hasMutedItems: Boolean,
+    onNotifyAllClick: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onPurchaseCountChange: (Int) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    // Only turning them on: not notifying any item is turning the reminders off.
+    val showNotifyAll = settings.enabled && hasMutedItems
+    val cardCount = if (showNotifyAll) 3 else 2
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GroupTitle(stringResource(Res.string.notifications))
         Column {
             Surface(
-                shape = cardShape(0, 2),
+                shape = cardShape(0, cardCount),
                 color = colors.surfaceContainerLowest,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -394,7 +407,7 @@ private fun NotificationGroup(
                 }
             }
             Surface(
-                shape = cardShape(1, 2),
+                shape = cardShape(1, cardCount),
                 color = colors.surfaceContainerLowest,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -405,6 +418,40 @@ private fun NotificationGroup(
                         enabled = settings.enabled,
                         onCountChange = onPurchaseCountChange
                     )
+                }
+            }
+            if (showNotifyAll) {
+                Surface(
+                    shape = cardShape(2, cardCount),
+                    color = colors.surfaceContainerLowest,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        HorizontalDivider(color = colors.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 60.dp)
+                                .clickable(role = Role.Button, onClick = onNotifyAllClick)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Icon(Icons.Outlined.NotificationAdd, contentDescription = null, tint = colors.primary)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(Res.string.notify_all_items),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = colors.primary
+                                )
+                                Text(
+                                    text = stringResource(Res.string.notify_all_items_description),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

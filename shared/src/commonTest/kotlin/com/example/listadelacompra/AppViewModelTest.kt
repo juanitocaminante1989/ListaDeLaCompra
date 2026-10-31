@@ -50,6 +50,9 @@ private class Reminders(private val enabled: Boolean) : ReminderSettingsReposito
     override fun getNotificationSettings(): Flow<NotificationSettings> = flowOf(NotificationSettings(enabled = enabled))
     override suspend fun setNotificationsEnabled(enabled: Boolean) = Unit
     override suspend fun setNotificationPurchaseCount(count: Int) = Unit
+    override fun getMutedReminderItems(): Flow<Set<Long>> = flowOf(emptySet())
+    override suspend fun setReminderItemMuted(itemId: Long, muted: Boolean) = Unit
+    override suspend fun unmuteAllReminderItems() = Unit
     override suspend fun getNotifiedReminders(): Set<String> = emptySet()
     override suspend fun setNotifiedReminders(keys: Set<String>) = Unit
 

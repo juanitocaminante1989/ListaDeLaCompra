@@ -138,5 +138,5 @@ No confundir (detalle en [datos y ajustes](07-datos-y-ajustes.md#copias-de-segur
 Los **ajustes** viven en un `DataStore<Preferences>` (`settings.preferences_pb`), no en la BD y no
 entran en las copias de seguridad. Claves: `is_dark_theme` (def. `true`), `theme_palette`,
 `items_view_mode`, `initial_data_loaded`, `notifications_enabled`, `notification_purchase_count`
-(def. 5), `notified_reminders`, `reference_list_id`, `pinned_list_id`. El **idioma** lo guarda la
+(def. 5), `notified_reminders`, `muted_reminder_items`, `reference_list_id`, `pinned_list_id`. El **idioma** lo guarda la
 propia plataforma. Ver [datos y ajustes](07-datos-y-ajustes.md#ajustes).

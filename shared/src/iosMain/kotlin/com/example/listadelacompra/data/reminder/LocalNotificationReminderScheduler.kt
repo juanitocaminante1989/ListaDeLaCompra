@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.reminder.intervalDays
 import com.example.listadelacompra.domain.reminder.notificationKey
 import com.example.listadelacompra.domain.reminder.reminderTime
 import com.example.listadelacompra.domain.usecase.reminder.ClaimRemindersToNotifyUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ObserveMutedReminderItemsUseCase
 import com.example.listadelacompra.domain.usecase.reminder.ObserveUpcomingRemindersUseCase
 import com.example.listadelacompra.domain.usecase.reminder.ReleasePendingRemindersUseCase
 import com.example.listadelacompra.resources.Res
@@ -52,12 +53,14 @@ import kotlin.time.Duration.Companion.milliseconds
 /**
  * iOS can't run a reliable daily check in the background, so each reminder is handed to the system
  * as a local notification for its time (see [reminderTime]). While on, they are scheduled again
- * whenever the items, their purchases or the settings change, and each time the app comes back to
- * the foreground; buying an item before its time removes its notification.
+ * whenever the items, their purchases, the settings or the muted items change, and each time the
+ * app comes back to the foreground; buying or muting an item before its time removes its
+ * notification.
  */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class LocalNotificationReminderScheduler(
     private val observeUpcomingReminders: ObserveUpcomingRemindersUseCase,
+    private val observeMutedReminderItems: ObserveMutedReminderItemsUseCase,
     private val claimRemindersToNotify: ClaimRemindersToNotifyUseCase,
     private val releasePendingReminders: ReleasePendingRemindersUseCase,
     private val clock: Clock
@@ -79,13 +82,15 @@ class LocalNotificationReminderScheduler(
                 .flatMapLatest { on ->
                     if (on) {
                         // Waits for the data to settle, e.g. while a backup is imported.
-                        combine(observeUpcomingReminders(), appForegrounds()) { reminders, _ -> reminders }
+                        combine(observeUpcomingReminders(), observeMutedReminderItems(), appForegrounds()) { reminders, muted, _ ->
+                            reminders to muted
+                        }
                             .debounce(SETTLE_TIME)
                     } else {
                         flowOf(null)
                     }
                 }
-                .collect { reminders -> if (reminders != null) reschedule(reminders) else removeAll() }
+                .collect { current -> if (current != null) reschedule(current.first, current.second) else removeAll() }
         }
     }
 
@@ -97,9 +102,9 @@ class LocalNotificationReminderScheduler(
         enabled.value = false
     }
 
-    private suspend fun reschedule(reminders: List<PurchaseReminder>) {
+    private suspend fun reschedule(reminders: List<PurchaseReminder>, mutedItemIds: Set<Long>) {
         val pending = pendingKeys()
-        val toNotify = claimRemindersToNotify(reminders, pending, MAX_PENDING)
+        val toNotify = claimRemindersToNotify(reminders, pending, MAX_PENDING, mutedItemIds)
         val stale = pending - toNotify.mapTo(mutableSetOf()) { it.notificationKey }
         if (stale.isNotEmpty()) center.removePendingNotificationRequestsWithIdentifiers(stale.map(::identifier))
         val now = clock.now().toEpochMilliseconds()

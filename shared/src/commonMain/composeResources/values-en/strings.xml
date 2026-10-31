@@ -199,6 +199,7 @@
     <string name="received_share_recipe_hint">It will be saved as a new recipe, with its own shopping list.</string>
     <string name="received_share_items_hint">Items you already have are reused with their category; the rest are created.</string>
     <string name="modify">Edit</string>
+    <string name="notify">Notify</string>
     <string name="eliminate">Delete</string>
     <string name="item_detail_units">Units</string>
     <string name="item_detail_created">Created</string>
@@ -247,6 +248,8 @@
     <string name="notifications">Notifications</string>
     <string name="purchase_reminders">Purchase reminders</string>
     <string name="purchase_reminders_description">Lets you know when it's time to buy an item again, based on how often you buy it</string>
+    <string name="notify_all_items">Notify all items</string>
+    <string name="notify_all_items_description">Reminds you again about the items you stopped notifying</string>
     <string name="reminder_purchase_count">Purchases to use</string>
     <string name="reminder_purchase_count_description">How many of each item's most recent purchases are used to work out how often you buy it</string>
     <string name="reminder_purchase_count_invalid">Between %1$d and %2$d</string>

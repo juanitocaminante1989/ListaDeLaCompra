@@ -11,6 +11,8 @@ import com.example.listadelacompra.domain.usecase.backup.ExportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDataUseCase
 import com.example.listadelacompra.domain.usecase.backup.ImportDatabaseUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetNotificationSettingsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.NotifyAllItemsUseCase
+import com.example.listadelacompra.domain.usecase.reminder.ObserveMutedReminderItemsUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationPurchaseCountUseCase
 import com.example.listadelacompra.domain.usecase.reminder.SetNotificationsEnabledUseCase
 import com.example.listadelacompra.domain.usecase.settings.GetLanguageUseCase
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -45,6 +48,8 @@ class SettingsViewModel(
     getNotificationSettings: GetNotificationSettingsUseCase,
     private val setNotificationsEnabled: SetNotificationsEnabledUseCase,
     private val setNotificationPurchaseCount: SetNotificationPurchaseCountUseCase,
+    observeMutedReminderItems: ObserveMutedReminderItemsUseCase,
+    private val notifyAllItems: NotifyAllItemsUseCase,
     private val clock: Clock
 ) : ViewModel() {
 
@@ -66,6 +71,11 @@ class SettingsViewModel(
     val notificationSettings: StateFlow<NotificationSettings> = getNotificationSettings()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotificationSettings())
 
+    /** Whether some item isn't notified, so every item can be notified again at once. */
+    val hasMutedItems: StateFlow<Boolean> = observeMutedReminderItems()
+        .map { it.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     fun onThemeModeSelected(themeMode: ThemeMode) {
         viewModelScope.launch { setThemeMode(themeMode) }
     }
@@ -81,6 +91,11 @@ class SettingsViewModel(
     /** Turning them on needs the notification permission, so the screen asks for it first. */
     fun onNotificationsEnabledChange(enabled: Boolean) {
         viewModelScope.launch { setNotificationsEnabled(enabled) }
+    }
+
+    /** Every item is notified again; there's no opposite, that is turning the reminders off. */
+    fun onNotifyAllItemsClick() {
+        viewModelScope.launch { notifyAllItems() }
     }
 
     /** Only counts within the allowed range are saved; the screen flags the others. */
