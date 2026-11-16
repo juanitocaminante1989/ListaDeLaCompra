@@ -30,12 +30,12 @@ class ReminderNotifier(private val context: Context) {
             (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED)
-
+    @androidx.annotation.RequiresPermission(android.Manifest.permission.POST_NOTIFICATIONS)
     suspend fun show(reminders: List<PurchaseReminder>) {
         if (reminders.isEmpty()) return
         createChannel()
         val notificationManager = NotificationManagerCompat.from(context)
-        reminders.forEach { reminder ->
+        reminders.forEach  { reminder ->
             notificationManager.notify(reminder.itemId.toInt(), buildNotification(reminder))
         }
     }

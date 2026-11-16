@@ -21,6 +21,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.History
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -458,7 +460,7 @@ private fun NotificationGroup(
     }
 }
 
-/** Numeric field for the purchase count; only valid counts reach [onCountChange]. */
+/** Numeric field for the purchase count; a valid count reaches [onCountChange] only when confirmed. */
 @Composable
 private fun PurchaseCountRow(count: Int, enabled: Boolean, onCountChange: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -493,9 +495,7 @@ private fun PurchaseCountRow(count: Int, enabled: Boolean, onCountChange: (Int) 
         OutlinedTextField(
             value = text,
             onValueChange = { value ->
-                val digits = value.filter(Char::isDigit).take(2)
-                text = digits
-                digits.toIntOrNull()?.let(onCountChange)
+                text = value.filter(Char::isDigit).take(2)
             },
             enabled = enabled,
             isError = !isValid,
@@ -509,6 +509,16 @@ private fun PurchaseCountRow(count: Int, enabled: Boolean, onCountChange: (Int) 
             ),
             modifier = Modifier.width(72.dp)
         )
+        val newCount = text.toIntOrNull()
+        IconButton(
+            onClick = { newCount?.let(onCountChange) },
+            enabled = enabled && isValid && newCount != count
+        ) {
+            Icon(
+                Icons.Outlined.Check,
+                contentDescription = stringResource(Res.string.reminder_purchase_count_confirm)
+            )
+        }
     }
 }
 

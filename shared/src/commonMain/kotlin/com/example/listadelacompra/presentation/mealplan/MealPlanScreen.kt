@@ -68,6 +68,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.outlined.CalendarMonth
+import org.jetbrains.compose.resources.stringArrayResource
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.number
 import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.model.MealPlanEntry
 
@@ -91,6 +98,8 @@ fun MealPlanTab(
     viewModel: MealPlanViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isCalendar by viewModel.isCalendar.collectAsState()
+    val calendar by viewModel.calendarState.collectAsState()
     var adding by remember { mutableStateOf(false) }
 
     LaunchedEffect(creating) {
@@ -117,22 +126,61 @@ fun MealPlanTab(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = weekRangeText(uiState.weekStart),
+                            text = if (isCalendar) monthYearText(calendar.month) else weekRangeText(uiState.weekStart),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    WeekNavigation(
-                        isCurrentWeek = uiState.isCurrentWeek,
-                        onPrevious = viewModel::previousWeek,
-                        onCurrent = viewModel::currentWeek,
-                        onNext = viewModel::nextWeek
-                    )
+                    if (isCalendar) {
+                        PeriodNavigation(
+                            isCurrent = calendar.isCurrentMonth,
+                            currentLabel = stringResource(Res.string.this_month),
+                            previousDescription = stringResource(Res.string.previous_month),
+                            nextDescription = stringResource(Res.string.next_month),
+                            onPrevious = viewModel::previousMonth,
+                            onCurrent = viewModel::currentMonth,
+                            onNext = viewModel::nextMonth
+                        )
+                    } else {
+                        PeriodNavigation(
+                            isCurrent = uiState.isCurrentWeek,
+                            currentLabel = stringResource(Res.string.this_week),
+                            previousDescription = stringResource(Res.string.previous_week),
+                            nextDescription = stringResource(Res.string.next_week),
+                            onPrevious = viewModel::previousWeek,
+                            onCurrent = viewModel::currentWeek,
+                            onNext = viewModel::nextWeek
+                        )
+                    }
+                    IconButton(onClick = viewModel::toggleCalendar, colors = headerButtonColors(), shape = HeaderButtonShape) {
+                        Icon(
+                            if (isCalendar) Icons.Filled.ViewAgenda else Icons.Outlined.CalendarMonth,
+                            contentDescription = stringResource(if (isCalendar) Res.string.show_week else Res.string.show_calendar)
+                        )
+                    }
                 }
-                SummaryTiles(uiState) { onMissingClick(uiState.weekStart) }
+                // The summary is of the week, so the month calendar leaves it out.
+                if (!isCalendar) {
+                    SummaryTiles(uiState) { onMissingClick(uiState.weekStart) }
+                }
             }
         }
-        items(uiState.agenda, key = { it.date.toString() }) { day ->
+        if (isCalendar) {
+            item(key = "calendar") {
+                MonthCalendar(calendar, selectedDate = uiState.selectedDate, onSelect = viewModel::selectDate)
+            }
+            calendar.selectedDay?.let { day ->
+                item(key = "selected-" + day.date.toString()) {
+                    AgendaDay(
+                        day = day,
+                        onRecipeClick = onRecipeClick,
+                        onAdd = { adding = true },
+                        onRemove = viewModel::removeEntry,
+                        onStopRepeating = viewModel::stopRepeating
+                    )
+                }
+            }
+        } else items(uiState.agenda, key = { it.date.toString() }) { day ->
             AgendaDay(
                 day = day,
                 onRecipeClick = onRecipeClick,
@@ -371,16 +419,24 @@ private fun AddToDayButton(date: LocalDate, onClick: () -> Unit) {
     }
 }
 
-/** Arrows to move between weeks, around a button back to the current one when away from it. */
+/** Arrows to move between weeks or months, around a button back to the current one when away from it. */
 @Composable
-private fun WeekNavigation(isCurrentWeek: Boolean, onPrevious: () -> Unit, onCurrent: () -> Unit, onNext: () -> Unit) {
+private fun PeriodNavigation(
+    isCurrent: Boolean,
+    currentLabel: String,
+    previousDescription: String,
+    nextDescription: String,
+    onPrevious: () -> Unit,
+    onCurrent: () -> Unit,
+    onNext: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onPrevious, colors = headerButtonColors(), shape = HeaderButtonShape) {
-            Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(Res.string.previous_week))
+            Icon(Icons.Filled.ChevronLeft, contentDescription = previousDescription)
         }
-        // Only away from the current week is there somewhere to go back to.
-        if (!isCurrentWeek) {
+        // Only away from the current week or month is there somewhere to go back to.
+        if (!isCurrent) {
             Surface(
                 onClick = onCurrent,
                 shape = HeaderButtonShape,
@@ -389,14 +445,123 @@ private fun WeekNavigation(isCurrentWeek: Boolean, onPrevious: () -> Unit, onCur
                 modifier = Modifier.height(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
-                    Text(stringResource(Res.string.this_week), style = MaterialTheme.typography.labelLarge)
+                    Text(currentLabel, style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
         IconButton(onClick = onNext, colors = headerButtonColors(), shape = HeaderButtonShape) {
-            Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(Res.string.next_week))
+            Icon(Icons.Filled.ChevronRight, contentDescription = nextDescription)
         }
     }
+}
+
+/**
+ * The days of the month in weeks from Monday to Sunday. A day with one planned recipe has a dot
+ * under its number, and one with more a dot and a "+"; tapping a day selects it.
+ */
+@Composable
+private fun MonthCalendar(calendar: CalendarUiState, selectedDate: LocalDate, onSelect: (LocalDate) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val dayNames = stringArrayResource(Res.array.days_short)
+    Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(8.dp)) {
+            Row {
+                dayNames.forEach { name ->
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clearAndSetSemantics {}
+                    )
+                }
+            }
+            calendar.cells.chunked(7).forEach { week ->
+                Row {
+                    (0 until 7).forEach { index ->
+                        val day = week.getOrNull(index)
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
+                            if (day != null) {
+                                CalendarDayCell(day, selected = day.date == selectedDate, onClick = { onSelect(day.date) })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One day of the month: its number (today outlined in the primary color, the selected day
+ * filled) and under it a dot when it has a planned recipe, or a dot and a "+" when it has more.
+ */
+@Composable
+private fun CalendarDayCell(day: CalendarDay, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val count = day.recipeCount
+    val description = stringResource(
+        Res.string.day_description,
+        dayLongName(day.date),
+        day.date.day,
+        if (count > 0) pluralStringResource(Res.plurals.planned_recipe_count, count, count) else stringResource(Res.string.day_empty)
+    )
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) colors.primary else Color.Transparent,
+        contentColor = when {
+            selected -> colors.onPrimary
+            day.isToday -> colors.primary
+            else -> colors.onSurface
+        },
+        border = if (day.isToday && !selected) BorderStroke(1.5.dp, colors.primary) else null,
+        modifier = Modifier
+            .size(width = 44.dp, height = 48.dp)
+            .clearAndSetSemantics {
+                contentDescription = description
+                this.selected = selected
+            }
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Text(
+                text = day.date.day.toString(),
+                fontSize = 15.sp,
+                fontWeight = if (day.isToday || selected) FontWeight.ExtraBold else FontWeight.Medium
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(1.dp),
+                modifier = Modifier.height(10.dp)
+            ) {
+                if (count > 0) {
+                    val mark = if (selected) colors.onPrimary else colors.primary
+                    Box(
+                        modifier = Modifier
+                            .size(5.dp)
+                            .clip(CircleShape)
+                            .background(mark)
+                    )
+                    if (count > 1) {
+                        Text("+", fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold, color = mark)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** "Noviembre de 2026": the month and year of [month], capitalized. */
+@Composable
+private fun monthYearText(month: YearMonth): String {
+    val name = stringArrayResource(Res.array.months_long)[month.month.number - 1]
+    return stringResource(Res.string.month_year, name, month.year).replaceFirstChar { it.uppercase() }
 }
 
 /**

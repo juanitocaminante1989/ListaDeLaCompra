@@ -3,9 +3,11 @@ package com.example.listadelacompra.presentation.mealplan
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.MealPlanEntry
+import com.example.listadelacompra.domain.model.MealPlanView
 import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.recipe.IngredientStatus
 import com.example.listadelacompra.domain.recipe.ingredientNeeds
 import com.example.listadelacompra.domain.recipe.ingredientStatus
@@ -16,7 +18,10 @@ import com.example.listadelacompra.domain.recipe.weekDays
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanBetweenUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanViewUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.SetMealPlanViewUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
@@ -25,12 +30,19 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.yearMonth
+import kotlinx.datetime.minusMonth
+import kotlinx.datetime.plusMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlin.time.Clock
@@ -50,6 +62,20 @@ data class MealSection(val meal: MealType, val recipes: List<PlannedRecipe>)
 
 /** A day of the week in the agenda, with its meals that have recipes; [isPast] is before today. */
 data class DayPlan(val date: LocalDate, val isToday: Boolean, val isPast: Boolean, val sections: List<MealSection>)
+
+/** A day of the month calendar and how many recipes it has; [isToday] marks today. */
+data class CalendarDay(val date: LocalDate, val recipeCount: Int, val isToday: Boolean)
+
+/**
+ * The month calendar of the diet: the days of [month], with a null for each blank cell before
+ * the 1st so the weeks start on Monday, and the recipes of the [selectedDay].
+ */
+data class CalendarUiState(
+    val month: YearMonth,
+    val cells: List<CalendarDay?> = emptyList(),
+    val selectedDay: DayPlan? = null,
+    val isCurrentMonth: Boolean = true
+)
 
 /** What the diet tab shows: the week, its days and the recipes planned on the selected one. */
 data class MealPlanUiState(
@@ -76,6 +102,7 @@ data class MealPlanUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanViewModel(
     private val getMealPlan: GetMealPlanUseCase,
+    getMealPlanBetween: GetMealPlanBetweenUseCase,
     getRecipes: GetRecipesUseCase,
     getShoppingLists: GetShoppingListsUseCase,
     getAllShoppingItems: GetAllShoppingItemsUseCase,
@@ -83,6 +110,8 @@ class MealPlanViewModel(
     private val addToMealPlan: AddToMealPlanUseCase,
     private val removeFromMealPlan: RemoveFromMealPlanUseCase,
     private val stopRecurringMeal: StopRecurringMealUseCase,
+    getMealPlanView: GetMealPlanViewUseCase,
+    private val setMealPlanView: SetMealPlanViewUseCase,
     clock: Clock
 ) : ViewModel() {
 
@@ -90,7 +119,22 @@ class MealPlanViewModel(
     private val weekStart = MutableStateFlow(today.startOfWeek())
     private val selectedDate = MutableStateFlow(today)
 
+    private val visibleMonth = MutableStateFlow(today.yearMonth)
+    private val calendarMode = MutableStateFlow(false)
+
+    /** Whether the diet is shown as a month calendar instead of the week agenda. */
+    val isCalendar: StateFlow<Boolean> = calendarMode.asStateFlow()
+
+    init {
+        // Opens with the view the user chose last; today is selected, so both views start on it.
+        viewModelScope.launch {
+            calendarMode.value = getMealPlanView().first() == MealPlanView.CALENDAR
+        }
+    }
+
     private val entries = weekStart.flatMapLatest { getMealPlan(it) }
+    private val monthEntries = visibleMonth.flatMapLatest { getMealPlanBetween(it.firstDay, it.lastDay) }
+    private val allRecipes = getRecipes()
 
     private val reference = combine(getShoppingLists(), getReferenceListId(), getAllShoppingItems()) { lists, savedId, items ->
         val list = referenceList(lists, savedId)
@@ -101,25 +145,13 @@ class MealPlanViewModel(
         weekStart,
         selectedDate,
         entries,
-        getRecipes(),
+        allRecipes,
         reference
     ) { start, selected, weekEntries, recipes, (list, listItems) ->
         val recipesById = recipes.associateBy { it.id }
         // Entries of recipes still loading or just deleted are left out.
         val planned = weekEntries.filter { it.recipeId in recipesById }
-        val itemsInList = listItems.associateBy { it.id }
-        fun Recipe.notBoughtCount() = if (list == null) {
-            null
-        } else {
-            ingredients.count { ingredientStatus(it.itemId, itemsInList) != IngredientStatus.BOUGHT }
-        }
-        fun sectionsOf(date: LocalDate) = MealType.entries.mapNotNull { meal ->
-            planned
-                .filter { it.date == date && it.meal == meal }
-                .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).notBoughtCount()) }
-                .takeIf { it.isNotEmpty() }
-                ?.let { MealSection(meal, it) }
-        }
+        fun sectionsOf(date: LocalDate) = sectionsOf(date, planned, recipesById, list, listItems)
         MealPlanUiState(
             weekStart = start,
             selectedDate = selected,
@@ -142,6 +174,84 @@ class MealPlanViewModel(
         SharingStarted.WhileSubscribed(5_000),
         MealPlanUiState(weekStart = today.startOfWeek(), selectedDate = today)
     )
+
+    val calendarState: StateFlow<CalendarUiState> = combine(
+        visibleMonth,
+        selectedDate,
+        monthEntries,
+        allRecipes,
+        reference
+    ) { month, selected, entries, recipes, (list, listItems) ->
+        val recipesById = recipes.associateBy { it.id }
+        val planned = entries.filter { it.recipeId in recipesById }
+        val countByDate = planned.groupingBy { it.date }.eachCount()
+        val blanks = month.firstDay.dayOfWeek.isoDayNumber - 1
+        CalendarUiState(
+            month = month,
+            cells = List(blanks) { null } + month.days.map { day ->
+                CalendarDay(day, countByDate[day] ?: 0, isToday = day == today)
+            },
+            selectedDay = selected.takeIf { it.yearMonth == month }?.let { day ->
+                DayPlan(day, isToday = day == today, isPast = day < today, sections = sectionsOf(day, planned, recipesById, list, listItems))
+            },
+            isCurrentMonth = month == today.yearMonth
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        CalendarUiState(month = today.yearMonth)
+    )
+
+    /** The recipes of [planned] for [date] grouped by meal, with what each still needs from the reference [list]. */
+    private fun sectionsOf(
+        date: LocalDate,
+        planned: List<MealPlanEntry>,
+        recipesById: Map<Long, Recipe>,
+        list: ShoppingList?,
+        listItems: List<ShoppingItem>
+    ): List<MealSection> {
+        val itemsInList = listItems.associateBy { it.id }
+        fun Recipe.notBoughtCount() = if (list == null) {
+            null
+        } else {
+            ingredients.count { ingredientStatus(it.itemId, itemsInList) != IngredientStatus.BOUGHT }
+        }
+        return MealType.entries.mapNotNull { meal ->
+            planned
+                .filter { it.date == date && it.meal == meal }
+                .map { PlannedRecipe(it, recipesById.getValue(it.recipeId), recipesById.getValue(it.recipeId).notBoughtCount()) }
+                .takeIf { it.isNotEmpty() }
+                ?.let { MealSection(meal, it) }
+        }
+    }
+
+    /**
+     * Switches between the week agenda and the month calendar, keeping the selected day: the
+     * calendar opens on its month and the agenda on its week.
+     */
+    fun toggleCalendar() {
+        val selected = selectedDate.value
+        if (calendarMode.value) {
+            weekStart.value = selected.startOfWeek()
+        } else {
+            visibleMonth.value = selected.yearMonth
+        }
+        calendarMode.value = !calendarMode.value
+        val view = if (calendarMode.value) MealPlanView.CALENDAR else MealPlanView.WEEK
+        viewModelScope.launch { setMealPlanView(view) }
+    }
+
+    fun previousMonth() = showMonth(visibleMonth.value.minusMonth())
+
+    fun nextMonth() = showMonth(visibleMonth.value.plusMonth())
+
+    fun currentMonth() = showMonth(today.yearMonth)
+
+    /** Shows [month] in the calendar, selecting today if it is in it and its 1st otherwise. */
+    private fun showMonth(month: YearMonth) {
+        visibleMonth.value = month
+        selectedDate.value = if (today.yearMonth == month) today else month.firstDay
+    }
 
     fun selectDate(date: LocalDate) {
         selectedDate.value = date

@@ -47,3 +47,6 @@ data class RecurringMeal(
     val endDate: LocalDate? = null,
     val skippedDates: Set<LocalDate> = emptySet()
 )
+
+/** How the diet tab shows the plan: the week agenda or the month calendar. */
+enum class MealPlanView { WEEK, CALENDAR }

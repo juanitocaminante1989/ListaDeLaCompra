@@ -1,5 +1,6 @@
 package com.example.listadelacompra.domain.repository
 
+import com.example.listadelacompra.domain.model.MealPlanView
 import kotlinx.coroutines.flow.Flow
 
 /** Settings about recipes and the diet. */
@@ -10,4 +11,8 @@ interface RecipeSettingsRepository {
      */
     fun getReferenceListId(): Flow<Long?>
     suspend fun setReferenceListId(id: Long)
+
+    /** The view the diet tab opens with: the last one chosen, the week agenda by default. */
+    fun getMealPlanView(): Flow<MealPlanView>
+    suspend fun setMealPlanView(view: MealPlanView)
 }
