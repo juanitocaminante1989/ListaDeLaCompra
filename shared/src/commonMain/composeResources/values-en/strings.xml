@@ -295,6 +295,16 @@
     <string name="this_week">This week</string>
     <string name="previous_week">Previous week</string>
     <string name="next_week">Next week</string>
+    <string name="this_month">This month</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="show_calendar">Show month calendar</string>
+    <string name="show_week">Show week</string>
+    <string name="month_year">%1$s %2$d</string>
+    <string-array name="months_long">
+        <item>January</item><item>February</item><item>March</item><item>April</item><item>May</item><item>June</item>
+        <item>July</item><item>August</item><item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
     <string name="day_description">%1$s %2$d, %3$s</string>
     <plurals name="missing_items_title">
         <item quantity="one">%1$d item missing</item>

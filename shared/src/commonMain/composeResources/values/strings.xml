@@ -295,6 +295,16 @@
     <string name="this_week">Esta semana</string>
     <string name="previous_week">Semana anterior</string>
     <string name="next_week">Semana siguiente</string>
+    <string name="this_month">Este mes</string>
+    <string name="previous_month">Mes anterior</string>
+    <string name="next_month">Mes siguiente</string>
+    <string name="show_calendar">Ver calendario del mes</string>
+    <string name="show_week">Ver semana</string>
+    <string name="month_year">%1$s de %2$d</string>
+    <string-array name="months_long">
+        <item>enero</item><item>febrero</item><item>marzo</item><item>abril</item><item>mayo</item><item>junio</item>
+        <item>julio</item><item>agosto</item><item>septiembre</item><item>octubre</item><item>noviembre</item><item>diciembre</item>
+    </string-array>
     <string name="day_description">%1$s %2$d, %3$s</string>
     <plurals name="missing_items_title">
         <item quantity="one">Falta %1$d elemento</item>

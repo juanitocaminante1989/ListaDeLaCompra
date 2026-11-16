@@ -26,7 +26,7 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 | Reglas puras | `S/domain/recipe/Week.kt` (`startOfWeek`, `weekDays`, `endOfWeek`, `Clock.today()`), `MealPlanning.kt` (`mealPlanBetween` expande repeticiones), `RecipeNeeds.kt` (`ingredientNeeds`, `referenceList`) |
 | Repositorio | `S/domain/repository/MealPlanRepository.kt` → `S/data/repository/MealPlanRepositoryImpl.kt` (combina entradas + repeticiones + omisiones) |
 | Persistencia | `S/data/local/entity/MealPlanEntryEntity.kt`, `RecurringMealEntity.kt`, `RecurringMealSkipEntity.kt`, `S/data/local/dao/MealPlanDao.kt` |
-| Casos de uso | `S/domain/usecase/mealplan/` — `GetMealPlan(weekStart)`, `AddToMealPlan`, `RemoveFromMealPlan`, `StopRecurringMeal`, `GetUpcomingPlan`, `RemoveRecipeFromMealPlan` |
+| Casos de uso | `S/domain/usecase/mealplan/` — `GetMealPlan(weekStart)`, `GetMealPlanBetween(from, to)`, `AddToMealPlan`, `RemoveFromMealPlan`, `StopRecurringMeal`, `GetUpcomingPlan`, `RemoveRecipeFromMealPlan` |
 | Pestaña Dieta | `S/presentation/mealplan/MealPlanScreen.kt` (`MealPlanTab`), `MealPlanViewModel.kt`, `components/AddRecipesSheet.kt` |
 | Qué falta | `S/presentation/missing/MissingIngredientsScreen.kt`, `MissingIngredientsViewModel.kt`, `RecipeNeeds.kt` (agrupado por estado/categoría) |
 | Planificar desde receta | `S/presentation/recipedetail/components/PlanRecipeSheet.kt` + `RecipeDetailViewModel.updatePlan` |
@@ -45,6 +45,12 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 - `RemoveRecipeFromMealPlanUseCase(recipeId, from)`: quita la receta **desde `from` inclusive**
   (días puntuales y repeticiones); lo anterior se conserva.
 - Al añadir recetas desde la dieta **no se preselecciona ningún tipo de comida**.
+- **Vista calendario**: el botón de la cabecera alterna entre la agenda semanal y un calendario
+  mensual (`MealPlanViewModel.isCalendar`, `calendarState`, carga el mes con
+  `GetMealPlanBetweenUseCase(from, to)`). Un día con una receta lleva un punto y con más, un punto
+  y "+". Al pulsar un día se ven sus recetas debajo, con su botón de añadir. En el calendario se
+  ocultan los mosaicos de resumen y «Qué falta», que son de la semana. Al cambiar de vista se
+  conserva el día seleccionado.
 - **Lista de referencia**: la dieta (resumen "necesita", `PlannedRecipe.notBoughtCount`, pantalla
   de faltantes) se compara con **una única lista** (`reference_list_id`, `Get/SetReferenceListIdUseCase`).
   Las recetas con lista propia usan la suya en su detalle y en la pestaña Recetas (skill

@@ -28,6 +28,7 @@ import com.example.listadelacompra.domain.usecase.item.UpdateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.UpdateShoppingItemUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanBetweenUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetUpcomingPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
@@ -133,6 +134,7 @@ val useCaseModule = module {
     factoryOf(::SetRecipeListUseCase)
 
     factoryOf(::GetMealPlanUseCase)
+    factoryOf(::GetMealPlanBetweenUseCase)
     factoryOf(::AddToMealPlanUseCase)
     factoryOf(::RemoveFromMealPlanUseCase)
     factoryOf(::StopRecurringMealUseCase)
