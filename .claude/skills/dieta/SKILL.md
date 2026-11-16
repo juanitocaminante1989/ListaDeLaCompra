@@ -50,7 +50,8 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
   `GetMealPlanBetweenUseCase(from, to)`). Un día con una receta lleva un punto y con más, un punto
   y "+". Al pulsar un día se ven sus recetas debajo, con su botón de añadir. En el calendario se
   ocultan los mosaicos de resumen y «Qué falta», que son de la semana. Al cambiar de vista se
-  conserva el día seleccionado.
+  conserva el día seleccionado. La vista elegida se guarda (`meal_plan_view`, `Get/SetMealPlanViewUseCase`)
+  y la pestaña se abre con ella; por defecto, la semana.
 - **Lista de referencia**: la dieta (resumen "necesita", `PlannedRecipe.notBoughtCount`, pantalla
   de faltantes) se compara con **una única lista** (`reference_list_id`, `Get/SetReferenceListIdUseCase`).
   Las recetas con lista propia usan la suya en su detalle y en la pestaña Recetas (skill

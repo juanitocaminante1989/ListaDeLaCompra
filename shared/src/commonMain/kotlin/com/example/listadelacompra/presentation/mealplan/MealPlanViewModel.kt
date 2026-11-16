@@ -3,6 +3,7 @@ package com.example.listadelacompra.presentation.mealplan
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.MealPlanEntry
+import com.example.listadelacompra.domain.model.MealPlanView
 import com.example.listadelacompra.domain.model.MealType
 import com.example.listadelacompra.domain.model.Recipe
 import com.example.listadelacompra.domain.model.ShoppingList
@@ -19,6 +20,8 @@ import com.example.listadelacompra.domain.usecase.list.GetShoppingListsUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.AddToMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanBetweenUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.GetMealPlanViewUseCase
+import com.example.listadelacompra.domain.usecase.mealplan.SetMealPlanViewUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.RemoveFromMealPlanUseCase
 import com.example.listadelacompra.domain.usecase.mealplan.StopRecurringMealUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
@@ -106,6 +110,8 @@ class MealPlanViewModel(
     private val addToMealPlan: AddToMealPlanUseCase,
     private val removeFromMealPlan: RemoveFromMealPlanUseCase,
     private val stopRecurringMeal: StopRecurringMealUseCase,
+    getMealPlanView: GetMealPlanViewUseCase,
+    private val setMealPlanView: SetMealPlanViewUseCase,
     clock: Clock
 ) : ViewModel() {
 
@@ -118,6 +124,13 @@ class MealPlanViewModel(
 
     /** Whether the diet is shown as a month calendar instead of the week agenda. */
     val isCalendar: StateFlow<Boolean> = calendarMode.asStateFlow()
+
+    init {
+        // Opens with the view the user chose last; today is selected, so both views start on it.
+        viewModelScope.launch {
+            calendarMode.value = getMealPlanView().first() == MealPlanView.CALENDAR
+        }
+    }
 
     private val entries = weekStart.flatMapLatest { getMealPlan(it) }
     private val monthEntries = visibleMonth.flatMapLatest { getMealPlanBetween(it.firstDay, it.lastDay) }
@@ -224,6 +237,8 @@ class MealPlanViewModel(
             visibleMonth.value = selected.yearMonth
         }
         calendarMode.value = !calendarMode.value
+        val view = if (calendarMode.value) MealPlanView.CALENDAR else MealPlanView.WEEK
+        viewModelScope.launch { setMealPlanView(view) }
     }
 
     fun previousMonth() = showMonth(visibleMonth.value.minusMonth())

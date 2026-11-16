@@ -3,6 +3,7 @@ package com.example.listadelacompra.data.repository
 import com.example.listadelacompra.data.local.AppLocaleStore
 import com.example.listadelacompra.data.local.SettingsDataStore
 import com.example.listadelacompra.domain.model.AppLanguage
+import com.example.listadelacompra.domain.model.MealPlanView
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.ThemeMode
 import com.example.listadelacompra.domain.model.ThemePalette
@@ -93,6 +94,14 @@ class SettingsRepositoryImpl(
 
     override suspend fun setReferenceListId(id: Long) {
         settingsDataStore.setReferenceListId(id)
+    }
+
+    override fun getMealPlanView(): Flow<MealPlanView> = settingsDataStore.mealPlanView.map { name ->
+        MealPlanView.entries.firstOrNull { it.name == name } ?: MealPlanView.WEEK
+    }
+
+    override suspend fun setMealPlanView(view: MealPlanView) {
+        settingsDataStore.setMealPlanView(view.name)
     }
 
     override fun getPinnedListId(): Flow<Long?> = settingsDataStore.pinnedListId

@@ -143,6 +143,19 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    private val mealPlanViewKey = stringPreferencesKey("meal_plan_view")
+
+    /** Raw name of the saved view of the diet tab, or null if the user never chose one. */
+    val mealPlanView: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[mealPlanViewKey]
+    }
+
+    suspend fun setMealPlanView(name: String) {
+        dataStore.edit { preferences ->
+            preferences[mealPlanViewKey] = name
+        }
+    }
+
     private val pinnedListIdKey = longPreferencesKey("pinned_list_id")
 
     /** The list pinned to be always featured, or null if none is. */

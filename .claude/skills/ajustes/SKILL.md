@@ -23,7 +23,7 @@ DataStore Preferences (`S/data/local/SettingsDataStore.kt`, fichero `settings.pr
 | `AppearanceSettingsRepository` | tema (def. oscuro) / paleta (def. `NIGHT`) / vista de elementos | `is_dark_theme`, `theme_palette`, `items_view_mode` |
 | | idioma | **no** en DataStore: `AppLocaleStore` de cada plataforma |
 | `ReminderSettingsRepository` | activados (def. false), nº compras (def. 5, 2–50), ya notificados, elementos sin notificar | `notifications_enabled`, `notification_purchase_count`, `notified_reminders`, `muted_reminder_items` |
-| `RecipeSettingsRepository` | lista de referencia de la dieta | `reference_list_id` |
+| `RecipeSettingsRepository` | lista de referencia de la dieta / vista de la dieta (def. `WEEK`) | `reference_list_id`, `meal_plan_view` |
 | `ListSettingsRepository` | lista fijada | `pinned_list_id` |
 | `InitialDataRepository` | datos iniciales ya tratados | `initial_data_loaded` |
 
