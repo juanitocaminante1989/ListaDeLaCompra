@@ -252,6 +252,7 @@
     <string name="notify_all_items_description">Reminds you again about the items you stopped notifying</string>
     <string name="reminder_purchase_count">Purchases to use</string>
     <string name="reminder_purchase_count_description">How many of each item's most recent purchases are used to work out how often you buy it</string>
+    <string name="reminder_purchase_count_confirm">Confirm</string>
     <string name="reminder_purchase_count_invalid">Between %1$d and %2$d</string>
     <string name="notifications_permission_denied">No permission to show notifications. You can grant it from the system settings.</string>
     <string name="reminder_channel_name">Purchase reminders</string>
