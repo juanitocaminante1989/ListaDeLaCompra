@@ -58,8 +58,7 @@ Enums guardados por nombre; si el nombre ya no existe se usa el valor por defect
    `DatabaseFileRepositoryImpl`): `VACUUM INTO` para exportar; importar exige **la misma
    `user_version`**, copia por nombre de columna las tablas de `TABLES` y refresca Room.
 - ⚠️ Tabla nueva ⇒ añadirla a `BackupDao`/`BackupData`/`BackupMapper` **y** a
-  `DatabaseFileRepositoryImpl.TABLES` (orden padre → hijo). Problema conocido: `TABLES` no incluye
-  `recipe_lists` (ver `docs/09-glosario-y-problemas-conocidos.md`).
+  `DatabaseFileRepositoryImpl.TABLES` (orden padre → hijo; lo comprueba `DatabaseFileTablesTest`).
 - Pickers de archivo `expect/actual`: `rememberJsonFileSaver/Opener`, `rememberDatabaseFileSaver/Opener`.
 
 ## Datos iniciales

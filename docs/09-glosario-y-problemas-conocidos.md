@@ -46,14 +46,6 @@ El código está en inglés y la UI/commits en español. Equivalencias:
 Cosas detectadas leyendo el código y el repositorio. Conviene tenerlas presentes; las marcadas con ⚠️
 son errores probables o riesgos reales.
 
-### ⚠️ La importación de archivo SQLite no incluye `recipe_lists`
-`DatabaseFileRepositoryImpl.TABLES` (usada por `importDatabase`) no contiene `recipe_lists`, a
-diferencia de `BackupDao`/`BackupData`, que sí la cubren. Por lectura del código, al importar un
-archivo SQLite se borran `recipes` y `shopping_lists` (con `ON DELETE CASCADE` hacia `recipe_lists`) y
-el vínculo receta↔lista **no se vuelve a copiar**, por lo que las recetas perderían su "lista de la
-receta". Solución probable: añadir `"recipe_lists"` a `TABLES` después de `recipes` y `shopping_lists`,
-y comprobarlo con una importación real. *(No verificado en ejecución.)*
-
 ### ⚠️ `.kotlin/` está versionado
 `.gitignore` incluye `.kotlin`, pero ~189 archivos de `.kotlin/metadata/...` ya estaban commiteados, así
 que Git los sigue rastreando y cambian al actualizar dependencias. Conviene

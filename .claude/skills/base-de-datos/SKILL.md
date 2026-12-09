@@ -96,7 +96,8 @@ Formatos:
 2. `DatabaseModule` (`single { get<AppDatabase>().xDao() }`).
 3. `BackupDao` + `BackupData` + `BackupMapper` (orden: borrar hijos antes que padres, insertar
    padres antes que hijos) y un test en `BackupMapperTest`.
-4. `DatabaseFileRepositoryImpl.TABLES`, en orden padre → hijo.
+4. `DatabaseFileRepositoryImpl.TABLES`, en orden padre → hijo, y su entrada en `FOREIGN_KEYS` de
+   `DatabaseFileTablesTest`.
 
 Columna nueva en tabla existente: la copia SQLite la copia sola (por nombre de columna); la JSON
 necesita el campo **opcional con valor por defecto** en `Backup*` para no invalidar copias antiguas
@@ -104,10 +105,6 @@ necesita el campo **opcional con valor por defecto** en `Backup*` para no invali
 
 ## Problemas conocidos
 
-- ⚠️ `DatabaseFileRepositoryImpl.TABLES` **no incluye `recipe_lists`**: al importar un archivo
-  SQLite, las recetas pierden su lista propia (CASCADE al borrar `recipes`/`shopping_lists` y no se
-  vuelve a copiar). La copia JSON sí la incluye. Arreglo probable: añadir `"recipe_lists"` después
-  de `recipes` y `shopping_lists` (ver `docs/09-glosario-y-problemas-conocidos.md`).
 - La importación SQLite exige la **misma versión de esquema** (`user_version`).
 - Los ajustes (DataStore) no están en Room ni en las copias.
 

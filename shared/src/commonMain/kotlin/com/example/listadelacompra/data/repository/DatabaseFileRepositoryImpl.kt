@@ -67,11 +67,11 @@ class DatabaseFileRepositoryImpl(
             statement.getInt(0)
         }
 
-    private companion object {
-        const val IMPORTED = "imported"
+    internal companion object {
+        private const val IMPORTED = "imported"
 
-        /** Every table with user data, each after the ones it points to. */
-        val TABLES = listOf(
+        /** Every table with user data, each after the ones it points to (checked by `DatabaseFileTablesTest`). */
+        internal val TABLES = listOf(
             "shopping_lists",
             "categories",
             "products",
@@ -81,6 +81,7 @@ class DatabaseFileRepositoryImpl(
             "purchases",
             "recipes",
             "recipe_ingredients",
+            "recipe_lists",
             "meal_plan",
             "meal_plan_recurring",
             "meal_plan_recurring_skips"

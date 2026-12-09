@@ -63,8 +63,8 @@ Pensado para abrir la BD en un *workbench* SQLite, editarla y volver a traerla.
   temporal; y llama a `invalidationTracker.refreshAsync()` para que las pantallas abiertas recarguen
   (se escribió con SQL plano, Room no se entera solo).
 - La lista de tablas está en `DatabaseFileRepositoryImpl.TABLES`. **Si añades una tabla, añádela aquí
-  y en `BackupDao`/`BackupData`** (ver problemas conocidos en
-  [el último documento](09-glosario-y-problemas-conocidos.md)).
+  y en `BackupDao`/`BackupData`**, y también en el mapa de claves foráneas de `DatabaseFileTablesTest`,
+  que falla si a `TABLES` le falta una tabla o si una aparece antes que aquellas a las que apunta.
 
 ## Datos iniciales
 
