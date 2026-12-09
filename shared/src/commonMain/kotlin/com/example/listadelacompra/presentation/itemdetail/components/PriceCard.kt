@@ -27,8 +27,8 @@ import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A row per supermarket where the item is sold with its price there, or that it has none; tapping
- * one opens [onClick] to set it. With no supermarkets, tells how to add them.
+ * A row per supermarket where the item is sold with its price there (and whether it comes from
+ * EasyCompra), or that it has none; tapping one opens [onClick] to set it. With no supermarkets, tells how to add them.
  */
 @Composable
 fun PriceCard(prices: List<PriceSource>, onClick: (PriceSource) -> Unit) {
@@ -64,7 +64,13 @@ fun PriceCard(prices: List<PriceSource>, onClick: (PriceSource) -> Unit) {
                             overflow = TextOverflow.Ellipsis
                         )
                         source.price?.let {
-                            Text(priceDetails(it), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            // A price kept up to date from EasyCompra says so, next to the day it is from.
+                            val fromStore = stringResource(Res.string.price_from_store).takeIf { source.storeLink?.priceFromStore == true }
+                            Text(
+                                listOfNotNull(priceDetails(it), fromStore).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
                         }
                     }
                     val price = source.price

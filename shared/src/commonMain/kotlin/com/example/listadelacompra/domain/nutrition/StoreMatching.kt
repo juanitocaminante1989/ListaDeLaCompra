@@ -26,7 +26,8 @@ fun isSameStore(store: String, supermarketName: String): Boolean {
 private fun String.containsWord(words: String): Boolean =
     " $this ".contains(" $words ")
 
-private fun String.normalized(): String =
+/** This text in lower case, without accents and with only letters and digits between single spaces. */
+internal fun String.normalized(): String =
     lowercase()
         .map { ACCENTS[it] ?: it }
         .joinToString("")

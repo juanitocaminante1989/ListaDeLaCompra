@@ -85,21 +85,22 @@ abstract class ShoppingItemDao {
     @Query(
         "UPDATE supermarket_items SET offCode = :offCode, offName = :offName, offBrand = :offBrand, " +
             "energyKcal = :energyKcal, fat = :fat, saturatedFat = :saturatedFat, carbohydrates = :carbohydrates, " +
-            "sugars = :sugars, fiber = :fiber, proteins = :proteins, salt = :salt " +
+            "sugars = :sugars, fiber = :fiber, proteins = :proteins, salt = :salt, nutritionFromStore = :fromStore " +
             "WHERE itemId = :itemId AND supermarketId = :supermarketId"
     )
     protected abstract suspend fun updateSupermarketNutritionColumns(
         itemId: Long, supermarketId: Long, offCode: String?, offName: String?, offBrand: String?, energyKcal: Double?,
         fat: Double?, saturatedFat: Double?, carbohydrates: Double?, sugars: Double?, fiber: Double?, proteins: Double?,
-        salt: Double?
+        salt: Double?, fromStore: Boolean
     )
 
     /**
      * Sets the Open Food Facts columns of the item [id], its general ones when [supermarketId] is
      * null or those of the item in that supermarket (nothing if it isn't sold there); null
-     * [nutrition] empties them all.
+     * [nutrition] empties them all. In a supermarket, [fromStore] says whether they came from the
+     * linked EasyCompra product (which may then change them) or were chosen by the user.
      */
-    suspend fun updateNutrition(id: Long, supermarketId: Long?, nutrition: NutritionColumns?) {
+    suspend fun updateNutrition(id: Long, supermarketId: Long?, nutrition: NutritionColumns?, fromStore: Boolean = false) {
         val n = nutrition ?: NutritionColumns()
         if (supermarketId == null) {
             updateNutritionColumns(
@@ -109,20 +110,36 @@ abstract class ShoppingItemDao {
         } else {
             updateSupermarketNutritionColumns(
                 id, supermarketId, n.offCode, n.offName, n.offBrand, n.energyKcal, n.fat,
-                n.saturatedFat, n.carbohydrates, n.sugars, n.fiber, n.proteins, n.salt
+                n.saturatedFat, n.carbohydrates, n.sugars, n.fiber, n.proteins, n.salt, fromStore
             )
         }
     }
 
     /**
      * Sets the price of the item [itemId] in the supermarket [supermarketId] (nothing if it isn't
-     * sold there); null [price] empties it.
+     * sold there); null [price] empties it. [fromStore] says whether it came from the linked
+     * EasyCompra product (which may then change it) or was set by the user.
      */
     @Query(
-        "UPDATE supermarket_items SET price = :price, priceGrams = :priceGrams, priceDate = :priceDate " +
+        "UPDATE supermarket_items SET price = :price, priceGrams = :priceGrams, priceDate = :priceDate, " +
+            "priceFromStore = :fromStore WHERE itemId = :itemId AND supermarketId = :supermarketId"
+    )
+    abstract suspend fun updatePrice(
+        itemId: Long, supermarketId: Long, price: Double?, priceGrams: Double?, priceDate: Long?, fromStore: Boolean
+    )
+
+    /**
+     * Links the item [itemId] in the supermarket [supermarketId] to the EasyCompra product [productId]
+     * of the chain [chain], called [productName]; all null unlink it, and then neither the price nor
+     * the product count as coming from it any more.
+     */
+    @Query(
+        "UPDATE supermarket_items SET storeChain = :chain, storeProductId = :productId, storeProductName = :productName, " +
+            "priceFromStore = CASE WHEN :productId IS NULL THEN 0 ELSE priceFromStore END, " +
+            "nutritionFromStore = CASE WHEN :productId IS NULL THEN 0 ELSE nutritionFromStore END " +
             "WHERE itemId = :itemId AND supermarketId = :supermarketId"
     )
-    abstract suspend fun updatePrice(itemId: Long, supermarketId: Long, price: Double?, priceGrams: Double?, priceDate: Long?)
+    abstract suspend fun updateStoreLink(itemId: Long, supermarketId: Long, chain: String?, productId: String?, productName: String?)
 
     @Query("SELECT id FROM products WHERE name = :name COLLATE NOCASE ORDER BY id ASC")
     abstract suspend fun findIdsByName(name: String): List<Long>

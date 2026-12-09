@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import com.example.listadelacompra.domain.usecase.fakes.FakeClock
@@ -42,6 +43,9 @@ private class FakeItemRepository(private val items: List<Item>) : ItemRepository
     override suspend fun setItemUnit(id: Long, unit: ItemUnit) = Unit
     override suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?) = Unit
     override suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?) = Unit
+    override suspend fun setStoreLink(id: Long, supermarketId: Long, product: StoreProduct?) = Unit
+    override suspend fun setStorePrice(id: Long, supermarketId: Long, price: ItemPrice) = Unit
+    override suspend fun setStoreNutrition(id: Long, supermarketId: Long, product: NutritionProduct) = Unit
     override suspend fun deleteItem(id: Long) = Unit
 }
 

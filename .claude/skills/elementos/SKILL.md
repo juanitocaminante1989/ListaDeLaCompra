@@ -59,8 +59,19 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
   los valores por 100 g (sin red, los del resultado). `suggestedSupermarket` (`domain/nutrition`)
   sugiere el supermercado por las tiendas (`stores`) de Open Food Facts; el usuario decide.
   Mostrar siempre la atribución "Open Food Facts (ODbL)".
+- EasyCompra (v16): en la hoja de precio de un supermercado se puede **enlazar** el elemento a un
+  producto del catálogo de su cadena (Mercadona, Carrefour, Dia, Lidl, Alimerka; la cadena se busca
+  por nombre con `chainOf`, y el producto por nombre con el mismo código de barras primero,
+  `searchStoreProducts`). Enlazar (`LinkStoreProductUseCase`) copia precio y, si los hay, valores
+  nutricionales del supermercado (conservando la fibra del mismo producto; EasyCompra no la da) y
+  marca `priceFromStore`/`nutritionFromStore`. `RefreshStoreProductsUseCase` los actualiza al abrir
+  el detalle del elemento o de una receta, **solo** mientras la marca siga a true: escribir un precio,
+  elegir uno de Open Prices o enlazar otro producto de Open Food Facts la pone a false y ya no se
+  pisa. Sin código de barras (Dia, Lidl, Alimerka) el producto se guarda con el id de EasyCompra
+  (`dia_310847`) como código, y `Item.productCodeIn` lo salta. Atribución: "EasyCompra-datos, solo
+  uso personal".
 - Precio: solo **por supermercado donde se vende** (`supermarket_items`), escrito a mano (fecha de
-  hoy) o elegido de Open Prices. Open Prices se consulta solo al abrir el precio de un supermercado,
+  hoy), elegido de Open Prices o tomado de EasyCompra. Open Prices se consulta solo al abrir el precio de un supermercado,
   por el código de barras del producto en ese supermercado o, si no hay, el general
   (`Item.productCodeIn`). Sin producto enlazado, la hoja busca productos **por nombre** en Open
   Prices (`/products?product_name__like`, solo los que tienen precios, de cualquier país) y muestra

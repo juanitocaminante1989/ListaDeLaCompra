@@ -83,16 +83,24 @@ data class BackupSupermarket(val id: Long, val name: String)
 
 /**
  * An item being available in a supermarket, in an export file. [nutrition] is the item's Open Food
- * Facts product in that supermarket and [price] what it costs there; each missing when it has none,
- * or in files exported before.
+ * Facts product in that supermarket, [price] what it costs there and [store] the EasyCompra product
+ * it is linked to there, with whether that price and product came from it; each missing when it
+ * has none, or in files exported before.
  */
 @Serializable
 data class BackupSupermarketItem(
     val supermarketId: Long,
     val itemId: Long,
     val nutrition: BackupNutrition? = null,
-    val price: BackupPrice? = null
+    val price: BackupPrice? = null,
+    val store: BackupStoreLink? = null,
+    val priceFromStore: Boolean = false,
+    val nutritionFromStore: Boolean = false
 )
+
+/** The EasyCompra product an item is linked to in a supermarket, in an export file. */
+@Serializable
+data class BackupStoreLink(val chain: String, val productId: String, val productName: String? = null)
 
 /**
  * What an item costs in a supermarket, in an export file: [amount] euros for [grams] g or ml (null

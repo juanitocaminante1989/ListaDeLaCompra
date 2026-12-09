@@ -4,11 +4,13 @@ import com.example.listadelacompra.data.local.dao.ShoppingItemDao
 import com.example.listadelacompra.data.local.entity.PurchaseEntity
 import com.example.listadelacompra.data.mapper.toColumns
 import com.example.listadelacompra.data.mapper.toDomain
+import com.example.listadelacompra.data.mapper.toStoreLink
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.domain.repository.ItemRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -35,6 +37,9 @@ class ItemRepositoryImpl(
                         .toMap(),
                     supermarketPrices = inSupermarkets
                         .mapNotNull { link -> link.price?.toDomain()?.let { link.supermarketId to it } }
+                        .toMap(),
+                    supermarketStoreLinks = inSupermarkets
+                        .mapNotNull { link -> link.toStoreLink()?.let { link.supermarketId to it } }
                         .toMap()
                 )
             }
@@ -78,8 +83,19 @@ class ItemRepositoryImpl(
 
     override suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?) {
         val columns = price?.toColumns()
-        dao.updatePrice(id, supermarketId, columns?.price, columns?.priceGrams, columns?.priceDate)
+        dao.updatePrice(id, supermarketId, columns?.price, columns?.priceGrams, columns?.priceDate, fromStore = false)
     }
+
+    override suspend fun setStoreLink(id: Long, supermarketId: Long, product: StoreProduct?) =
+        dao.updateStoreLink(id, supermarketId, product?.chain, product?.id, product?.name)
+
+    override suspend fun setStorePrice(id: Long, supermarketId: Long, price: ItemPrice) {
+        val columns = price.toColumns()
+        dao.updatePrice(id, supermarketId, columns.price, columns.priceGrams, columns.priceDate, fromStore = true)
+    }
+
+    override suspend fun setStoreNutrition(id: Long, supermarketId: Long, product: NutritionProduct) =
+        dao.updateNutrition(id, supermarketId, product.toColumns(), fromStore = true)
 
     override suspend fun deleteItem(id: Long) =
         dao.deleteItem(id)

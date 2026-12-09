@@ -15,6 +15,7 @@ import com.example.listadelacompra.data.local.entity.RecipeIngredientEntity
 import com.example.listadelacompra.data.local.entity.PriceColumns
 import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
+import com.example.listadelacompra.data.local.entity.StoreLinkColumns
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.MealType
@@ -57,6 +58,25 @@ class BackupMapperTest {
 
         assertEquals(withPrice, withPrice.toBackup().toEntity())
         assertEquals(perUnit, perUnit.toBackup().toEntity())
+    }
+
+    @Test
+    fun `the EasyCompra link of an item in a supermarket survives a round trip through the backup`() {
+        val linked = SupermarketItemEntity(
+            supermarketId = 2, itemId = 4, price = PriceColumns(1.05, 750.0, 20_000L),
+            store = StoreLinkColumns("mercadona", "mercadona_20221", "Yogur natural Hacendado"),
+            priceFromStore = true, nutritionFromStore = false
+        )
+
+        assertEquals(linked, linked.toBackup().toEntity())
+    }
+
+    @Test
+    fun `supermarket items exported before EasyCompra are read as not linked`() {
+        val link = Json.decodeFromString<BackupSupermarketItem>("""{"supermarketId":2,"itemId":4,"price":{"amount":1.0,"date":20000}}""")
+
+        assertEquals(null, link.toEntity().store)
+        assertEquals(false, link.toEntity().priceFromStore)
     }
 
     @Test

@@ -46,7 +46,7 @@ import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
         RecurringMealEntity::class,
         RecurringMealSkipEntity::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

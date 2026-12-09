@@ -1,12 +1,12 @@
 ---
 name: base-de-datos
-description: Trabajo con el esquema de la base de datos Room de la app (lista_de_la_compra.db, versión 15) - las 13 tablas y sus claves foráneas y reglas de borrado, entidades, DAOs, convertidores, migraciones, JSON de schemas/, y las dos copias de seguridad (JSON y archivo SQLite) que dependen del esquema. Úsala antes de añadir, cambiar o borrar una tabla o columna, escribir una consulta, tocar una migración, depurar datos que desaparecen o no se importan, o cuando una petición pueda afectar a la estructura de datos.
+description: Trabajo con el esquema de la base de datos Room de la app (lista_de_la_compra.db, versión 16) - las 13 tablas y sus claves foráneas y reglas de borrado, entidades, DAOs, convertidores, migraciones, JSON de schemas/, y las dos copias de seguridad (JSON y archivo SQLite) que dependen del esquema. Úsala antes de añadir, cambiar o borrar una tabla o columna, escribir una consulta, tocar una migración, depurar datos que desaparecen o no se importan, o cuando una petición pueda afectar a la estructura de datos.
 ---
 
 # Base de datos
 
 Room multiplataforma sobre SQLite embebido (`BundledSQLiteDriver`). Archivo
-`lista_de_la_compra.db`, **versión 15**, `exportSchema = true`. Documento de referencia completo:
+`lista_de_la_compra.db`, **versión 16**, `exportSchema = true`. Documento de referencia completo:
 `docs/03-modelo-de-datos.md`; receta para cambiar el esquema: `docs/08-guia-de-contribucion.md`
 (recetas A, B y C).
 
@@ -15,7 +15,7 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 ## Fuente de verdad
 
 Si este documento y el código no coinciden, manda el código. El esquema exacto de la versión
-actual está en `shared/schemas/com.example.listadelacompra.data.local.AppDatabase/15.json`
+actual está en `shared/schemas/com.example.listadelacompra.data.local.AppDatabase/16.json`
 (lo genera Room al compilar). Para ver los `CREATE` reales:
 
 ```bash
@@ -24,7 +24,7 @@ d=json.load(open(sys.argv[1]))["database"]
 for e in d["entities"]:
     t=e["tableName"]; print(e["createSql"].replace("${TABLE_NAME}",t)+";")
     for i in e.get("indices",[]): print(i["createSql"].replace("${TABLE_NAME}",t)+";")
-' shared/schemas/com.example.listadelacompra.data.local.AppDatabase/15.json
+' shared/schemas/com.example.listadelacompra.data.local.AppDatabase/16.json
 ```
 
 ## Mapa de ficheros
@@ -42,7 +42,7 @@ for e in d["entities"]:
 | Copia SQLite | `S/data/repository/DatabaseFileRepositoryImpl.kt` (`VACUUM INTO` para exportar; `TABLES` para importar) |
 | Builder por plataforma | `shared/src/androidMain/.../di/PlatformModule.android.kt` (`getDatabasePath`), `shared/src/iosMain/.../di/PlatformModule.ios.kt` (`Documents/`) |
 
-## Esquema (v15)
+## Esquema (v16)
 
 `products` es la tabla central: listas, supermercados y recetas la referencian mediante tablas de
 unión. Borrar una lista, un supermercado o una receta borra el vínculo, nunca el elemento.
@@ -52,7 +52,7 @@ unión. Borrar una lista, un supermercado o una receta borra el vínculo, nunca 
 | Catálogo | `categories` | `id` PK, `name` **único** | — |
 | | `products` | `id` PK, `name`, `unit`, `categoryId?`, `createdAt`; Open Food Facts (todas nulables, `@Embedded NutritionColumns`): `offCode?`, `offName?`, `offBrand?`, `energyKcal?`, `fat?`, `saturatedFat?`, `carbohydrates?`, `sugars?`, `fiber?`, `proteins?`, `salt?` (por 100 g; producto **general**) | `categoryId → categories` **SET NULL** |
 | | `supermarkets` | `id` PK, `name` (no único) | — |
-| | `supermarket_items` | PK (`supermarketId`, `itemId`); las mismas columnas Open Food Facts nulables (producto del elemento **en ese supermercado**); precio allí (v15, `@Embedded PriceColumns`, nulables): `price?` (€), `priceGrams?` (g o ml; nulo = por unidad), `priceDate?` (días) | ambas CASCADE: quitar el elemento del supermercado borra su producto y su precio |
+| | `supermarket_items` | PK (`supermarketId`, `itemId`); las mismas columnas Open Food Facts nulables (producto del elemento **en ese supermercado**); precio allí (v15, `@Embedded PriceColumns`, nulables): `price?` (€), `priceGrams?` (g o ml; nulo = por unidad), `priceDate?` (días); enlace a EasyCompra (v16, `@Embedded StoreLinkColumns`, nulables): `storeChain?`, `storeProductId?`, `storeProductName?`, y `priceFromStore`, `nutritionFromStore` (0/1, def. 0: si el precio y el producto vienen de ese enlace y se refrescan) | ambas CASCADE: quitar el elemento del supermercado borra su producto y su precio |
 | Listas | `shopping_lists` | `id` PK, `name`, `createdAt` | — |
 | | `list_items` | PK (`listId`, `itemId`), `quantity`, `isChecked` | ambas CASCADE |
 | | `purchases` | `id` PK, `itemId`, `listId?`, `purchasedAt` | `itemId` CASCADE, `listId` **SET NULL** |

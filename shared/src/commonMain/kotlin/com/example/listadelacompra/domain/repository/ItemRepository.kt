@@ -5,6 +5,7 @@ import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
+import com.example.listadelacompra.domain.model.StoreProduct
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -35,14 +36,29 @@ interface ItemRepository {
     suspend fun setItemUnit(id: Long, unit: ItemUnit)
     /**
      * Links the item to the Open Food Facts [product], keeping its values; null unlinks it. With a
-     * [supermarketId], only for that supermarket, and nothing happens if the item isn't sold there.
+     * [supermarketId], only for that supermarket, as chosen by the user (a linked EasyCompra product
+     * no longer changes it), and nothing happens if the item isn't sold there.
      */
     suspend fun setItemNutrition(id: Long, supermarketId: Long?, product: NutritionProduct?)
     /**
-     * Sets what the item costs in the supermarket [supermarketId]; null removes it. Nothing happens
-     * if the item isn't sold there.
+     * Sets what the item costs in the supermarket [supermarketId], as set by the user (a linked
+     * EasyCompra product no longer changes it); null removes it. Nothing happens if the item isn't
+     * sold there.
      */
     suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?)
+
+    /**
+     * Links the item [id] in the supermarket [supermarketId] to the EasyCompra [product], or unlinks
+     * it when null (its price and product there are kept, as the user's).
+     */
+    suspend fun setStoreLink(id: Long, supermarketId: Long, product: StoreProduct?)
+
+    /** Sets the price of the item [id] in the supermarket [supermarketId], taken from its EasyCompra product. */
+    suspend fun setStorePrice(id: Long, supermarketId: Long, price: ItemPrice)
+
+    /** Sets the product of the item [id] in the supermarket [supermarketId], taken from its EasyCompra product. */
+    suspend fun setStoreNutrition(id: Long, supermarketId: Long, product: NutritionProduct)
+
     /** Deletes the item, taking it out of every list and supermarket. */
     suspend fun deleteItem(id: Long)
 }

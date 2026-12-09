@@ -35,12 +35,16 @@ presentation  ──►  domain  ◄──  data
   hijos nunca lo reciben.
 - **La hora** se inyecta como `kotlin.time.Clock`; nadie lee `Clock.System` salvo la DI.
 - **Red → `data/remote`**: las fuentes remotas son Open Food Facts (`OpenFoodFactsApi`, valores
-  nutricionales) y su servicio de precios Open Prices (`OpenPricesApi`), con Ktor; el `HttpClient`,
+  nutricionales), su servicio de precios Open Prices (`OpenPricesApi`) y los catálogos diarios de
+  supermercados españoles de EasyCompra-datos (`EasyCompraApi`, JSON en GitHub), con Ktor; el `HttpClient`,
   compartido, está en `di/NetworkModule`. En builds Debug (`BuildMode`, que da cada `platformModule`:
   `FLAG_DEBUGGABLE` en Android, `Platform.isDebugBinary` en iOS) registra cada llamada con sus
   parámetros y la respuesta completa (`debugLogging`; Logcat con la etiqueta `HttpClient`, consola
   de Xcode en iOS). Solo se consulta cuando el usuario lo pide, y
-  lo elegido se guarda en Room, así que la app sigue funcionando sin conexión.
+  lo elegido se guarda en Room, así que la app sigue funcionando sin conexión. Única excepción: al
+  abrir el detalle de un elemento o de una receta se refresca, desde EasyCompra, lo que el usuario
+  enlazó a un producto de EasyCompra (`RefreshStoreProductsUseCase`; catálogos en caché en memoria,
+  el índice como mucho una vez por hora).
 
 ## Casos de uso "pasarela"
 

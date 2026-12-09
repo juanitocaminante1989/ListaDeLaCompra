@@ -86,6 +86,10 @@ val viewModelModule = module {
             searchSupermarketPrices = get(),
             searchPriceProducts = get(),
             setItemPrice = get(),
+            searchStoreProducts = get(),
+            linkStoreProduct = get(),
+            unlinkStoreProduct = get(),
+            refreshStoreProducts = get(),
             clock = get()
         )
     }
@@ -118,6 +122,7 @@ val viewModelModule = module {
             stopRecurringMeal = get(),
             deleteRecipe = get(),
             shareRecipe = get(),
+            refreshStoreProducts = get(),
             clock = get()
         )
     }
