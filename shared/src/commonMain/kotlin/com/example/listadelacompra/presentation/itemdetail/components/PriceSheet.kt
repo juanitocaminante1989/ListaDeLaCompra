@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.PriceProduct
 import com.example.listadelacompra.domain.model.StorePrice
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.presentation.common.AppSheet
 import com.example.listadelacompra.presentation.common.CardShape
 import com.example.listadelacompra.presentation.common.SectionLabel
@@ -49,6 +50,7 @@ import com.example.listadelacompra.presentation.common.Tag
 import com.example.listadelacompra.presentation.common.cardShape
 import com.example.listadelacompra.presentation.itemdetail.PriceSearchState
 import com.example.listadelacompra.presentation.itemdetail.PriceSource
+import com.example.listadelacompra.presentation.itemdetail.StoreSearchState
 import com.example.listadelacompra.presentation.itemdetail.formatEuros
 import com.example.listadelacompra.presentation.itemdetail.formatGramsInput
 import com.example.listadelacompra.resources.*
@@ -62,6 +64,9 @@ import org.jetbrains.compose.resources.stringResource
  *
  * With no product linked, a product is searched by name on Open Prices first, starting with
  * [initialQuery] (the item's name), and its prices are shown once picked; it isn't kept.
+ *
+ * First of all, the item can be linked to a product of the supermarket's catalog on EasyCompra
+ * ([storeState] is that search), whose price (and nutrition values) are then kept up to date.
  */
 @Composable
 fun PriceSheet(
@@ -74,6 +79,10 @@ fun PriceSheet(
     onType: (amount: Double, grams: Double?) -> Unit,
     onPick: (ItemPrice) -> Unit,
     onRemove: () -> Unit,
+    storeState: StoreSearchState,
+    onSearchStore: (String) -> Unit,
+    onLinkStore: (StoreProduct) -> Unit,
+    onUnlinkStore: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val separator = stringResource(Res.string.decimal_separator).first()
@@ -106,6 +115,15 @@ fun PriceSheet(
             }
         }
     ) {
+        SectionLabel(stringResource(Res.string.store_section))
+        StoreProductSection(source, storeState, initialQuery, onSearchStore, onLinkStore, onUnlinkStore)
+        Text(
+            stringResource(Res.string.store_attribution),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        SectionLabel(stringResource(Res.string.price_typed_section), modifier = Modifier.padding(top = 8.dp))
         Text(stringResource(Res.string.price_typed_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NumberField(amount, { amount = it }, stringResource(Res.string.price_amount_label), isError = false, modifier = Modifier.weight(1f))

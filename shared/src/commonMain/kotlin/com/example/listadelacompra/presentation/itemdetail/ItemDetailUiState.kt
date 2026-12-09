@@ -6,6 +6,9 @@ import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.PriceProduct
 import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.domain.model.StoreChain
+import com.example.listadelacompra.domain.model.StoreLink
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.domain.model.SupermarketPrices
 
 /** A time the item was bought; [listName] is null when that list was deleted. */
@@ -55,13 +58,30 @@ data class NutritionSearchState(
 /**
  * What the item costs in one of the supermarkets where it is sold: [price] is null when it has
  * none, and [productCode] is the barcode its price is looked up by on Open Prices (its product
- * there or its general one); null when it isn't linked to any.
+ * there or its general one); null when it isn't linked to any. [storeLink] is the EasyCompra
+ * product it is linked to there, which keeps its price up to date; null when it isn't linked.
  */
 data class PriceSource(
     val supermarketId: Long,
     val supermarketName: String,
     val price: ItemPrice?,
-    val productCode: String?
+    val productCode: String?,
+    val storeLink: StoreLink? = null
+)
+
+/**
+ * A search of the EasyCompra catalog of the supermarket [supermarketId] for a product to link the
+ * item to. [chain] is the chain that supermarket is, and [noChain] tells that EasyCompra has none
+ * like it (only known once the chains were read). [results] is null until a search ends, and
+ * [failed] tells that it couldn't be done (usually, no connection).
+ */
+data class StoreSearchState(
+    val supermarketId: Long? = null,
+    val chain: StoreChain? = null,
+    val noChain: Boolean = false,
+    val isSearching: Boolean = false,
+    val results: List<StoreProduct>? = null,
+    val failed: Boolean = false
 )
 
 /**

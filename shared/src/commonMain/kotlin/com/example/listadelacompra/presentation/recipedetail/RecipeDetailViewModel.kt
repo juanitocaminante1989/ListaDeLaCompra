@@ -19,6 +19,7 @@ import com.example.listadelacompra.domain.recipe.scaledQuantity
 import com.example.listadelacompra.domain.recipe.startOfWeek
 import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.recipe.validServings
+import com.example.listadelacompra.domain.usecase.store.RefreshStoreProductsUseCase
 import com.example.listadelacompra.domain.usecase.item.AddItemsToListUseCase
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
 import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -107,7 +109,8 @@ data class RecipeDetailUiState(
  * one shared with the diet while it has none), adds them to a list, plans it in the diet and
  * deletes it, and adds up its nutrition values. Choosing a list here only changes this recipe's list.
  * Ingredients and nutrition values are worked out for the people chosen, which aren't saved: adding
- * ingredients to a list uses those quantities, rounded up.
+ * ingredients to a list uses those quantities, rounded up. Opening it refreshes the prices and
+ * nutrition values of its ingredients linked to EasyCompra products.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailViewModel(
@@ -127,8 +130,17 @@ class RecipeDetailViewModel(
     private val stopRecurringMeal: StopRecurringMealUseCase,
     private val deleteRecipe: DeleteRecipeUseCase,
     private val shareRecipe: ShareRecipeUseCase,
+    refreshStoreProducts: RefreshStoreProductsUseCase,
     clock: Clock
 ) : ViewModel() {
+
+    init {
+        // The ingredients linked to EasyCompra are brought up to date as soon as the recipe opens.
+        viewModelScope.launch {
+            val recipe = getRecipes().first().firstOrNull { it.id == recipeId } ?: return@launch
+            refreshStoreProducts(recipe.ingredients.map { it.itemId })
+        }
+    }
 
     /** The first day of the current week, where planning the recipe starts. */
     val thisWeekStart: LocalDate = clock.today().startOfWeek()

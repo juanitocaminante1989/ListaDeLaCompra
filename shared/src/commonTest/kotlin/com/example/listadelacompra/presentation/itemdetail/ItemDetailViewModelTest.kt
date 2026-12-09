@@ -4,13 +4,16 @@ import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NotificationSettings
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.PriceProduct
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.domain.model.StorePrice
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.repository.NutritionRepository
 import com.example.listadelacompra.domain.repository.PriceRepository
 import com.example.listadelacompra.domain.repository.ReminderSettingsRepository
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
+import com.example.listadelacompra.domain.usecase.fakes.DirectTransactionRunner
 import com.example.listadelacompra.domain.usecase.fakes.FakeClock
+import com.example.listadelacompra.domain.usecase.fakes.FakeStoreCatalog
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryCategories
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryItems
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryShoppingLists
@@ -32,6 +35,10 @@ import com.example.listadelacompra.domain.usecase.price.SearchPriceProductsUseCa
 import com.example.listadelacompra.domain.usecase.price.SearchSupermarketPricesUseCase
 import com.example.listadelacompra.domain.usecase.price.SetItemPriceUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
+import com.example.listadelacompra.domain.usecase.store.LinkStoreProductUseCase
+import com.example.listadelacompra.domain.usecase.store.RefreshStoreProductsUseCase
+import com.example.listadelacompra.domain.usecase.store.SearchStoreProductsUseCase
+import com.example.listadelacompra.domain.usecase.store.UnlinkStoreProductUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +94,7 @@ class ItemDetailViewModelTest {
     private val lists = InMemoryShoppingLists()
     private val supermarkets = InMemorySupermarkets()
     private val prices = FakePrices()
+    private val storeCatalog = FakeStoreCatalog()
 
     @BeforeTest
     fun setUp() {
@@ -121,6 +129,10 @@ class ItemDetailViewModelTest {
             searchSupermarketPrices = SearchSupermarketPricesUseCase(prices),
             searchPriceProducts = SearchPriceProductsUseCase(prices),
             setItemPrice = SetItemPriceUseCase(items, FakeClock()),
+            searchStoreProducts = SearchStoreProductsUseCase(storeCatalog),
+            linkStoreProduct = LinkStoreProductUseCase(items, DirectTransactionRunner),
+            unlinkStoreProduct = UnlinkStoreProductUseCase(items),
+            refreshStoreProducts = RefreshStoreProductsUseCase(items, storeCatalog),
             clock = FakeClock()
         )
         // The state is only computed while observed, as by the screen.
@@ -229,6 +241,47 @@ class ItemDetailViewModelTest {
 
         viewModel.onRemovePrice(1)
         assertNull(viewModel.uiState.value.prices.single().price)
+    }
+
+    @Test
+    fun `opening the detail brings the price linked to EasyCompra up to date`() = runTest {
+        val yogurt = items.addItem("Yogur", supermarketIds = setOf(1))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Mercadona", setOf(yogurt)))
+        val product = StoreProduct("mercadona_20221", "mercadona", "Yogur natural", price = ItemPrice(1.05, 750.0, LocalDate(2026, 12, 7)))
+        LinkStoreProductUseCase(items, DirectTransactionRunner)(yogurt, 1, product)
+        val today = ItemPrice(1.10, 750.0, LocalDate(2026, 12, 8))
+        storeCatalog.products = mapOf("mercadona" to listOf(product.copy(price = today)))
+
+        val viewModel = viewModel(listId = null, itemId = yogurt)
+
+        val source = viewModel.uiState.value.prices.single()
+        assertEquals(today, source.price)
+        assertEquals("mercadona_20221", source.storeLink?.productId)
+    }
+
+    @Test
+    fun `opening the price of a supermarket searches its EasyCompra catalog, and a product found is linked`() = runTest {
+        val yogurt = items.addItem("Yogur", supermarketIds = setOf(1, 2))
+        supermarkets.supermarkets.value = listOf(Supermarket(1, "Mercadona", setOf(yogurt)), Supermarket(2, "Eroski", setOf(yogurt)))
+        val product = StoreProduct("mercadona_20221", "mercadona", "Yogur natural", price = ItemPrice(1.05, 750.0, LocalDate(2026, 12, 7)))
+        storeCatalog.products = mapOf("mercadona" to listOf(product, product.copy(id = "mercadona_1", name = "Leche")))
+        val viewModel = viewModel(listId = null, itemId = yogurt)
+
+        viewModel.onPriceSearch(2)
+        assertTrue(viewModel.storeSearch.value.noChain)
+
+        viewModel.onPriceSearchClosed()
+        viewModel.onPriceSearch(1)
+        assertEquals(listOf(product), viewModel.storeSearch.value.results)
+
+        viewModel.onLinkStoreProduct(1, product)
+
+        val source = viewModel.uiState.value.prices.first { it.supermarketId == 1L }
+        assertEquals(product.price, source.price)
+        assertTrue(source.storeLink?.priceFromStore == true)
+
+        viewModel.onUnlinkStoreProduct(1)
+        assertNull(viewModel.uiState.value.prices.first { it.supermarketId == 1L }.storeLink)
     }
 
     @Test

@@ -460,7 +460,7 @@ Implementa los puertos del dominio. Ver [modelo de datos](03-modelo-de-datos.md)
 
 #### `data/local/AppDatabase.kt`
 
-- **`AppDatabase`** (class) — Base de datos Room (v15, 13 entidades, esquema exportado). Expone los 7 DAOs. Nombre de archivo en `DATABASE_NAME`.
+- **`AppDatabase`** (class) — Base de datos Room (v16, 13 entidades, esquema exportado). Expone los 7 DAOs. Nombre de archivo en `DATABASE_NAME`.
 - **`AppDatabaseConstructor`** (object) — `expect object` que Room implementa por plataforma para construir `AppDatabase`.
 
 #### `data/local/Converters.kt`

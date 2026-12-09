@@ -97,6 +97,7 @@ fun ItemDetailScreen(
     val nutritionSearch by viewModel.nutritionSearch.collectAsState()
     val isLinkingNutrition by viewModel.isLinkingNutrition.collectAsState()
     val priceSearch by viewModel.priceSearch.collectAsState()
+    val storeSearch by viewModel.storeSearch.collectAsState()
     // The source whose nutrition values are shown: until the user picks one, the first linked.
     var chosenSource by remember { mutableStateOf<NutritionSourceChoice?>(null) }
     val nutritionSource = uiState.nutritionSources.let { sources ->
@@ -294,6 +295,16 @@ fun ItemDetailScreen(
                 onRemove = {
                     sheet = ItemSheetState.NONE
                     viewModel.onRemovePrice(source.supermarketId)
+                },
+                storeState = storeSearch,
+                onSearchStore = viewModel::onStoreSearch,
+                onLinkStore = { product ->
+                    sheet = ItemSheetState.NONE
+                    viewModel.onLinkStoreProduct(source.supermarketId, product)
+                },
+                onUnlinkStore = {
+                    sheet = ItemSheetState.NONE
+                    viewModel.onUnlinkStoreProduct(source.supermarketId)
                 },
                 onDismiss = {
                     sheet = ItemSheetState.NONE

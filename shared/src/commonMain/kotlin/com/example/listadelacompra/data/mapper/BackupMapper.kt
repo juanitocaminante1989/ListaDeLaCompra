@@ -14,6 +14,7 @@ import com.example.listadelacompra.data.backup.BackupRecipeList
 import com.example.listadelacompra.data.backup.BackupRecurringMeal
 import com.example.listadelacompra.data.backup.BackupRecurringMealSkip
 import com.example.listadelacompra.data.backup.BackupSupermarket
+import com.example.listadelacompra.data.backup.BackupStoreLink
 import com.example.listadelacompra.data.backup.BackupSupermarketItem
 import com.example.listadelacompra.data.local.entity.CategoryEntity
 import com.example.listadelacompra.data.local.entity.ItemEntity
@@ -29,6 +30,7 @@ import com.example.listadelacompra.data.local.entity.RecurringMealEntity
 import com.example.listadelacompra.data.local.entity.RecurringMealSkipEntity
 import com.example.listadelacompra.data.local.entity.ShoppingListEntity
 import com.example.listadelacompra.data.local.entity.SupermarketEntity
+import com.example.listadelacompra.data.local.entity.StoreLinkColumns
 import com.example.listadelacompra.data.local.entity.SupermarketItemEntity
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.MealType
@@ -71,9 +73,25 @@ fun SupermarketEntity.toBackup() = BackupSupermarket(id, name)
 fun BackupSupermarket.toEntity() = SupermarketEntity(id, name)
 
 /** The [SupermarketItemEntity] row as it is written in an export file. */
-fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(supermarketId, itemId, nutrition?.toBackup(), price?.toBackup())
+fun SupermarketItemEntity.toBackup() = BackupSupermarketItem(
+    supermarketId, itemId, nutrition?.toBackup(), price?.toBackup(), store?.toBackup(), priceFromStore, nutritionFromStore
+)
 /** The [SupermarketItemEntity] row to insert for this entry of an export file. */
-fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(supermarketId, itemId, nutrition?.toColumns(), price?.toColumns())
+fun BackupSupermarketItem.toEntity() = SupermarketItemEntity(
+    supermarketId, itemId, nutrition?.toColumns(), price?.toColumns(), store?.toColumns(),
+    priceFromStore = priceFromStore && store != null,
+    nutritionFromStore = nutritionFromStore && store != null
+)
+
+/** The EasyCompra link these columns keep, as written in an export file; null when not linked. */
+fun StoreLinkColumns.toBackup(): BackupStoreLink? {
+    val chain = storeChain ?: return null
+    val productId = storeProductId ?: return null
+    return BackupStoreLink(chain, productId, storeProductName)
+}
+
+/** The columns that keep this EasyCompra link. */
+fun BackupStoreLink.toColumns() = StoreLinkColumns(chain, productId, productName)
 
 /** The price columns as written in an export file; null when there is no price. */
 fun PriceColumns.toBackup(): BackupPrice? {

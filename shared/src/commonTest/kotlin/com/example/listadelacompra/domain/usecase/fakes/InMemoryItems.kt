@@ -6,6 +6,8 @@ import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.Purchase
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.StoreLink
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.domain.repository.ItemRepository
 import com.example.listadelacompra.domain.repository.ShoppingItemRepository
 import com.example.listadelacompra.domain.repository.TransactionRunner
@@ -136,17 +138,55 @@ class InMemoryItems : ItemRepository, ShoppingItemRepository {
         when {
             supermarketId == null -> item.copy(nutrition = product)
             supermarketId !in item.supermarketIds -> item
-            product == null -> item.copy(supermarketNutrition = item.supermarketNutrition - supermarketId)
-            else -> item.copy(supermarketNutrition = item.supermarketNutrition + (supermarketId to product))
+            else -> item.withNutrition(supermarketId, product).withStoreFlags(supermarketId) { it.copy(nutritionFromStore = false) }
         }
     }
 
     override suspend fun setItemPrice(id: Long, supermarketId: Long, price: ItemPrice?) = replace(id) { item ->
         when {
             supermarketId !in item.supermarketIds -> item
-            price == null -> item.copy(supermarketPrices = item.supermarketPrices - supermarketId)
-            else -> item.copy(supermarketPrices = item.supermarketPrices + (supermarketId to price))
+            else -> item.withPrice(supermarketId, price).withStoreFlags(supermarketId) { it.copy(priceFromStore = false) }
         }
+    }
+
+    override suspend fun setStoreLink(id: Long, supermarketId: Long, product: StoreProduct?) = replace(id) { item ->
+        when {
+            supermarketId !in item.supermarketIds -> item
+            product == null -> item.copy(supermarketStoreLinks = item.supermarketStoreLinks - supermarketId)
+            else -> {
+                // As in the database, linking again keeps whether the price and product came from it.
+                val old = item.supermarketStoreLinks[supermarketId]
+                val link = StoreLink(
+                    product.chain, product.id, product.name,
+                    priceFromStore = old?.priceFromStore ?: false,
+                    nutritionFromStore = old?.nutritionFromStore ?: false
+                )
+                item.copy(supermarketStoreLinks = item.supermarketStoreLinks + (supermarketId to link))
+            }
+        }
+    }
+
+    override suspend fun setStorePrice(id: Long, supermarketId: Long, price: ItemPrice) = replace(id) { item ->
+        if (supermarketId !in item.supermarketIds) item
+        else item.withPrice(supermarketId, price).withStoreFlags(supermarketId) { it.copy(priceFromStore = true) }
+    }
+
+    override suspend fun setStoreNutrition(id: Long, supermarketId: Long, product: NutritionProduct) = replace(id) { item ->
+        if (supermarketId !in item.supermarketIds) item
+        else item.withNutrition(supermarketId, product).withStoreFlags(supermarketId) { it.copy(nutritionFromStore = true) }
+    }
+
+    private fun Item.withNutrition(supermarketId: Long, product: NutritionProduct?) = copy(
+        supermarketNutrition = if (product == null) supermarketNutrition - supermarketId else supermarketNutrition + (supermarketId to product)
+    )
+
+    private fun Item.withPrice(supermarketId: Long, price: ItemPrice?) = copy(
+        supermarketPrices = if (price == null) supermarketPrices - supermarketId else supermarketPrices + (supermarketId to price)
+    )
+
+    private fun Item.withStoreFlags(supermarketId: Long, change: (StoreLink) -> StoreLink): Item {
+        val link = supermarketStoreLinks[supermarketId] ?: return this
+        return copy(supermarketStoreLinks = supermarketStoreLinks + (supermarketId to change(link)))
     }
 
     override suspend fun deleteItem(id: Long) {

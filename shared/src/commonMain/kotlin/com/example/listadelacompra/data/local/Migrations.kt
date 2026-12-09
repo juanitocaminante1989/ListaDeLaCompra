@@ -226,6 +226,21 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
     }
 }
 
+/**
+ * v15 -> v16: an item can be linked in each supermarket to an EasyCompra product, which keeps its
+ * price and product there up to date; new `supermarket_items` columns keep the link and whether
+ * the price and product came from it. Existing rows start unlinked, their prices taken as the user's.
+ */
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(connection: SQLiteConnection) {
+        listOf("storeChain", "storeProductId", "storeProductName").forEach {
+            connection.execSQL("ALTER TABLE `supermarket_items` ADD COLUMN `$it` TEXT")
+        }
+        connection.execSQL("ALTER TABLE `supermarket_items` ADD COLUMN `priceFromStore` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE `supermarket_items` ADD COLUMN `nutritionFromStore` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 /** The columns of [com.example.listadelacompra.data.local.entity.NutritionColumns], all nullable. */
 private fun addNutritionColumns(connection: SQLiteConnection, table: String) {
     listOf("offCode", "offName", "offBrand").forEach {

@@ -8,6 +8,7 @@ import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.PriceProduct
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.domain.model.StoreProduct
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.nutrition.suggestedSupermarket
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -28,6 +29,10 @@ import com.example.listadelacompra.domain.usecase.price.SearchPriceProductsUseCa
 import com.example.listadelacompra.domain.usecase.price.SearchSupermarketPricesUseCase
 import com.example.listadelacompra.domain.usecase.price.SetItemPriceUseCase
 import com.example.listadelacompra.domain.usecase.reminder.GetItemReminderUseCase
+import com.example.listadelacompra.domain.usecase.store.LinkStoreProductUseCase
+import com.example.listadelacompra.domain.usecase.store.RefreshStoreProductsUseCase
+import com.example.listadelacompra.domain.usecase.store.SearchStoreProductsUseCase
+import com.example.listadelacompra.domain.usecase.store.UnlinkStoreProductUseCase
 import com.example.listadelacompra.domain.usecase.supermarket.GetSupermarketsUseCase
 import com.example.listadelacompra.presentation.detail.components.ItemInput
 import kotlinx.coroutines.Job
@@ -48,7 +53,8 @@ import kotlin.time.Clock
  * Detail of the item [itemId]: when it is due again, how often it was bought, which lists it is in
  * and its nutrition values and prices. It can be moved between lists, its purchase records deleted,
  * linked to an Open Food Facts product and given a price in each supermarket, typed or from Open
- * Prices.
+ * Prices, or linked there to an EasyCompra product that keeps its price and nutrition values up to
+ * date: they are refreshed from it every time the detail is opened.
  *
  * Opened from the list [listId], it shows the item as it is there: its quantity, edited with it,
  * and it can be taken out of that list. Opened from the items tab ([listId] null), it is the item
@@ -76,6 +82,10 @@ class ItemDetailViewModel(
     private val searchSupermarketPrices: SearchSupermarketPricesUseCase,
     private val searchPriceProducts: SearchPriceProductsUseCase,
     private val setItemPrice: SetItemPriceUseCase,
+    private val searchStoreProducts: SearchStoreProductsUseCase,
+    private val linkStoreProduct: LinkStoreProductUseCase,
+    private val unlinkStoreProduct: UnlinkStoreProductUseCase,
+    refreshStoreProducts: RefreshStoreProductsUseCase,
     private val clock: Clock
 ) : ViewModel() {
 
@@ -90,6 +100,15 @@ class ItemDetailViewModel(
     private val _priceSearch = MutableStateFlow(PriceSearchState())
     val priceSearch: StateFlow<PriceSearchState> = _priceSearch.asStateFlow()
     private var priceJob: Job? = null
+
+    private val _storeSearch = MutableStateFlow(StoreSearchState())
+    val storeSearch: StateFlow<StoreSearchState> = _storeSearch.asStateFlow()
+    private var storeJob: Job? = null
+
+    init {
+        // What is linked to EasyCompra is brought up to date as soon as the detail opens.
+        viewModelScope.launch { refreshStoreProducts(listOf(itemId)) }
+    }
 
     private val catalog = combine(getShoppingLists(), getCategories(), getSupermarkets(), getItems(), ::Catalog)
 
@@ -125,7 +144,13 @@ class ItemDetailViewModel(
             nutritionSources = listOf(NutritionSource(null, null, catalogItem?.nutrition)) +
                 itemSupermarkets.map { NutritionSource(it.id, it.name, catalogItem?.supermarketNutrition?.get(it.id)) },
             prices = itemSupermarkets.map {
-                PriceSource(it.id, it.name, catalogItem?.supermarketPrices?.get(it.id), catalogItem?.productCodeIn(it.id))
+                PriceSource(
+                    supermarketId = it.id,
+                    supermarketName = it.name,
+                    price = catalogItem?.supermarketPrices?.get(it.id),
+                    productCode = catalogItem?.productCodeIn(it.id),
+                    storeLink = catalogItem?.supermarketStoreLinks?.get(it.id)
+                )
             }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ItemDetailUiState())
@@ -227,6 +252,9 @@ class ItemDetailViewModel(
         priceJob?.cancel()
         val source = uiState.value.prices.firstOrNull { it.supermarketId == supermarketId }
         _priceSearch.value = PriceSearchState(supermarketId)
+        if (source != null && source.storeLink == null) {
+            startStoreSearch(supermarketId, source.supermarketName, uiState.value.item?.name.orEmpty(), source.productCode)
+        }
         val code = source?.productCode ?: return
         lookUpPrices(code, source.supermarketName)
     }
@@ -279,6 +307,50 @@ class ItemDetailViewModel(
     fun onPriceSearchClosed() {
         priceJob?.cancel()
         _priceSearch.value = PriceSearchState()
+        storeJob?.cancel()
+        _storeSearch.value = StoreSearchState()
+    }
+
+    /** Searches the EasyCompra catalog of the supermarket of the open look-up for [query]. */
+    fun onStoreSearch(query: String) {
+        val source = uiState.value.prices.firstOrNull { it.supermarketId == _priceSearch.value.supermarketId } ?: return
+        startStoreSearch(source.supermarketId, source.supermarketName, query, source.productCode)
+    }
+
+    /**
+     * Searches the catalog of the chain the supermarket [supermarketName] is for [query], with the
+     * product of the item's [barcode] first, dropping any search still running.
+     */
+    private fun startStoreSearch(supermarketId: Long, supermarketName: String, query: String, barcode: String?) {
+        storeJob?.cancel()
+        storeJob = viewModelScope.launch {
+            val known = _storeSearch.value.takeIf { it.supermarketId == supermarketId }?.chain
+            _storeSearch.value = StoreSearchState(supermarketId, known, isSearching = true)
+            _storeSearch.value = try {
+                val chain = known ?: searchStoreProducts.chainOf(supermarketName)
+                if (chain == null) {
+                    StoreSearchState(supermarketId, noChain = true)
+                } else {
+                    StoreSearchState(supermarketId, chain, results = searchStoreProducts(chain, query, barcode))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                StoreSearchState(supermarketId, known, failed = true)
+            }
+        }
+    }
+
+    /** Links the item in the supermarket [supermarketId] to the EasyCompra [product]. */
+    fun onLinkStoreProduct(supermarketId: Long, product: StoreProduct) {
+        onPriceSearchClosed()
+        viewModelScope.launch { linkStoreProduct(itemId, supermarketId, product) }
+    }
+
+    /** Unlinks the item in the supermarket [supermarketId] from its EasyCompra product. */
+    fun onUnlinkStoreProduct(supermarketId: Long) {
+        onPriceSearchClosed()
+        viewModelScope.launch { unlinkStoreProduct(itemId, supermarketId) }
     }
 
     /** Gives the item [price], one found on Open Prices, in the supermarket [supermarketId]. */

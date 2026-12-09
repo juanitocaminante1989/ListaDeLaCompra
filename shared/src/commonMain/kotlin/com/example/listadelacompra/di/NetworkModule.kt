@@ -1,5 +1,6 @@
 package com.example.listadelacompra.di
 
+import com.example.listadelacompra.data.remote.EasyCompraApi
 import com.example.listadelacompra.data.remote.OpenFoodFactsApi
 import com.example.listadelacompra.data.remote.OpenPricesApi
 import com.example.listadelacompra.data.remote.debugLogging
@@ -10,7 +11,7 @@ import org.koin.dsl.module
 
 /**
  * The HTTP client, with the engine of each platform (OkHttp on Android, Darwin on iOS), shared by
- * Open Food Facts and Open Prices, which is part of it. Debug builds log every call and its answer.
+ * Open Food Facts, Open Prices (which is part of it) and EasyCompra. Debug builds log every call and its answer.
  */
 val networkModule = module {
     single {
@@ -21,4 +22,5 @@ val networkModule = module {
     }
     singleOf(::OpenFoodFactsApi)
     singleOf(::OpenPricesApi)
+    singleOf(::EasyCompraApi)
 }
