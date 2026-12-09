@@ -52,6 +52,10 @@ abren al buscar y se cierran al limpiar, sugerencias de elementos del catálogo 
 lista, crear categoría o supermercado desde la hoja del elemento, marcar todo/desmarcar todo.
 Pulsar un elemento abre `Screen.ItemDetail(listId, itemId)`.
 
+**Total de lo pendiente**: la barra inferior muestra `uiState.pendingTotal` (`ListTotal`, de
+`pendingTotal` en `domain/price/ListPrice.kt`) junto al progreso, solo si algún pendiente tiene
+precio, con "(N sin precio)" si faltan. Reglas en `docs/04-dominio-y-reglas.md`.
+
 **Compartir** (menú ⋮, "Compartir pendientes"): abre `ShareFormatSheet` para elegir formato. Ambos
 envían solo lo **pendiente** (`uiState.pendingItems`: todos los no comprados por nombre, **sin**
 aplicar búsqueda ni filtros); desactivado si no queda nada.

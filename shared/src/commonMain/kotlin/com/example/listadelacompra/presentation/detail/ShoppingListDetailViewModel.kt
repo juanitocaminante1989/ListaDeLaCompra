@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.domain.price.pendingTotal
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.AddShoppingItemUseCase
@@ -190,6 +191,7 @@ class ShoppingListDetailViewModel(
 
     // Existing items not in this list yet are offered as suggestions when adding one; the whole
     // catalogue is offered when creating a supermarket from here.
+    // The prices of the items come with them, so the total follows any change of item or price.
     val uiState: StateFlow<ShoppingListDetailUiState> = combine(
         listState,
         getItems(),
@@ -200,6 +202,7 @@ class ShoppingListDetailViewModel(
         state.copy(
             notificationsEnabled = muted != null,
             mutedItemIds = muted.orEmpty(),
+            pendingTotal = pendingTotal(state.pendingItems, items),
             suggestions = items.filter { listId !in it.listIds },
             catalogItems = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
             filtersVisible = visible,

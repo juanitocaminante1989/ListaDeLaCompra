@@ -70,6 +70,8 @@ import com.example.listadelacompra.presentation.common.SupermarketFilter
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.domain.price.ListTotal
+import com.example.listadelacompra.presentation.itemdetail.formatEuros
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.CardShape
 import com.example.listadelacompra.presentation.common.ConfirmSheet
@@ -383,6 +385,30 @@ private fun AddMenuButton(large: Boolean, onPick: (ItemDialogState) -> Unit) {
 }
 
 /**
+ * What is still to buy is reckoned to cost, and how many pending items have no price and are left
+ * out; nothing while no pending item has a price.
+ */
+@Composable
+private fun PendingTotal(total: ListTotal, modifier: Modifier = Modifier) {
+    if (total.pricedCount == 0) return
+    val separator = stringResource(Res.string.decimal_separator).first()
+    val amount = stringResource(Res.string.price_euros, formatEuros(total.total, separator))
+    val text = if (total.unpricedCount > 0) {
+        stringResource(Res.string.list_pending_total_unpriced, amount, total.unpricedCount)
+    } else {
+        stringResource(Res.string.list_pending_total, amount)
+    }
+    Text(
+        text = text,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 13.sp,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+    )
+}
+
+/**
  * Floating bar at the bottom while shopping: the progress of the whole list, the add button and
  * the shortcut that marks every item as bought, or none if all were.
  */
@@ -409,11 +435,14 @@ private fun ShoppingBar(
             modifier = Modifier.padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(Res.string.list_progress, uiState.checkedCount, uiState.totalCount),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(Res.string.list_progress, uiState.checkedCount, uiState.totalCount),
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp
+                    )
+                    PendingTotal(uiState.pendingTotal, modifier = Modifier.weight(1f, fill = false))
+                }
                 LinearProgressIndicator(
                     progress = { uiState.checkedCount.toFloat() / uiState.totalCount },
                     color = colors.primary,

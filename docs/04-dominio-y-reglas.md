@@ -47,6 +47,19 @@ Como un elemento es el mismo en todas sus listas, **estar comprado es una propie
 | `DeletePurchaseUseCase` | Borra un registro del historial. |
 | Listas, categorías, supermercados | CRUD con `trim()` del nombre. Las categorías tienen nombre único (índice). |
 
+### Precio total de lo pendiente — `domain/price/ListPrice.kt`
+La barra inferior del detalle de lista muestra lo que se estima que cuesta lo **pendiente**
+(`pendingTotal`: todos los no comprados, **sin** búsqueda ni filtros). Se recalcula solo al
+añadir, quitar o marcar elementos y al cambiar un precio.
+- Precio de un elemento (`estimatedPrice`), con sus precios en sus supermercados
+  (`Item.supermarketPrices`): si algún tamaño se repite, la media de los precios de ese tamaño; si
+  no se repite ninguno, la media de todos. Tamaños a ±2 % cuentan como el mismo (EasyCompra redondea
+  los gramos); los precios sin tamaño son un tamaño más. Si se repiten varios, gana el que más se
+  repite y, si empatan, el más pequeño (un tamaño conocido gana a "sin tamaño").
+- Coste en la lista (`costOf`): unidades o paquetes → precio × cantidad; gramos o kg → precio por
+  kilo de los precios usados × cantidad, o un paquete si no tienen tamaño.
+- Los elementos sin ningún precio no suman; se cuentan aparte y la barra dice cuántos son.
+
 ## Lista destacada / fijada
 `SetPinnedListIdUseCase` / `GetPinnedListIdUseCase`: el usuario puede **fijar** una lista. En la
 pantalla de listas (`ShoppingListsUiState.featured`) se muestra grande la fijada (aunque no tenga

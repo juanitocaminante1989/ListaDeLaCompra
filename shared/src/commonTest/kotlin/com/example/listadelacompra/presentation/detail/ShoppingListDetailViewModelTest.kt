@@ -2,6 +2,8 @@ package com.example.listadelacompra.presentation.detail
 
 import com.example.listadelacompra.data.repository.SharedContentRepositoryImpl
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.ItemPrice
+import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -36,6 +38,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -175,5 +178,37 @@ class ShoppingListDetailViewModelTest {
 
         viewModel.onSearchQueryChange("")
         assertTrue(viewModel.uiState.value.expandedCategoryIds.isEmpty())
+    }
+
+    @Test
+    fun `the total counts the pending items with price and follows adding, buying and pricing them`() = runTest {
+        val day = LocalDate(2026, 12, 9)
+        val berries = items.addItem("Arándanos", supermarketIds = setOf(1, 2, 3))
+        items.setItemPrice(berries, 1, ItemPrice(5.45, 225.0, day))
+        items.setItemPrice(berries, 2, ItemPrice(7.60, 225.0, day))
+        items.setItemPrice(berries, 3, ItemPrice(7.80, 250.0, day))
+        items.updateItem(milk, "Leche", ItemUnit.UNITS, null, setOf(LIST), setOf(1))
+        items.setItemPrice(milk, 1, ItemPrice(1.0, null, day))
+        val viewModel = viewModel()
+        // Only Manzana is pending and it has no price.
+        assertEquals(0, viewModel.uiState.value.pendingTotal.pricedCount)
+        assertEquals(1, viewModel.uiState.value.pendingTotal.unpricedCount)
+
+        items.putInList(LIST, berries, quantity = 2)
+        val withBerries = viewModel.uiState.value.pendingTotal
+        assertEquals((5.45 + 7.60) / 2 * 2, withBerries.total, 0.0001)
+        assertEquals(1, withBerries.pricedCount)
+
+        viewModel.toggleChecked(milk, false)
+        assertEquals((5.45 + 7.60) + 1.0, viewModel.uiState.value.pendingTotal.total, 0.0001)
+
+        viewModel.toggleChecked(berries, true)
+        assertEquals(1.0, viewModel.uiState.value.pendingTotal.total, 0.0001)
+
+        items.setItemPrice(milk, 1, ItemPrice(1.5, null, day))
+        assertEquals(1.5, viewModel.uiState.value.pendingTotal.total, 0.0001)
+
+        viewModel.removeItem(milk)
+        assertEquals(0, viewModel.uiState.value.pendingTotal.pricedCount)
     }
 }

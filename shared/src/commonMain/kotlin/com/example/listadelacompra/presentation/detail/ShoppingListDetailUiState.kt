@@ -5,6 +5,7 @@ import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.domain.price.ListTotal
 import com.example.listadelacompra.presentation.common.CategoryFilter
 import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.SupermarketFilter
@@ -64,6 +65,11 @@ data class ShoppingListDetailUiState(
     val checkedCount: Int = 0,
     /** Every item of the list still to buy, by name, ignoring [searchQuery] and the filters; what is shared. */
     val pendingItems: List<ShoppingItem> = emptyList(),
+    /**
+     * What [pendingItems] are reckoned to cost, ignoring [searchQuery] and the filters; items without
+     * price are left out and counted apart.
+     */
+    val pendingTotal: ListTotal = ListTotal(0.0, 0, 0),
     /** Existing items not in this list, offered when adding an item. */
     val suggestions: List<Item> = emptyList(),
     /** Every item, sorted by name, offered when creating a supermarket. */
