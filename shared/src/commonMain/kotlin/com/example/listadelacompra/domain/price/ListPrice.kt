@@ -91,3 +91,27 @@ fun pendingTotal(shoppingItems: List<ShoppingItem>, items: List<Item>): ListTota
     }
     return ListTotal(total, priced, unpriced)
 }
+
+/** What an item costs in the supermarket [supermarketId], called [supermarketName]. */
+data class SupermarketItemPrice(
+    val supermarketId: Long,
+    val supermarketName: String,
+    val price: ItemPrice
+)
+
+/**
+ * An item's [prices] (by supermarket id) in the order they are shown: those of the [preferred]
+ * supermarkets first (the ones the user is filtering by), then the cheapest pack first, and by
+ * supermarket name on a tie. Prices of supermarkets missing from [supermarketNames] are left out.
+ */
+fun orderedPrices(
+    prices: Map<Long, ItemPrice>,
+    supermarketNames: Map<Long, String>,
+    preferred: Set<Long> = emptySet()
+): List<SupermarketItemPrice> =
+    prices.mapNotNull { (id, price) -> supermarketNames[id]?.let { SupermarketItemPrice(id, it, price) } }
+        .sortedWith(
+            compareBy<SupermarketItemPrice> { it.supermarketId !in preferred }
+                .thenBy { it.price.amount }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.supermarketName }
+        )

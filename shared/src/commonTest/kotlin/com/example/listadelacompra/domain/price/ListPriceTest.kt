@@ -112,4 +112,22 @@ class ListPriceTest {
         assertEquals(2, total.pricedCount)
         assertEquals(1, total.unpricedCount)
     }
+
+    @Test
+    fun `prices are shown cheapest pack first, then by supermarket name`() {
+        val names = mapOf(1L to "Mercadona", 2L to "Dia", 3L to "Lidl")
+        val prices = mapOf(1L to price(7.60, 225.0), 2L to price(7.80, 250.0), 3L to price(7.60, 225.0))
+
+        assertEquals(listOf("Lidl", "Mercadona", "Dia"), orderedPrices(prices, names).map { it.supermarketName })
+    }
+
+    @Test
+    fun `the filtered supermarkets come first and unknown supermarkets are left out`() {
+        val names = mapOf(1L to "Mercadona", 2L to "Dia")
+        val prices = mapOf(1L to price(1.0), 2L to price(3.0), 9L to price(0.5))
+
+        val ordered = orderedPrices(prices, names, preferred = setOf(2L))
+
+        assertEquals(listOf(2L, 1L), ordered.map { it.supermarketId })
+    }
 }

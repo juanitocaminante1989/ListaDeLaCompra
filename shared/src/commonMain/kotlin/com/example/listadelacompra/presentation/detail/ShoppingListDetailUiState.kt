@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.price.ListTotal
+import com.example.listadelacompra.domain.price.SupermarketItemPrice
 import com.example.listadelacompra.presentation.common.CategoryFilter
 import com.example.listadelacompra.presentation.common.SortOrder
 import com.example.listadelacompra.presentation.common.SupermarketFilter
@@ -50,6 +51,11 @@ data class ShoppingListDetailUiState(
     val hasWithoutSupermarket: Boolean = false,
     /** Names of the supermarkets of each item of the list, by item id, sorted; missing if it has none. */
     val supermarketNames: Map<Long, List<String>> = emptyMap(),
+    /**
+     * Prices of each item of the list in its supermarkets, by item id, in the order shown: those of
+     * the filtered supermarkets first, then the cheapest; missing if it has none.
+     */
+    val prices: Map<Long, List<SupermarketItemPrice>> = emptyMap(),
     /** List of supermarkets ordered by name. */
     val supermarkets: List<Supermarket> = emptyList(),
     /** Whether the filter chips are shown; they start hidden to keep the screen light. */

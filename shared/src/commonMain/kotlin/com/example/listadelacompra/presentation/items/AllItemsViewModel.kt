@@ -6,6 +6,8 @@ import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.model.Supermarket
+import com.example.listadelacompra.domain.price.SupermarketItemPrice
+import com.example.listadelacompra.domain.price.orderedPrices
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.item.CreateItemUseCase
 import com.example.listadelacompra.domain.usecase.item.DeleteItemUseCase
@@ -35,7 +37,9 @@ data class ItemEntry(
     val listNames: List<String>,
     val categoryName: String?,
     /** Names of the supermarkets the item is in, sorted (the DAO returns them by name). */
-    val supermarketNames: List<String> = emptyList()
+    val supermarketNames: List<String> = emptyList(),
+    /** Its prices in its supermarkets, those of the filtered supermarkets first, then the cheapest. */
+    val prices: List<SupermarketItemPrice> = emptyList()
 )
 
 /** Which items the items screen shows, by the lists they are in. */
@@ -150,6 +154,8 @@ class AllItemsViewModel(
         val selectedCategories = options.availableCategories(requestedCategories)
         val selectedSupermarkets = options.availableSupermarkets(requestedSupermarkets)
 
+        val supermarketNamesById = supermarkets.associate { it.id to it.name }
+        val preferredSupermarkets = selectedSupermarkets.filterIsInstance<SupermarketFilter.Of>().mapTo(HashSet()) { it.supermarketId }
         val comparator = order.comparator<ItemEntry>({ it.item.name }, { it.item.createdAt }, { it.item.id })
         val entries = items
             .filter {
@@ -166,7 +172,8 @@ class AllItemsViewModel(
                     item = item,
                     listNames = item.listIds.mapNotNull(listNames::get).sortedWith(String.CASE_INSENSITIVE_ORDER),
                     categoryName = item.categoryId?.let(categoryNames::get),
-                    supermarketNames = supermarkets.filter { it.id in item.supermarketIds }.map { it.name }
+                    supermarketNames = supermarkets.filter { it.id in item.supermarketIds }.map { it.name },
+                    prices = orderedPrices(item.supermarketPrices, supermarketNamesById, preferredSupermarkets)
                 )
             }
             .sortedWith(comparator)

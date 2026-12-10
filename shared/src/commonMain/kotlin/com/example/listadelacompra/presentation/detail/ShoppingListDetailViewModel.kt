@@ -3,9 +3,12 @@ package com.example.listadelacompra.presentation.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.ViewMode
+import com.example.listadelacompra.domain.price.SupermarketItemPrice
+import com.example.listadelacompra.domain.price.orderedPrices
 import com.example.listadelacompra.domain.price.pendingTotal
 import com.example.listadelacompra.domain.usecase.category.CreateCategoryUseCase
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -203,6 +206,7 @@ class ShoppingListDetailViewModel(
             notificationsEnabled = muted != null,
             mutedItemIds = muted.orEmpty(),
             pendingTotal = pendingTotal(state.pendingItems, items),
+            prices = listPrices(listId, items, state),
             suggestions = items.filter { listId !in it.listIds },
             catalogItems = items.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
             filtersVisible = visible,
@@ -317,6 +321,20 @@ class ShoppingListDetailViewModel(
      * bought, whatever the search and filters show.
      */
     suspend fun pendingShareLink(listName: String): String = shareList(listName, uiState.value.pendingItems)
+}
+
+/** The prices of each item of the list [listId] (by id) in the order shown; items without price are left out. */
+private fun listPrices(
+    listId: Long,
+    items: List<Item>,
+    state: ShoppingListDetailUiState
+): Map<Long, List<SupermarketItemPrice>> {
+    val names = state.supermarkets.associate { it.id to it.name }
+    val preferred = state.supermarketFilter.filterIsInstance<SupermarketFilter.Of>().mapTo(HashSet()) { it.supermarketId }
+    return items
+        .filter { listId in it.listIds && it.supermarketPrices.isNotEmpty() }
+        .associate { it.id to orderedPrices(it.supermarketPrices, names, preferred) }
+        .filterValues { it.isNotEmpty() }
 }
 
 /** Ids of the supermarkets each item is in; items in no supermarket are left out. */

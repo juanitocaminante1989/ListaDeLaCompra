@@ -59,6 +59,10 @@ añadir, quitar o marcar elementos y al cambiar un precio.
 - Coste en la lista (`costOf`): unidades o paquetes → precio × cantidad; gramos o kg → precio por
   kilo de los precios usados × cantidad, o un paquete si no tienen tamaño.
 - Los elementos sin ningún precio no suman; se cuentan aparte y la barra dice cuántos son.
+- Precios en cada fila (detalle de lista y pantalla Elementos, `orderedPrices`): se ve el
+  primero y un botón despliega el resto con tamaño y €/kg. Orden: los del súper filtrado primero,
+  luego el paquete más barato, y por nombre del súper si empatan. Es el precio del paquete, sin
+  multiplicar por la cantidad, así que no tiene por qué coincidir con lo que el elemento suma al total.
 
 ## Lista destacada / fijada
 `SetPinnedListIdUseCase` / `GetPinnedListIdUseCase`: el usuario puede **fijar** una lista. En la

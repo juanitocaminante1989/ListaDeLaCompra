@@ -71,6 +71,7 @@ import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ViewMode
 import com.example.listadelacompra.domain.price.ListTotal
+import com.example.listadelacompra.domain.price.SupermarketItemPrice
 import com.example.listadelacompra.presentation.itemdetail.formatEuros
 import com.example.listadelacompra.presentation.common.BackButton
 import com.example.listadelacompra.presentation.common.CardShape
@@ -204,7 +205,8 @@ fun ShoppingListDetailScreen(
                             ?: stringResource(Res.string.category_none)
                         ItemRow(
                             item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick,
-                            Modifier.animateItem(), notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified
+                            Modifier.animateItem(), notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified,
+                            prices = uiState.prices[item.id].orEmpty()
                         ) {
                             dialogState = it
                         }
@@ -222,7 +224,8 @@ fun ShoppingListDetailScreen(
                             ?: stringResource(Res.string.category_none)
                         ItemRow(
                             item, viewModel::toggleChecked, categoryName, uiState.supermarketNames[item.id], onItemClick,
-                            Modifier.animateItem(), notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified
+                            Modifier.animateItem(), notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified,
+                            prices = uiState.prices[item.id].orEmpty()
                         ) {
                             dialogState = it
                         }
@@ -249,7 +252,8 @@ fun ShoppingListDetailScreen(
                                 ItemRow(
                                     item, viewModel::toggleChecked, null, uiState.supermarketNames[item.id],
                                     onItemClick, Modifier.animateItem(),
-                                    notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified
+                                    notified = uiState.notifiedOf(item.id), onNotifiedChange = viewModel::setNotified,
+                                    prices = uiState.prices[item.id].orEmpty()
                                 ) {
                                     dialogState = it
                                 }
@@ -767,6 +771,7 @@ private fun ItemRow(
     modifier: Modifier = Modifier,
     notified: Boolean? = null,
     onNotifiedChange: (itemId: Long, notified: Boolean) -> Unit = { _, _ -> },
+    prices: List<SupermarketItemPrice> = emptyList(),
     setDialog: (ItemDialogState) -> Unit
 ) {
     ShoppingItemRow(
@@ -780,6 +785,7 @@ private fun ItemRow(
         modifier = modifier,
         categoryName = categoryName,
         supermarketNames = supermarketNames.orEmpty(),
+        prices = prices,
         notified = notified,
         onNotifiedChange = { onNotifiedChange(item.id, it) }
     )

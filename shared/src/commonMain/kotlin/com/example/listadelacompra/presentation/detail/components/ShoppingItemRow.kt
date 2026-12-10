@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.detail.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
@@ -23,6 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.listadelacompra.resources.*
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.price.SupermarketItemPrice
+import com.example.listadelacompra.presentation.common.ItemPrices
 import com.example.listadelacompra.presentation.common.ListRow
 import com.example.listadelacompra.presentation.common.RowOptionsMenu
 import com.example.listadelacompra.presentation.common.Tag
@@ -32,7 +35,7 @@ import com.example.listadelacompra.presentation.common.Tag
  * pass the [shape] matching the row's position and [showDivider] for every row but the first.
  * [categoryName], when given, is shown after the quantity (the flat view, where no group header
  * names it). [supermarketNames] show as tags underneath, so the list tells where each item can be
- * bought. Tapping the row calls [onClick]; the options button offers [onEditClick] and [onRemoveClick],
+ * bought, and its [prices] (the first, unfolding the rest) under them. Tapping the row calls [onClick]; the options button offers [onEditClick] and [onRemoveClick],
  * and, when [notified] isn't null, turning the item's notifications on or off ([onNotifiedChange]).
  */
 @Composable
@@ -47,6 +50,7 @@ fun ShoppingItemRow(
     modifier: Modifier = Modifier,
     categoryName: String? = null,
     supermarketNames: List<String> = emptyList(),
+    prices: List<SupermarketItemPrice> = emptyList(),
     notified: Boolean? = null,
     onNotifiedChange: (Boolean) -> Unit = {}
 ) {
@@ -67,6 +71,11 @@ fun ShoppingItemRow(
                     Tag(name, Icons.Outlined.Storefront, colors.tertiaryContainer, colors.onTertiaryContainer)
                 }
             }
+        } else {
+            null
+        },
+        below = if (prices.isNotEmpty()) {
+            { ItemPrices(prices, modifier = Modifier.padding(top = 4.dp)) }
         } else {
             null
         },

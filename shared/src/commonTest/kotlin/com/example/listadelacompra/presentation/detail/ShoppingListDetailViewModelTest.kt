@@ -211,4 +211,19 @@ class ShoppingListDetailViewModelTest {
         viewModel.removeItem(milk)
         assertEquals(0, viewModel.uiState.value.pendingTotal.pricedCount)
     }
+
+    @Test
+    fun `each item of the list shows its prices cheapest first`() = runTest {
+        val day = LocalDate(2026, 12, 10)
+        supermarkets.createSupermarket("Mercadona", emptySet())
+        supermarkets.createSupermarket("Lidl", emptySet())
+        items.updateItem(apple, "Manzana", ItemUnit.UNITS, 1, setOf(LIST), setOf(1, 2))
+        items.setItemPrice(apple, 1, ItemPrice(2.10, 1000.0, day))
+        items.setItemPrice(apple, 2, ItemPrice(1.90, 1000.0, day))
+        val viewModel = viewModel()
+
+        val prices = viewModel.uiState.value.prices
+        assertEquals(listOf("Lidl", "Mercadona"), prices.getValue(apple).map { it.supermarketName })
+        assertEquals(setOf(apple), prices.keys)
+    }
 }
