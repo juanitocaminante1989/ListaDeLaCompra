@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.presentation.common.ItemPrices
 import com.example.listadelacompra.presentation.common.Tag
 import com.example.listadelacompra.presentation.detail.components.labelRes
 import com.example.listadelacompra.presentation.items.ItemEntry
@@ -43,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 private val ButtonShape = RoundedCornerShape(12.dp)
 
 /**
- * An item of the items screen as a tile: its name, unit and lists. The corner button adds it to a
+ * An item of the items screen as a tile: its name, its prices (the first, unfolding the rest), unit and lists. The corner button adds it to a
  * list; an item already in one shows an "in a list" label there instead. Tapping the tile edits it; ⋮ also offers to delete it.
  */
 @Composable
@@ -81,6 +82,7 @@ fun ItemTile(
                 )
                 TileMenu(onEditClick = onClick, onDeleteClick = onDeleteClick)
             }
+            ItemPrices(entry.prices, modifier = Modifier.padding(top = 4.dp, end = 10.dp))
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 10.dp, end = 6.dp)) {
                 Text(
                     text = listOf(stringResource(item.unit.labelRes()))

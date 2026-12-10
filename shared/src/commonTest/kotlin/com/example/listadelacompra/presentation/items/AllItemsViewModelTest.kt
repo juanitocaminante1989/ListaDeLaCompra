@@ -1,6 +1,7 @@
 package com.example.listadelacompra.presentation.items
 
 import com.example.listadelacompra.domain.model.Category
+import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.ShoppingList
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
 import com.example.listadelacompra.domain.usecase.fakes.InMemoryReminderSettings
@@ -24,6 +25,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -154,5 +156,24 @@ class AllItemsViewModelTest {
         assertEquals(listOf("arroz", "Manzana", "Pan"), viewModel.names)
         viewModel.onSortChange(NameDateSort.NEWEST_FIRST)
         assertEquals(listOf("arroz", "Pan", "Manzana"), viewModel.names)
+    }
+
+    @Test
+    fun `each item shows its prices cheapest first, and the filtered supermarket first`() = runTest {
+        val day = LocalDate(2026, 12, 10)
+        supermarkets.createSupermarket("Mercadona", emptySet())
+        supermarkets.createSupermarket("Lidl", emptySet())
+        val berries = items.addItem("Arándanos", supermarketIds = setOf(1, 2))
+        items.setItemPrice(berries, 1, ItemPrice(7.60, 225.0, day))
+        items.setItemPrice(berries, 2, ItemPrice(5.45, 225.0, day))
+        items.addItem("Pan")
+        val viewModel = viewModel()
+
+        val prices = { name: String -> viewModel.uiState.value.entries.single { it.item.name == name }.prices }
+        assertEquals(listOf("Lidl", "Mercadona"), prices("Arándanos").map { it.supermarketName })
+        assertTrue(prices("Pan").isEmpty())
+
+        viewModel.toggleSupermarketFilter(SupermarketFilter.Of(1))
+        assertEquals(listOf("Mercadona", "Lidl"), prices("Arándanos").map { it.supermarketName })
     }
 }

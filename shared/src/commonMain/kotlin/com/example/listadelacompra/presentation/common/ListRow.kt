@@ -57,7 +57,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The row every collection screen uses (list items, items, categories, supermarkets and the items
  * of a supermarket): a [leading] slot (a check or a [RowIcon]), the [title], an optional [meta]
- * line, optional [tags] and an optional [trailing] slot, usually a [RowOptionsMenu].
+ * line, optional [tags], an optional [below] slot under them (like an item's prices) and an optional
+ * [trailing] slot, usually a [RowOptionsMenu].
  * Consecutive rows read as one card through [shape] and [showDivider], see [cardShape].
  * [done] greys out and strikes the title, for bought items.
  */
@@ -74,6 +75,7 @@ fun ListRow(
     done: Boolean = false,
     leading: @Composable () -> Unit,
     tags: (@Composable FlowRowScope.() -> Unit)? = null,
+    below: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
@@ -119,6 +121,7 @@ fun ListRow(
                             content = tags
                         )
                     }
+                    below?.invoke()
                 }
                 trailing?.invoke()
             }
