@@ -1,8 +1,11 @@
 package com.example.listadelacompra.presentation.lists
 
 import com.example.listadelacompra.domain.item.boughtItemIds
+import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ShoppingItem
 import com.example.listadelacompra.domain.model.ShoppingList
+import com.example.listadelacompra.domain.price.ListTotal
+import com.example.listadelacompra.domain.price.pendingTotal
 import com.example.listadelacompra.presentation.common.NameDateSort
 
 /** How many pending items the summary of a list shows at most. */
@@ -11,14 +14,16 @@ const val MAX_PENDING_PREVIEW = 5
 /**
  * A list together with how many of its items there are and how many are already bought.
  * [pendingItems] holds every item still to buy; the summary shows the first [MAX_PENDING_PREVIEW].
- * [isPinned] says whether the user pinned it to be always featured.
+ * [isPinned] says whether the user pinned it to be always featured. [pendingCost] is what the
+ * pending items are reckoned to cost.
  */
 data class ShoppingListEntry(
     val shoppingList: ShoppingList,
     val itemCount: Int,
     val checkedCount: Int,
     val pendingItems: List<ShoppingItem> = emptyList(),
-    val isPinned: Boolean = false
+    val isPinned: Boolean = false,
+    val pendingCost: ListTotal = ListTotal(0.0, 0, 0)
 ) {
     val pendingCount: Int get() = itemCount - checkedCount
 
@@ -33,12 +38,13 @@ data class ShoppingListEntry(
 /**
  * Each of [lists] with its items among [items] (every item of every list), [pinnedListId] marked
  * as pinned. Items are shared by the lists, so one bought in any list counts as bought in every
- * list it is in.
+ * list it is in. [catalog] (every item) gives the prices that [ShoppingListEntry.pendingCost] adds up.
  */
 fun shoppingListEntries(
     lists: List<ShoppingList>,
     items: List<ShoppingItem>,
-    pinnedListId: Long? = null
+    pinnedListId: Long? = null,
+    catalog: List<Item> = emptyList()
 ): List<ShoppingListEntry> {
     val itemsByList = items.groupBy { it.listId }
     val bought = items.boughtItemIds()
@@ -50,7 +56,8 @@ fun shoppingListEntries(
             itemCount = listItems.size,
             checkedCount = listItems.size - pending.size,
             pendingItems = pending,
-            isPinned = list.id == pinnedListId
+            isPinned = list.id == pinnedListId,
+            pendingCost = pendingTotal(pending, catalog)
         )
     }
 }

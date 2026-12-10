@@ -3,6 +3,7 @@ package com.example.listadelacompra.presentation.lists
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.usecase.item.GetAllShoppingItemsUseCase
+import com.example.listadelacompra.domain.usecase.item.GetItemsUseCase
 import com.example.listadelacompra.domain.usecase.list.CreateShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.DeleteShoppingListUseCase
 import com.example.listadelacompra.domain.usecase.list.GetPinnedListIdUseCase
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 class ShoppingListsViewModel(
     getShoppingLists: GetShoppingListsUseCase,
     getAllShoppingItems: GetAllShoppingItemsUseCase,
+    getItems: GetItemsUseCase,
     getPinnedListId: GetPinnedListIdUseCase,
     private val setPinnedListId: SetPinnedListIdUseCase,
     private val createShoppingList: CreateShoppingListUseCase,
@@ -38,11 +40,12 @@ class ShoppingListsViewModel(
     val uiState: StateFlow<ShoppingListsUiState> = combine(
         getShoppingLists(),
         getAllShoppingItems(),
+        getItems(),
         getPinnedListId(),
         sort
-    ) { lists, items, pinnedId, order ->
+    ) { lists, items, catalog, pinnedId, order ->
         val sorted = lists.sortedWith(order.comparator({ it.name }, { it.createdAt }, { it.id }))
-        ShoppingListsUiState(shoppingLists = shoppingListEntries(sorted, items, pinnedId), sort = order)
+        ShoppingListsUiState(shoppingLists = shoppingListEntries(sorted, items, pinnedId, catalog), sort = order)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShoppingListsUiState())
 
     fun onSortChange(sort: NameDateSort) {

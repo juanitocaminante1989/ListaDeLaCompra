@@ -40,8 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.price.ListTotal
 import com.example.listadelacompra.presentation.common.ProgressRing
 import com.example.listadelacompra.presentation.detail.components.quantityPluralsRes
+import com.example.listadelacompra.presentation.itemdetail.formatEuros
 import com.example.listadelacompra.presentation.lists.ShoppingListEntry
 import com.example.listadelacompra.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
@@ -114,6 +116,7 @@ fun FeaturedListTile(entry: ShoppingListEntry, actions: ListActions) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 14.dp, end = 12.dp)
             )
+            PendingCost(entry.pendingCost, color = colors.onPrimary.copy(alpha = 0.8f), modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -154,6 +157,7 @@ fun ListTile(entry: ShoppingListEntry, actions: ListActions, modifier: Modifier 
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
+                PendingCost(entry.pendingCost, color = colors.onSurfaceVariant)
             }
         }
     }
@@ -303,4 +307,27 @@ fun PendingItemLine(item: ShoppingItem) {
             color = colors.onSurfaceVariant
         )
     }
+}
+
+/**
+ * What the pending items of a list are reckoned to cost, and how many have no price and are left
+ * out; nothing while none has a price.
+ */
+@Composable
+private fun PendingCost(total: ListTotal, color: Color, modifier: Modifier = Modifier) {
+    if (total.pricedCount == 0) return
+    val separator = stringResource(Res.string.decimal_separator).first()
+    val amount = stringResource(Res.string.price_euros, formatEuros(total.total, separator))
+    Text(
+        text = if (total.unpricedCount > 0) {
+            stringResource(Res.string.list_pending_total_unpriced, amount, total.unpricedCount)
+        } else {
+            stringResource(Res.string.list_pending_total, amount)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+    )
 }
