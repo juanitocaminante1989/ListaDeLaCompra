@@ -196,11 +196,11 @@ class ShoppingListDetailViewModelTest {
 
         items.putInList(LIST, berries, quantity = 2)
         val withBerries = viewModel.uiState.value.pendingTotal
-        assertEquals((5.45 + 7.60) / 2 * 2, withBerries.total, 0.0001)
+        assertEquals((5.45 + 7.60 + 7.80) / 3, withBerries.total, 0.0001)
         assertEquals(1, withBerries.pricedCount)
 
         viewModel.toggleChecked(milk, false)
-        assertEquals((5.45 + 7.60) + 1.0, viewModel.uiState.value.pendingTotal.total, 0.0001)
+        assertEquals((5.45 + 7.60 + 7.80) / 3 + 1.0, viewModel.uiState.value.pendingTotal.total, 0.0001)
 
         viewModel.toggleChecked(berries, true)
         assertEquals(1.0, viewModel.uiState.value.pendingTotal.total, 0.0001)

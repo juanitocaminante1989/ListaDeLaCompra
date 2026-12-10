@@ -52,17 +52,14 @@ La barra inferior del detalle de lista muestra lo que se estima que cuesta lo **
 (`pendingTotal`: todos los no comprados, **sin** búsqueda ni filtros). Se recalcula solo al
 añadir, quitar o marcar elementos y al cambiar un precio.
 - Precio de un elemento (`estimatedPrice`), con sus precios en sus supermercados
-  (`Item.supermarketPrices`): si algún tamaño se repite, la media de los precios de ese tamaño; si
-  no se repite ninguno, la media de todos. Tamaños a ±2 % cuentan como el mismo (EasyCompra redondea
-  los gramos); los precios sin tamaño son un tamaño más. Si se repiten varios, gana el que más se
-  repite y, si empatan, el más pequeño (un tamaño conocido gana a "sin tamaño").
-- Coste en la lista (`costOf`): unidades o paquetes → precio × cantidad; gramos o kg → precio por
-  kilo de los precios usados × cantidad, o un paquete si no tienen tamaño.
+  (`Item.supermarketPrices`): la media simple de todos, sea cual sea su tamaño.
+- El total es la suma de esas medias: **no** se multiplica por la cantidad ni depende de la unidad
+  (3 kg y 1 kg del mismo elemento suman lo mismo).
 - Los elementos sin ningún precio no suman; se cuentan aparte y la barra dice cuántos son.
 - Precios en cada fila (detalle de lista y pantalla Elementos, `orderedPrices`): se ve el
   primero y un botón despliega el resto con tamaño y €/kg. Orden: los del súper filtrado primero,
   luego el paquete más barato, y por nombre del súper si empatan. Es el precio del paquete, sin
-  multiplicar por la cantidad, así que no tiene por qué coincidir con lo que el elemento suma al total.
+  multiplicar por la cantidad, así que no tiene por qué coincidir con lo que el elemento suma al total (la media de sus precios).
 
 ## Lista destacada / fijada
 `SetPinnedListIdUseCase` / `GetPinnedListIdUseCase`: el usuario puede **fijar** una lista. En la

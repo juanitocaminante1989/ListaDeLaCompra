@@ -119,7 +119,7 @@ class ShoppingListsUiStateTest {
 
         val cost = shoppingListEntries(lists, items, catalog = catalog).single().pendingCost
 
-        assertEquals(3.0, cost.total)
+        assertEquals(1.5, cost.total)
         assertEquals(1, cost.pricedCount)
         assertEquals(1, cost.unpricedCount)
     }
