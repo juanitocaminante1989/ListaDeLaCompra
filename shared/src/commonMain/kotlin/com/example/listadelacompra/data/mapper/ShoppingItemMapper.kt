@@ -6,6 +6,7 @@ import com.example.listadelacompra.domain.model.Item
 import com.example.listadelacompra.domain.model.ItemPrice
 import com.example.listadelacompra.domain.model.NutritionProduct
 import com.example.listadelacompra.domain.model.ShoppingItem
+import com.example.listadelacompra.domain.model.StoreLink
 
 /** The item as it is in its list, from a query row. */
 fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
@@ -21,13 +22,14 @@ fun ShoppingItemRow.toDomain(): ShoppingItem = ShoppingItem(
 
 /**
  * The item this row stands for, with the lists and supermarkets it is in, and its Open Food Facts
- * product and price in each of those supermarkets.
+ * product, price and EasyCompra link in each of those supermarkets.
  */
 fun ItemEntity.toDomain(
     listIds: Set<Long>,
     supermarketIds: Set<Long> = emptySet(),
     supermarketNutrition: Map<Long, NutritionProduct> = emptyMap(),
-    supermarketPrices: Map<Long, ItemPrice> = emptyMap()
+    supermarketPrices: Map<Long, ItemPrice> = emptyMap(),
+    supermarketStoreLinks: Map<Long, StoreLink> = emptyMap()
 ): Item = Item(
     id = id,
     name = name,
@@ -38,5 +40,6 @@ fun ItemEntity.toDomain(
     createdAt = createdAt,
     nutrition = nutrition?.toDomain(),
     supermarketNutrition = supermarketNutrition,
-    supermarketPrices = supermarketPrices
+    supermarketPrices = supermarketPrices,
+    supermarketStoreLinks = supermarketStoreLinks
 )
