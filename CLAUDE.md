@@ -1,7 +1,7 @@
 # Lista de la Compra
 
 App Kotlin Multiplatform (Android e iOS). Arquitectura: `ARCHITECTURE.md`. Documentación: `docs/`.
-Hay una skill por sección en `.claude/skills/` (incluida `base-de-datos` para el esquema Room).
+Hay una skill por sección en `.claude/skills/` (incluida `base-de-datos` para el esquema Room y `registros-y-reposicion` para Registros de compra y Por reponer).
 
 ## Revisión de peticiones
 
