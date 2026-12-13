@@ -22,10 +22,11 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 | Casos de uso | `S/domain/usecase/recipe/` — `GetRecipes`, `SaveRecipe`, `CreateRecipeList`, `SetRecipeList`, `DeleteRecipe`, `Get/SetReferenceListId` |
 | Pestaña Recetas | `S/presentation/recipes/RecipesScreen.kt` (`RecipesTab`), `RecipesViewModel.kt` (`RecipeEntry`, `RecipeFilter`, `featuredMeal`) |
 | Detalle | `S/presentation/recipedetail/RecipeDetailScreen.kt`, `RecipeDetailViewModel.kt`, `CookingSteps.kt`, `components/AddToListSheet.kt`, `IngredientSheet.kt`, `PlanRecipeSheet.kt`, `RecipeNutritionCard.kt` |
-| Editor | `S/presentation/recipeeditor/RecipeEditorScreen.kt`, `RecipeEditorViewModel.kt` (`IngredientDraft`) |
+| Editor | `S/presentation/recipeeditor/RecipeEditorScreen.kt`, `RecipeEditorViewModel.kt` (`IngredientDraft`; `draft` opcional del asistente) |
+| Asistente con IA | Modelo `S/domain/model/RecipeDraft.kt` (`RecipeDraft`, `DraftIngredient`, `RecipeGap`); reglas `S/domain/recipe/RecipeDrafts.kt` (`cleaned`, `linkedTo`, `gaps`, `textWithAnswers`); interfaces `S/domain/recipe/RecipeInterpreter.kt`, `RecipeModelStore.kt`; casos de uso `InterpretRecipeText`, `GetRecipeModelState`, `DownloadRecipeModel`, `CancelRecipeModelDownload`, `DeleteRecipeModel`; datos `S/data/ai/` (`LlamaRecipeInterpreter`, `RecipePrompt` + `parseRecipeDraft`, `DownloadedRecipeModelStore`, `RecipeModelFile`, `ModelDirectory`); DI `S/di/AiModule.kt`; UI `S/presentation/recipeassistant/` (`RecipeAssistantScreen`, `RecipeAssistantViewModel`, `RecipeDraftArg`) |
 | UI común | `S/presentation/common/RecipeUi.kt`, `Charts.kt` (`BarChart`, `PieChart`), `ServingsStepper.kt`, `QuantityFormat.kt` (`formatQuantity`, `quantityText`) |
 | Voz | `S/presentation/common/TextReader.kt` (expect) — ver skills `android` / `ios` |
-| Tests | `shared/src/commonTest/.../domain/recipe/RecipeNeedsTest.kt`, `.../domain/recipe/RecipeNutritionTest.kt`, `.../domain/usecase/SaveRecipeUseCaseTest.kt`, `.../presentation/recipedetail/CookingStepsTest.kt`, `.../presentation/recipedetail/NutrientBreakdownTest.kt`, `.../presentation/recipes/FeaturedMealTest.kt` |
+| Tests | `shared/src/commonTest/.../domain/recipe/RecipeNeedsTest.kt`, `.../domain/recipe/RecipeNutritionTest.kt`, `.../domain/usecase/SaveRecipeUseCaseTest.kt`, `.../presentation/recipedetail/CookingStepsTest.kt`, `.../presentation/recipedetail/NutrientBreakdownTest.kt`, `.../presentation/recipes/FeaturedMealTest.kt`, `.../domain/recipe/RecipeDraftsTest.kt`, `.../domain/usecase/InterpretRecipeTextUseCaseTest.kt`, `.../data/ai/RecipePromptTest.kt`, `.../data/ai/DownloadedRecipeModelStoreTest.kt`, `.../presentation/recipeassistant/RecipeAssistantViewModelTest.kt`, `RecipeDraftArgTest.kt` (fakes `FakeRecipeInterpreter`, `FakeRecipeModelStore`) |
 
 ## Qué lista usa cada receta (importante)
 
@@ -92,9 +93,38 @@ Botón de compartir en la cabecera del detalle: abre `ShareFormatSheet`.
 detecta qué ingredientes menciona cada paso (sin acentos, mayúsculas ni plural simple). El modo
 cocina lee cada paso con `rememberTextReader()`.
 
+## Receta con IA (asistente)
+
+Botón ✨ en la cabecera de la pestaña Recetas → `Screen.RecipeAssistant`. El usuario escribe la
+receta en texto libre y un modelo de lenguaje **que se ejecuta en el móvil** (Llamatik/llama.cpp,
+Qwen2.5 1.5B Instruct Q4_K_M, ~1,1 GB) la convierte en un `RecipeDraft`. **No guarda nada**: el
+borrador abre el editor (`Screen.RecipeEditor(draft = …)`, JSON de `encodeRecipeDraft`; el
+asistente sale de la pila) y se guarda con las reglas de siempre (`SaveRecipeUseCase`, lista propia…).
+
+- **Modelo**: no viene con la app. La primera vez la pantalla ofrece descargarlo (`RecipeModelStore`);
+  la descarga sigue mientras la app esté abierta, va a un `.part` y solo pasa a ser el modelo si
+  tiene **exactamente** `RecipeModelFile.sizeBytes`. Se puede borrar desde la pantalla
+  (`DeleteRecipeModelUseCase` descarga antes el modelo de memoria).
+- **Salida**: `generateJsonWithContext` con `RecipePrompt.SCHEMA` (llama.cpp lo convierte en
+  gramática). El prompt pide `null` para lo que el texto no dice (no inventar), responder en el
+  idioma del texto y pasar todo a las 4 unidades (l→kg, ml/cucharadas/tazas→g, «al gusto»→1 ud).
+  `parseRecipeDraft` convierte decimales: kilos con decimales → gramos; unidades/paquetes → hacia arriba.
+- **Limpieza y catálogo** (`InterpretRecipeTextUseCase`): `cleaned()` (personas 1–99, minutos
+  1–9999, cantidades > 0, sin ingredientes repetidos) y `linkedTo(items)`: cada ingrediente se enlaza
+  al elemento del catálogo **del mismo nombre ignorando mayúsculas, acentos y plural «s»/«es»**
+  (toma su nombre y, si no traía unidad, su unidad), para que guardar no cree duplicados.
+- **Preguntas** (`gaps`, en este orden): nombre, ingredientes, cantidades (nombra los que no la
+  tienen), personas, minutos, pasos. Las respuestas, en palabras del usuario, se añaden al texto
+  (`textWithAnswers`, «Additional information») y el modelo **vuelve a leerlo todo**. Lo que se deja
+  en blanco no se vuelve a preguntar. Sin huecos (o con «Revisar en el editor») se abre el editor.
+- **Editor con borrador**: personas sin dato → 2; ingrediente sin cantidad → 1; sin unidad → unidades.
+- Requisitos: Android `minSdk 26` e iOS 16.6 (Llamatik). La descarga en iOS se corta si la app pasa
+  a segundo plano un rato (no usa sesión de fondo).
+
 ## Verificar
 
 ```bash
 ./gradlew :shared:testAndroidHostTest --tests "*Recipe*" --tests "*CookingSteps*" --tests "*FeaturedMeal*"
+./gradlew :shared:testAndroidHostTest --tests "*KoinGraph*"
 ./gradlew :app:assembleDebug
 ```

@@ -8,7 +8,7 @@ Cómo pasar de un `git clone` a la app funcionando y los tests en verde.
 |--------------------|------------------------------------------------------------------------------------------|
 | **Android Studio** | Una versión reciente que soporte AGP 9.4 y Kotlin 2.4. Instala el plugin **Kotlin Multiplatform**. |
 | **JDK**            | El daemon de Gradle pide **JDK 25** (`gradle/gradle-daemon-jvm.properties`). El plugin *foojay* (`settings.gradle.kts`) lo **descarga solo** si no lo tienes. El bytecode generado es Java 11. |
-| **Android SDK**    | `compileSdk 37` / `targetSdk 37` / `minSdk 24`. Android Studio lo ofrece al sincronizar. |
+| **Android SDK**    | `compileSdk 37` / `targetSdk 37` / `minSdk 26` (lo exige Llamatik, el modelo de recetas en el móvil). Android Studio lo ofrece al sincronizar. |
 | **Xcode** (solo para iOS) | Necesita un Mac. En Linux/Windows el código de iOS solo se *compila* (ver más abajo). |
 | **Git**            | —                                                                                        |
 
@@ -20,7 +20,7 @@ No hay que instalar Gradle: usa siempre el wrapper (`./gradlew`, Gradle 9.6.0).
 2. Android Studio crea `local.properties` con `sdk.dir=...` (está en `.gitignore`; si compilas
    desde terminal sin IDE, créalo a mano con la ruta de tu SDK).
 3. Espera a la sincronización de Gradle (la primera vez descarga dependencias y quizá el JDK 25).
-4. Ejecuta la configuración **`app`** en un emulador o dispositivo (API 24+).
+4. Ejecuta la configuración **`app`** en un emulador o dispositivo (API 26+).
 
 Desde terminal:
 

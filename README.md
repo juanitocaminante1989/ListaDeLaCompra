@@ -43,7 +43,7 @@ Funciones principales:
 | Fechas             | kotlinx-datetime + `kotlin.time.Clock` inyectado                         |
 | Serialización      | kotlinx-serialization (JSON de copias de seguridad)                      |
 | Segundo plano      | WorkManager (solo Android)                                               |
-| Build              | Gradle 9.6 (wrapper), AGP 9.4, JDK 25 para el daemon, `minSdk 24`, `compileSdk 37` |
+| Build              | Gradle 9.6 (wrapper), AGP 9.4, JDK 25 para el daemon, `minSdk 26`, `compileSdk 37` |
 
 ## Estructura del repositorio
 

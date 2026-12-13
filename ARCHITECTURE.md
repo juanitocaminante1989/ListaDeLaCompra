@@ -45,6 +45,14 @@ presentation  ──►  domain  ◄──  data
   abrir el detalle de un elemento o de una receta se refresca, desde EasyCompra, lo que el usuario
   enlazó a un producto de EasyCompra (`RefreshStoreProductsUseCase`; catálogos en caché en memoria,
   el índice como mucho una vez por hora).
+- **IA en el móvil → `data/ai`**: el asistente de recetas lee un texto libre con un modelo de
+  lenguaje que se ejecuta **en el teléfono** (Llamatik, llama.cpp en `commonMain`;
+  `LlamaRecipeInterpreter`), así que el texto no sale del móvil y no hay claves. El modelo
+  (Qwen2.5 1.5B Instruct Q4_K_M, unos 1,1 GB) no va en la app: se descarga una vez a petición del
+  usuario (`DownloadedRecipeModelStore`, con su propio `HttpClient` sin logging, en `di/AiModule`)
+  a la carpeta `ModelDirectory` que da cada `platformModule`, fuera de las copias de seguridad.
+  El dominio solo ve `RecipeInterpreter` y `RecipeModelStore`. Es la única parte que necesita
+  conexión para empezar (la descarga); después funciona sin red.
 
 ## Casos de uso "pasarela"
 

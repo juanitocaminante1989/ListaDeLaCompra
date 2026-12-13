@@ -16,7 +16,7 @@ nativas. La UI (Compose Multiplatform) es la misma que en iOS.
 | Manifest / recursos | `app/src/main/AndroidManifest.xml`, `app/src/main/res/` (temas `values`/`values-night`, iconos, `xml/backup_rules.xml`, `data_extraction_rules.xml`) |
 | Build de la app | `app/build.gradle.kts` (`applicationId = com.example.listadelacompra`, R8 desactivado, sin firma de release) |
 | Código Android compartido | `shared/src/androidMain/kotlin/com/example/listadelacompra/` |
-| Koin de plataforma | `.../di/PlatformModule.android.kt` (Room builder con `getDatabasePath`, DataStore, `AndroidAppLocaleStore`, `WorkManagerReminderScheduler`, `ReminderNotifier`) |
+| Koin de plataforma | `.../di/PlatformModule.android.kt` (Room builder con `getDatabasePath`, DataStore, `AndroidAppLocaleStore`, `WorkManagerReminderScheduler`, `ReminderNotifier`, `ModelDirectory` del modelo de recetas en `noBackupFilesDir/models`). `minSdk 26` por Llamatik; su AAR trae librerías nativas de llama.cpp para las cuatro ABIs (~50-60 MB cada una) |
 | Recordatorios | `.../data/reminder/WorkManagerReminderScheduler.kt`, `ReminderWorker.kt`, `.../presentation/notification/ReminderNotifier.kt` |
 | `actual` de UI | `.../presentation/common/FilePickers.android.kt` (SAF `CreateDocument`/`OpenDocument`), `NotificationPermission.android.kt` (`POST_NOTIFICATIONS`, Android 13+), `TextReader.android.kt` (`TextToSpeech`), `TextSharer.android.kt` (chooser de `ACTION_SEND` en `text/plain`) |
 | Otros `actual` | `.../data/local/TemporaryFiles.android.kt`, `AndroidAppLocaleStore.kt` |
