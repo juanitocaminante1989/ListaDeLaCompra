@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingBasket
@@ -26,9 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.resources.*
 
-/** Side menu: the app's name, the items to restock, the purchase records and the settings. */
+/** Side menu: the app's name, the items to restock, the purchase records, the label scanner and the settings. */
 @Composable
-fun AppDrawerContent(onRestockClick: () -> Unit, onPurchaseRecordsClick: () -> Unit, onSettingsClick: () -> Unit) {
+fun AppDrawerContent(
+    onRestockClick: () -> Unit,
+    onPurchaseRecordsClick: () -> Unit,
+    onLabelScanClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
     ModalDrawerSheet(
         drawerContainerColor = colors.surfaceContainerLow,
@@ -66,6 +72,13 @@ fun AppDrawerContent(onRestockClick: () -> Unit, onPurchaseRecordsClick: () -> U
             icon = { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = null) },
             selected = false,
             onClick = onPurchaseRecordsClick,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+        NavigationDrawerItem(
+            label = { Text(stringResource(Res.string.label_scan_title), style = MaterialTheme.typography.labelLarge) },
+            icon = { Icon(Icons.Outlined.DocumentScanner, contentDescription = null) },
+            selected = false,
+            onClick = onLabelScanClick,
             modifier = Modifier.padding(horizontal = 12.dp)
         )
         NavigationDrawerItem(

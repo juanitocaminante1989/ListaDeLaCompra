@@ -7,6 +7,13 @@
     <!-- Nutrition facts, searched in Open Food Facts when the user asks for them. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Photos of labels are taken by the camera app, so the app itself asks for no camera permission. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- Text-to-speech engines, to read a recipe's preparation aloud. -->
     <queries>
         <intent>
@@ -49,6 +56,17 @@
                     android:scheme="listadelacompra" />
             </intent-filter>
         </activity>
+
+        <!-- Gives the camera app the file where the photo of a label is saved. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

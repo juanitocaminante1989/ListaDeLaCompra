@@ -13,6 +13,7 @@ room = "2.8.5"
 sqlite = "2.6.2"
 datastore = "1.2.1"
 work = "2.10.1"
+mlkitTextRecognition = "16.0.1"
 koinBom = "4.2.2"
 kotlinxCoroutines = "1.11.0"
 kotlinxDatetime = "0.8.0"
@@ -46,6 +47,8 @@ androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.r
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 # Background work (Android only)
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+# Text recognition on the device (Android only)
+mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitTextRecognition" }
 # DI
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koinBom" }
 koin-core = { module = "io.insert-koin:koin-core" }

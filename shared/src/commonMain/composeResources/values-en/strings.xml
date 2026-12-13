@@ -655,4 +655,20 @@
     <string name="restock_overdue">Overdue</string>
     <string name="restock_bought">Bought</string>
     <string name="restock_pending_in">Already in %1$s</string>
+    <string name="label_scan_title">Scan label</string>
+    <string name="label_scan_subtitle">Read a product\'s origin and lot with the camera</string>
+    <string name="label_scan_button">Take a photo of the label</string>
+    <string name="label_scan_no_text">No text could be read. Try with more light and the label held straight.</string>
+    <string name="label_scan_text">Text read (you can correct it)</string>
+    <string name="label_scan_not_found">Not found</string>
+    <string name="label_scan_health_mark">Health mark</string>
+    <string name="label_scan_province">Province of processing</string>
+    <string name="label_scan_born">Born in</string>
+    <string name="label_scan_raised">Raised in</string>
+    <string name="label_scan_slaughtered">Slaughtered in</string>
+    <string name="label_scan_origin">Origin</string>
+    <string name="label_scan_lot">Lot</string>
+    <string name="label_scan_expiry">Expiry</string>
+    <string name="label_scan_mark_hint">The province says where it was made or packed, not where the animal was raised.</string>
+    <string name="label_scan_share">Share result</string>
 </resources>

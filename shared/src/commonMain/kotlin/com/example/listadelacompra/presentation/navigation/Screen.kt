@@ -27,6 +27,10 @@ sealed interface Screen {
     @Serializable
     data object Restock : Screen
 
+    /** Reads a product's label with the camera to find its origin, lot and expiry, from the side menu. */
+    @Serializable
+    data object LabelScan : Screen
+
     /** The purchase records of one item, to delete them. */
     @Serializable
     data class ItemPurchases(val itemId: Long) : Screen

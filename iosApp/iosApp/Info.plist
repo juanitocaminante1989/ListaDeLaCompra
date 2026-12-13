@@ -38,6 +38,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Para leer la procedencia y el lote de las etiquetas de los productos.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- Required by Compose Multiplatform to render at the display's full refresh rate. -->

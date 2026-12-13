@@ -655,4 +655,20 @@
     <string name="restock_overdue">Atrasado</string>
     <string name="restock_bought">Comprado</string>
     <string name="restock_pending_in">Ya en %1$s</string>
+    <string name="label_scan_title">Escanear etiqueta</string>
+    <string name="label_scan_subtitle">Lee la procedencia y el lote de un producto con la cámara</string>
+    <string name="label_scan_button">Hacer foto a la etiqueta</string>
+    <string name="label_scan_no_text">No se ha podido leer ningún texto. Prueba con más luz y la etiqueta recta.</string>
+    <string name="label_scan_text">Texto leído (puedes corregirlo)</string>
+    <string name="label_scan_not_found">No encontrado</string>
+    <string name="label_scan_health_mark">Marca sanitaria</string>
+    <string name="label_scan_province">Provincia de elaboración</string>
+    <string name="label_scan_born">Nacido en</string>
+    <string name="label_scan_raised">Criado en</string>
+    <string name="label_scan_slaughtered">Sacrificado en</string>
+    <string name="label_scan_origin">Origen</string>
+    <string name="label_scan_lot">Lote</string>
+    <string name="label_scan_expiry">Caducidad</string>
+    <string name="label_scan_mark_hint">La provincia dice dónde se elaboró o envasó, no dónde se crió el animal.</string>
+    <string name="label_scan_share">Compartir resultado</string>
 </resources>

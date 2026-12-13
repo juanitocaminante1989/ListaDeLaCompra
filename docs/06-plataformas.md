@@ -23,6 +23,7 @@ El compilador exige `-Xexpect-actual-classes` (configurado en `shared/build.grad
 | Guardar/abrir JSON y SQLite | `rememberJsonFileSaver/Opener`, `rememberDatabaseFileSaver/Opener` | Storage Access Framework (`CreateDocument`/`OpenDocument`) | `UIDocumentPickerViewController` |
 | Archivos temporales | `temporaryFilePath`, `deleteFile` | `java.io.tmpdir` (= caché de la app) | `NSTemporaryDirectory()` |
 | Leer en voz alta | `rememberTextReader()` → `TextReader` | `TextToSpeech` | `AVSpeechSynthesizer` |
+| Leer el texto de una etiqueta (OCR) | `rememberLabelScanner(onText)` | Cámara por `TakePicture` + `FileProvider` (sin permiso `CAMERA`) y ML Kit (`text-recognition`, en el dispositivo) | `UIImagePickerController` (fototeca si no hay cámara) y Apple Vision (`VNRecognizeTextRequest`) |
 | Compartir texto | `rememberTextSharer()` | Chooser de `ACTION_SEND` (`text/plain`) | `UIActivityViewController` |
 | Compartir en formato de la app | `rememberTextSharer()` con el enlace | Como compartir texto | Como compartir texto |
 | Abrir lo compartido | `ReceiveSharedLinkUseCase` | `intent-filter` `VIEW` (`listadelacompra://compartir`) en `MainActivity` (`singleTask`; `onCreate`/`onNewIntent`) | `CFBundleURLTypes` (`listadelacompra`) en `Info.plist`, `onOpenURL` → `MainViewControllerKt.receiveSharedLink` |
@@ -32,7 +33,8 @@ El compilador exige `-Xexpect-actual-classes` (configurado en `shared/build.grad
 
 - `app/` contiene solo: `ListaDelaCompraApp` (arranca Koin), `MainActivity` (`setContent { App() }`),
   manifest, recursos del lanzador y el tema XML de la ventana de arranque.
-- **Permisos** (manifest): `POST_NOTIFICATIONS`. Además una `<queries>` para `TTS_SERVICE` (necesaria
+- **Permisos** (manifest): `POST_NOTIFICATIONS`. La foto de una etiqueta la hace la app de cámara del
+  sistema, así que no se pide `CAMERA`; el `FileProvider` (`file_paths.xml`, caché `label_scans/`) le da el archivo. Además una `<queries>` para `TTS_SERVICE` (necesaria
   para localizar motores de voz desde Android 11).
 - `MainActivity` declara `configChanges="uiMode"` y `windowSoftInputMode="adjustResize"`.
 - **Tema de arranque**: la ventana inicial se dibuja desde XML antes de que corra nuestro código, así
