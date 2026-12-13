@@ -11,7 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.listadelacompra"
-        minSdk = 24
+        // Llamatik (the on-device recipe model) needs API 26.
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"

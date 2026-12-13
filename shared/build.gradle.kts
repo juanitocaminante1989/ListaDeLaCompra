@@ -21,7 +21,8 @@ kotlin {
         compileSdk {
             version = release(37)
         }
-        minSdk = 24
+        // Llamatik (the on-device recipe model) needs API 26.
+        minSdk = 26
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
@@ -71,6 +72,9 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.serialization.kotlinx.json)
+
+            implementation(libs.kotlinx.io.core)
+            implementation(libs.llamatik.core)
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
