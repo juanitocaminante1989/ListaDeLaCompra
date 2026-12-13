@@ -2,6 +2,8 @@ package com.example.listadelacompra.di
 
 import androidx.datastore.core.DataStore
 import androidx.room.RoomDatabase
+import com.example.listadelacompra.data.ai.ModelDirectory
+import com.example.listadelacompra.domain.model.RecipeDraft
 import com.example.listadelacompra.data.local.AppLocaleStore
 import com.example.listadelacompra.domain.reminder.ReminderScheduler
 import io.ktor.client.engine.HttpClientEngine
@@ -25,9 +27,12 @@ class KoinGraphTest {
                 AppLocaleStore::class,
                 ReminderScheduler::class,
                 BuildMode::class,
+                ModelDirectory::class,
                 // Navigation arguments, passed with parametersOf.
                 Long::class,
                 LocalDate::class,
+                // The recipe the assistant read, passed to the editor with parametersOf.
+                RecipeDraft::class,
                 // How LoadInitialDataUseCase reads the bundled file.
                 Function1::class,
                 // HttpClient picks the engine of each platform by itself.

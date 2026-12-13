@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.listadelacompra.domain.model.RecipeDraft
 import com.example.listadelacompra.presentation.common.ListRow
 import com.example.listadelacompra.presentation.common.RowIcon
 import com.example.listadelacompra.presentation.common.Tag
@@ -97,13 +98,15 @@ private enum class EditorStep { DETAILS, INGREDIENTS, STEPS }
  * its ingredients, and how it is made step by step. Ingredients are picked among the existing
  * items or created from here, with their quantity, unit, category and supermarkets. It can be
  * saved from any page once it has a name. Saving an edited recipe that is planned from today on
- * asks first whether to keep it in the diet. Closes through [onBackClick] once saved.
+ * asks first whether to keep it in the diet. Closes through [onBackClick] once saved. A new
+ * recipe starts filled in with [draft], the recipe the assistant read, to review it before saving.
  */
 @Composable
 fun RecipeEditorScreen(
     recipeId: Long,
     onBackClick: () -> Unit,
-    viewModel: RecipeEditorViewModel = koinViewModel(parameters = { parametersOf(recipeId) })
+    draft: RecipeDraft? = null,
+    viewModel: RecipeEditorViewModel = koinViewModel(parameters = { parametersOf(*listOfNotNull(recipeId, draft).toTypedArray()) })
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var sheetState by remember { mutableStateOf<IngredientSheetState>(IngredientSheetState.None) }

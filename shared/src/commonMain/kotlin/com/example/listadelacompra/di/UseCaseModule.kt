@@ -46,6 +46,11 @@ import com.example.listadelacompra.domain.usecase.store.LinkStoreProductUseCase
 import com.example.listadelacompra.domain.usecase.store.RefreshStoreProductsUseCase
 import com.example.listadelacompra.domain.usecase.store.SearchStoreProductsUseCase
 import com.example.listadelacompra.domain.usecase.store.UnlinkStoreProductUseCase
+import com.example.listadelacompra.domain.usecase.recipe.InterpretRecipeTextUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelStateUseCase
+import com.example.listadelacompra.domain.usecase.recipe.DownloadRecipeModelUseCase
+import com.example.listadelacompra.domain.usecase.recipe.CancelRecipeModelDownloadUseCase
+import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.CreateRecipeListUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipesUseCase
@@ -133,6 +138,11 @@ val useCaseModule = module {
 
     factoryOf(::GetRecipesUseCase)
     factoryOf(::SaveRecipeUseCase)
+    factoryOf(::InterpretRecipeTextUseCase)
+    factoryOf(::GetRecipeModelStateUseCase)
+    factoryOf(::DownloadRecipeModelUseCase)
+    factoryOf(::CancelRecipeModelDownloadUseCase)
+    factoryOf(::DeleteRecipeModelUseCase)
     factoryOf(::CreateRecipeListUseCase)
     factoryOf(::DeleteRecipeUseCase)
     factoryOf(::GetReferenceListIdUseCase)

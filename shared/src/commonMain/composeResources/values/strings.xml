@@ -655,4 +655,43 @@
     <string name="restock_overdue">Atrasado</string>
     <string name="restock_bought">Comprado</string>
     <string name="restock_pending_in">Ya en %1$s</string>
+
+    <!-- Recipe assistant (on-device AI) -->
+    <string name="recipe_assistant_action">Crear receta con IA</string>
+    <string name="recipe_assistant_title">Receta con IA</string>
+    <string name="recipe_assistant_intro">Escribe o pega la receta como quieras: el nombre, los ingredientes con sus cantidades, para cuántas personas es y cómo se hace. La IA la ordena y te pregunta lo que falte.</string>
+    <string name="recipe_assistant_text_hint">Tu receta</string>
+    <string name="recipe_assistant_read">Crear receta</string>
+    <string name="recipe_assistant_reading">Leyendo la receta…</string>
+    <string name="recipe_assistant_reading_hint">La IA funciona en tu móvil, así que puede tardar un poco.</string>
+    <string name="recipe_assistant_understood">Esto es lo que he entendido</string>
+    <string name="recipe_assistant_unnamed">Receta sin nombre</string>
+    <string name="recipe_assistant_no_ingredients">Sin ingredientes</string>
+    <plurals name="recipe_assistant_steps">
+        <item quantity="one">%1$d paso</item>
+        <item quantity="other">%1$d pasos</item>
+    </plurals>
+    <string name="recipe_assistant_questions_title">Me falta saber</string>
+    <string name="recipe_assistant_questions_hint">Responde con tus palabras lo que sepas. Lo que dejes en blanco no te lo volveré a preguntar.</string>
+    <string name="recipe_gap_name">¿Cómo se llama la receta?</string>
+    <string name="recipe_gap_ingredients">¿Qué ingredientes lleva y cuánto de cada uno?</string>
+    <string name="recipe_gap_quantities">¿Cuánto lleva de: %1$s?</string>
+    <string name="recipe_gap_servings">¿Para cuántas personas es?</string>
+    <string name="recipe_gap_prep_minutes">¿Cuántos minutos se tarda en hacerla?</string>
+    <string name="recipe_gap_steps">¿Cómo se prepara?</string>
+    <string name="recipe_assistant_answer_hint">Tu respuesta</string>
+    <string name="recipe_assistant_send_answers">Responder</string>
+    <string name="recipe_assistant_review_now">Revisar en el editor</string>
+    <string name="recipe_assistant_start_over">Empezar de nuevo</string>
+    <string name="recipe_assistant_failed">No he podido entender la receta. Vuelve a intentarlo o escríbela con más detalle.</string>
+    <string name="recipe_assistant_retry">Reintentar</string>
+    <string name="recipe_model_title">Descarga la IA de recetas</string>
+    <string name="recipe_model_description">La IA funciona dentro de tu móvil: lo que escribas no sale de él. Antes hay que descargar el modelo una vez (%1$s). Mejor con wifi.</string>
+    <string name="recipe_model_download">Descargar (%1$s)</string>
+    <string name="recipe_model_downloading">Descargando… %1$s de %2$s</string>
+    <string name="recipe_model_download_failed">No se ha podido descargar. Comprueba la conexión y el espacio libre, y vuelve a intentarlo.</string>
+    <string name="recipe_model_delete">Borrar la IA del móvil</string>
+    <string name="recipe_model_delete_title">Borrar la IA de recetas</string>
+    <string name="recipe_model_delete_message">Se liberarán %1$s. Para volver a usarla habrá que descargarla de nuevo.</string>
+    <string name="size_gigabytes">%1$s GB</string>
 </resources>

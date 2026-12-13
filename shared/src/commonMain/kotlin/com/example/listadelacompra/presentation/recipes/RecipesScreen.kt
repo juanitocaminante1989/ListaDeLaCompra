@@ -17,6 +17,10 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,11 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.presentation.common.FilterChipRow
 import com.example.listadelacompra.presentation.common.FilterOptionChip
+import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.MenuButton
 import com.example.listadelacompra.presentation.common.NoFilteredResults
 import com.example.listadelacompra.presentation.common.NoSearchResults
 import com.example.listadelacompra.presentation.common.RecipeArt
 import com.example.listadelacompra.presentation.common.SearchField
+import com.example.listadelacompra.presentation.common.headerButtonColors
 import com.example.listadelacompra.presentation.common.labelRes
 import com.example.listadelacompra.presentation.common.plannedDaysText
 import com.example.listadelacompra.presentation.common.recipeMeta
@@ -51,7 +57,8 @@ private val ScreenPadding = 16.dp
 /**
  * Every recipe as a gallery, with what is missing for it in its list (its own, or the reference
  * one while it has none) and when it is planned this week; today's next planned recipe leads, larger. The create button of the screen
- * hosting the tabs ([creating]) opens the recipe editor.
+ * hosting the tabs ([creating]) opens the recipe editor; the AI button of the header opens the
+ * assistant that writes a recipe from free text ([onCreateRecipeWithAssistant]).
  */
 @Composable
 fun RecipesTab(
@@ -60,6 +67,7 @@ fun RecipesTab(
     onCreatingHandled: () -> Unit,
     onRecipeClick: (Long) -> Unit,
     onCreateRecipe: () -> Unit,
+    onCreateRecipeWithAssistant: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipesViewModel = koinViewModel()
 ) {
@@ -99,6 +107,9 @@ fun RecipesTab(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant
                         )
+                    }
+                    IconButton(onClick = onCreateRecipeWithAssistant, colors = headerButtonColors(), shape = HeaderButtonShape) {
+                        Icon(Icons.Outlined.AutoAwesome, contentDescription = stringResource(Res.string.recipe_assistant_action))
                     }
                 }
                 if (uiState.totalCount > 0) {

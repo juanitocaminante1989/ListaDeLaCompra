@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.Category
 import com.example.listadelacompra.domain.model.DEFAULT_SERVINGS
 import com.example.listadelacompra.domain.model.Item
+import com.example.listadelacompra.domain.model.RecipeDraft
 import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.model.Supermarket
@@ -78,9 +79,13 @@ data class RecipeEditorUiState(
     val canSave: Boolean get() = isLoaded && name.isNotBlank()
 }
 
-/** Creates a recipe ([recipeId] 0) or edits an existing one. */
+/**
+ * Creates a recipe ([recipeId] 0) or edits an existing one. A new recipe starts filled in with
+ * [draft] when the assistant read one; nothing is saved until the user does.
+ */
 class RecipeEditorViewModel(
     private val recipeId: Long,
+    draft: RecipeDraft? = null,
     getRecipes: GetRecipesUseCase,
     getItems: GetItemsUseCase,
     getCategories: GetCategoriesUseCase,
@@ -98,6 +103,7 @@ class RecipeEditorViewModel(
     private var nextKey = 0L
 
     init {
+        if (recipeId == 0L && draft != null) form.value = draftForm(draft)
         if (recipeId != 0L) {
             viewModelScope.launch {
                 val recipe = getRecipes().first().firstOrNull { it.id == recipeId }
@@ -118,6 +124,21 @@ class RecipeEditorViewModel(
             }
         }
     }
+
+    /**
+     * The form filled in with what the assistant read. What it didn't say stays as in a new
+     * recipe: default servings, and an ingredient without amount takes 1 in its unit (or units),
+     * for the user to correct.
+     */
+    private fun draftForm(draft: RecipeDraft) = RecipeForm(
+        name = draft.name,
+        prepMinutes = draft.prepMinutes?.toString().orEmpty(),
+        servings = draft.servings?.let(::validServings) ?: DEFAULT_SERVINGS,
+        instructions = draft.steps.joinToString("\n"),
+        ingredients = draft.ingredients.map {
+            IngredientDraft(nextKey++, it.itemId, it.name, it.quantity ?: 1, it.unit ?: ItemUnit.UNITS, categoryId = null)
+        }
+    )
 
     private val catalog = combine(getItems(), getCategories(), getSupermarkets(), ::Triple)
 

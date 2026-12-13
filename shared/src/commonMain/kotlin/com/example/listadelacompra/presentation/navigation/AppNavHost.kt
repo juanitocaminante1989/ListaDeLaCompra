@@ -2,6 +2,7 @@ package com.example.listadelacompra.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -17,6 +18,9 @@ import com.example.listadelacompra.presentation.purchases.ItemPurchasesScreen
 import com.example.listadelacompra.presentation.purchases.PurchaseRecordsScreen
 import com.example.listadelacompra.presentation.received.ReceivedShareResult
 import com.example.listadelacompra.presentation.received.ReceivedShareScreen
+import com.example.listadelacompra.presentation.recipeassistant.RecipeAssistantScreen
+import com.example.listadelacompra.presentation.recipeassistant.decodeRecipeDraft
+import com.example.listadelacompra.presentation.recipeassistant.encodeRecipeDraft
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailScreen
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
 import com.example.listadelacompra.presentation.restock.RestockScreen
@@ -49,6 +53,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController(), hasRe
                 onPurchaseRecordsClick = { navController.navigate(Screen.PurchaseRecords) },
                 onRecipeClick = { recipeId -> navController.navigate(Screen.RecipeDetail(recipeId)) },
                 onCreateRecipe = { navController.navigate(Screen.RecipeEditor()) },
+                onCreateRecipeWithAssistant = { navController.navigate(Screen.RecipeAssistant) },
                 onMissingClick = { weekStart -> navController.navigate(Screen.MissingIngredients(weekStart.toEpochDays())) },
                 onItemClick = { itemId -> navController.navigate(Screen.ItemDetail(listId = null, itemId = itemId)) }
             )
@@ -109,7 +114,24 @@ fun AppNavHost(navController: NavHostController = rememberNavController(), hasRe
 
         composable<Screen.RecipeEditor> { backStackEntry ->
             val route = backStackEntry.toRoute<Screen.RecipeEditor>()
-            RecipeEditorScreen(recipeId = route.recipeId, onBackClick = { navController.popBackStack() })
+            val draft = remember(route.draft) { decodeRecipeDraft(route.draft) }
+            RecipeEditorScreen(
+                recipeId = route.recipeId,
+                draft = draft,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable<Screen.RecipeAssistant> {
+            RecipeAssistantScreen(
+                onBackClick = { navController.popBackStack() },
+                // The assistant gives way to the editor, so closing the editor goes back to the recipes.
+                onDraftReady = { draft ->
+                    navController.navigate(Screen.RecipeEditor(draft = encodeRecipeDraft(draft))) {
+                        popUpTo<Screen.RecipeAssistant> { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable<Screen.ReceivedShare> {

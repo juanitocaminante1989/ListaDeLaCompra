@@ -34,9 +34,16 @@ sealed interface Screen {
     @Serializable
     data class RecipeDetail(val recipeId: Long) : Screen
 
-    /** Creates a recipe when [recipeId] is 0, edits it otherwise. */
+    /**
+     * Creates a recipe when [recipeId] is 0, edits it otherwise. A new recipe can start filled in
+     * with [draft], the recipe the assistant read, encoded with `encodeRecipeDraft`.
+     */
     @Serializable
-    data class RecipeEditor(val recipeId: Long = 0) : Screen
+    data class RecipeEditor(val recipeId: Long = 0, val draft: String? = null) : Screen
+
+    /** Writes a recipe as free text and lets the on-device model turn it into one, asking what is missing. */
+    @Serializable
+    data object RecipeAssistant : Screen
 
     /** What the diet of the week starting on [weekStart] (days since 1970-01-01) is missing. */
     @Serializable

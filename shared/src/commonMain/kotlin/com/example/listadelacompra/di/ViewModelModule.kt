@@ -13,6 +13,8 @@ import com.example.listadelacompra.presentation.purchases.ItemPurchasesViewModel
 import com.example.listadelacompra.presentation.purchases.PurchaseRecordsViewModel
 import com.example.listadelacompra.presentation.restock.RestockViewModel
 import com.example.listadelacompra.presentation.received.ReceivedShareViewModel
+import com.example.listadelacompra.domain.model.RecipeDraft
+import com.example.listadelacompra.presentation.recipeassistant.RecipeAssistantViewModel
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailViewModel
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorViewModel
 import com.example.listadelacompra.presentation.recipes.RecipesViewModel
@@ -36,6 +38,7 @@ val viewModelModule = module {
     viewModelOf(::SupermarketsViewModel)
     viewModelOf(::MealPlanViewModel)
     viewModelOf(::RecipesViewModel)
+    viewModelOf(::RecipeAssistantViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::PurchaseRecordsViewModel)
     viewModelOf(::RestockViewModel)
@@ -126,9 +129,11 @@ val viewModelModule = module {
             clock = get()
         )
     }
-    viewModel { (recipeId: Long) ->
+    // The draft is only passed for a new recipe the assistant read; otherwise it is absent.
+    viewModel { params ->
         RecipeEditorViewModel(
-            recipeId = recipeId,
+            recipeId = params.get<Long>(),
+            draft = params.getOrNull<RecipeDraft>(),
             getRecipes = get(),
             getItems = get(),
             getCategories = get(),

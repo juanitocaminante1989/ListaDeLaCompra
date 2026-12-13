@@ -78,6 +78,7 @@ fun CatalogScreen(
     onPurchaseRecordsClick: () -> Unit,
     onRecipeClick: (Long) -> Unit,
     onCreateRecipe: () -> Unit,
+    onCreateRecipeWithAssistant: () -> Unit,
     onMissingClick: (LocalDate) -> Unit,
     onItemClick: (Long) -> Unit
 ) {
@@ -142,6 +143,7 @@ fun CatalogScreen(
                     onCreatingHandled = onCreatingHandled,
                     onRecipeClick = onRecipeClick,
                     onCreateRecipe = onCreateRecipe,
+                    onCreateRecipeWithAssistant = onCreateRecipeWithAssistant,
                     modifier = modifier
                 )
                 CatalogTab.CATEGORIES -> CategoriesTab(onMenuClick, creating, onCreatingHandled, modifier, sectionTabs)

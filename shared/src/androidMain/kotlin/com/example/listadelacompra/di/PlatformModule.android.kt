@@ -3,6 +3,7 @@ package com.example.listadelacompra.di
 import android.content.pm.ApplicationInfo
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.example.listadelacompra.data.ai.ModelDirectory
 import com.example.listadelacompra.data.local.AndroidAppLocaleStore
 import com.example.listadelacompra.data.local.AppDatabase
 import com.example.listadelacompra.data.local.AppLocaleStore
@@ -12,6 +13,7 @@ import com.example.listadelacompra.domain.reminder.ReminderScheduler
 import com.example.listadelacompra.presentation.notification.ReminderNotifier
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import java.io.File
 
 actual val platformModule = module {
     single {
@@ -28,4 +30,6 @@ actual val platformModule = module {
     single { ReminderNotifier(androidContext()) }
     // Set by the build type: debuggable in Debug, not in Release.
     single { BuildMode(isDebug = androidContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) }
+    // Outside Auto Backup: the recipe model is over a gigabyte and can be downloaded again.
+    single { ModelDirectory(File(androidContext().noBackupFilesDir, "models").absolutePath) }
 }

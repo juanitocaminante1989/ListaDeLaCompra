@@ -22,6 +22,7 @@ val appModules = listOf(
     clockModule,
     databaseModule,
     networkModule,
+    aiModule,
     repositoryModule,
     useCaseModule,
     viewModelModule

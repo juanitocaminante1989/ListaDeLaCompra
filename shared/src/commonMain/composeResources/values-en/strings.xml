@@ -655,4 +655,43 @@
     <string name="restock_overdue">Overdue</string>
     <string name="restock_bought">Bought</string>
     <string name="restock_pending_in">Already in %1$s</string>
+
+    <!-- Recipe assistant (on-device AI) -->
+    <string name="recipe_assistant_action">Create recipe with AI</string>
+    <string name="recipe_assistant_title">Recipe with AI</string>
+    <string name="recipe_assistant_intro">Write or paste the recipe however you like: its name, the ingredients and their amounts, how many people it serves and how it is made. The AI puts it in order and asks you for whatever is missing.</string>
+    <string name="recipe_assistant_text_hint">Your recipe</string>
+    <string name="recipe_assistant_read">Create recipe</string>
+    <string name="recipe_assistant_reading">Reading the recipe…</string>
+    <string name="recipe_assistant_reading_hint">The AI runs on your phone, so it may take a while.</string>
+    <string name="recipe_assistant_understood">This is what I understood</string>
+    <string name="recipe_assistant_unnamed">Untitled recipe</string>
+    <string name="recipe_assistant_no_ingredients">No ingredients</string>
+    <plurals name="recipe_assistant_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <string name="recipe_assistant_questions_title">I still need to know</string>
+    <string name="recipe_assistant_questions_hint">Answer what you know in your own words. Whatever you leave blank I won't ask again.</string>
+    <string name="recipe_gap_name">What is the recipe called?</string>
+    <string name="recipe_gap_ingredients">Which ingredients does it take, and how much of each?</string>
+    <string name="recipe_gap_quantities">How much does it take of: %1$s?</string>
+    <string name="recipe_gap_servings">How many people does it serve?</string>
+    <string name="recipe_gap_prep_minutes">How many minutes does it take to make?</string>
+    <string name="recipe_gap_steps">How is it made?</string>
+    <string name="recipe_assistant_answer_hint">Your answer</string>
+    <string name="recipe_assistant_send_answers">Answer</string>
+    <string name="recipe_assistant_review_now">Review in the editor</string>
+    <string name="recipe_assistant_start_over">Start over</string>
+    <string name="recipe_assistant_failed">I couldn't understand the recipe. Try again or write it in more detail.</string>
+    <string name="recipe_assistant_retry">Try again</string>
+    <string name="recipe_model_title">Download the recipe AI</string>
+    <string name="recipe_model_description">The AI runs inside your phone: what you write never leaves it. The model has to be downloaded once first (%1$s). Wi-Fi recommended.</string>
+    <string name="recipe_model_download">Download (%1$s)</string>
+    <string name="recipe_model_downloading">Downloading… %1$s of %2$s</string>
+    <string name="recipe_model_download_failed">The download failed. Check your connection and free space, then try again.</string>
+    <string name="recipe_model_delete">Delete the AI from this phone</string>
+    <string name="recipe_model_delete_title">Delete the recipe AI</string>
+    <string name="recipe_model_delete_message">This frees %1$s. To use it again it will have to be downloaded again.</string>
+    <string name="size_gigabytes">%1$s GB</string>
 </resources>
