@@ -23,6 +23,7 @@ import com.example.listadelacompra.presentation.recipeassistant.decodeRecipeDraf
 import com.example.listadelacompra.presentation.recipeassistant.encodeRecipeDraft
 import com.example.listadelacompra.presentation.recipedetail.RecipeDetailScreen
 import com.example.listadelacompra.presentation.recipeeditor.RecipeEditorScreen
+import com.example.listadelacompra.presentation.labelscan.LabelScanScreen
 import com.example.listadelacompra.presentation.restock.RestockScreen
 import com.example.listadelacompra.presentation.settings.SettingsScreen
 import kotlinx.datetime.LocalDate
@@ -51,6 +52,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController(), hasRe
                 onSettingsClick = { navController.navigate(Screen.Settings) },
                 onRestockClick = { navController.navigate(Screen.Restock) },
                 onPurchaseRecordsClick = { navController.navigate(Screen.PurchaseRecords) },
+                onLabelScanClick = { navController.navigate(Screen.LabelScan) },
                 onRecipeClick = { recipeId -> navController.navigate(Screen.RecipeDetail(recipeId)) },
                 onCreateRecipe = { navController.navigate(Screen.RecipeEditor()) },
                 onCreateRecipeWithAssistant = { navController.navigate(Screen.RecipeAssistant) },
@@ -89,6 +91,10 @@ fun AppNavHost(navController: NavHostController = rememberNavController(), hasRe
                 onBackClick = { navController.popBackStack() },
                 onItemClick = { itemId -> navController.navigate(Screen.ItemPurchases(itemId)) }
             )
+        }
+
+        composable<Screen.LabelScan> {
+            LabelScanScreen(onBackClick = { navController.popBackStack() })
         }
 
         composable<Screen.Restock> {

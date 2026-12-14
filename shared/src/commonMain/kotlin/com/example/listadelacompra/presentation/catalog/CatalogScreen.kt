@@ -66,8 +66,8 @@ val CatalogTab.barTab: CatalogTab get() = if (this in ItemSections) CatalogTab.I
  * The main screen: shopping lists, the weekly diet, recipes and items in the tab bar; categories
  * and supermarkets are sections of the items tab. The create button in the middle of the tab bar
  * creates whatever the current tab shows; each tab opens its own creation sheet or screen. The
- * menu button of every tab opens the side menu, with the items to restock, the purchase records
- * and the settings.
+ * menu button of every tab opens the side menu, with the items to restock, the purchase records,
+ * the label scanner and the settings.
  */
 @Composable
 fun CatalogScreen(
@@ -76,6 +76,7 @@ fun CatalogScreen(
     onSettingsClick: () -> Unit,
     onRestockClick: () -> Unit,
     onPurchaseRecordsClick: () -> Unit,
+    onLabelScanClick: () -> Unit,
     onRecipeClick: (Long) -> Unit,
     onCreateRecipe: () -> Unit,
     onCreateRecipeWithAssistant: () -> Unit,
@@ -102,6 +103,10 @@ fun CatalogScreen(
                 onPurchaseRecordsClick = {
                     coroutineScope.launch { drawerState.close() }
                     onPurchaseRecordsClick()
+                },
+                onLabelScanClick = {
+                    coroutineScope.launch { drawerState.close() }
+                    onLabelScanClick()
                 },
                 onSettingsClick = {
                     coroutineScope.launch { drawerState.close() }

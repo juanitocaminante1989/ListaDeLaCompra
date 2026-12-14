@@ -81,6 +81,7 @@ kotlin {
             implementation(libs.androidx.appcompat)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.work.runtime)
+            implementation(libs.mlkit.text.recognition)
             implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
