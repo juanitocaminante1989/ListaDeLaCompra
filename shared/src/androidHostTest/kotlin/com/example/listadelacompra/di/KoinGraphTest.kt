@@ -2,6 +2,7 @@ package com.example.listadelacompra.di
 
 import androidx.datastore.core.DataStore
 import androidx.room.RoomDatabase
+import com.example.listadelacompra.data.ai.DeviceMemory
 import com.example.listadelacompra.data.ai.ModelDirectory
 import com.example.listadelacompra.domain.model.RecipeDraft
 import com.example.listadelacompra.data.local.AppLocaleStore
@@ -28,6 +29,7 @@ class KoinGraphTest {
                 ReminderScheduler::class,
                 BuildMode::class,
                 ModelDirectory::class,
+                DeviceMemory::class,
                 // Navigation arguments, passed with parametersOf.
                 Long::class,
                 LocalDate::class,

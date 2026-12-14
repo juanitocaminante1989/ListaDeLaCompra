@@ -693,5 +693,7 @@
     <string name="recipe_model_delete">Delete the AI from this phone</string>
     <string name="recipe_model_delete_title">Delete the recipe AI</string>
     <string name="recipe_model_delete_message">This frees %1$s. To use it again it will have to be downloaded again.</string>
+    <string name="recipe_model_not_enough_memory_title">Your phone doesn't have enough memory</string>
+    <string name="recipe_model_not_enough_memory_message">The recipe AI needs a phone with at least %1$s of RAM and yours has %2$s. You can still create recipes by hand in the editor.</string>
     <string name="size_gigabytes">%1$s GB</string>
 </resources>

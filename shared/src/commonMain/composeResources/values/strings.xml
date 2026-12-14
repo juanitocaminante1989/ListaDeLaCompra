@@ -693,5 +693,7 @@
     <string name="recipe_model_delete">Borrar la IA del móvil</string>
     <string name="recipe_model_delete_title">Borrar la IA de recetas</string>
     <string name="recipe_model_delete_message">Se liberarán %1$s. Para volver a usarla habrá que descargarla de nuevo.</string>
+    <string name="recipe_model_not_enough_memory_title">Tu móvil no tiene memoria suficiente</string>
+    <string name="recipe_model_not_enough_memory_message">La IA de recetas necesita un móvil con al menos %1$s de RAM y el tuyo tiene %2$s. Puedes seguir creando recetas a mano desde el editor.</string>
     <string name="size_gigabytes">%1$s GB</string>
 </resources>

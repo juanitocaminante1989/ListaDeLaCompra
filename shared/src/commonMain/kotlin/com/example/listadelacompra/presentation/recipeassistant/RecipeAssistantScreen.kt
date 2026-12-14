@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,7 +67,7 @@ private val ScreenPadding = 20.dp
  * Writes a recipe as free text and has the on-device model read it: it shows what it understood,
  * asks for what is missing and, once the recipe is complete (or the user wants to review it as
  * is), hands it to [onDraftReady] to open the editor. The first time it offers to download the
- * model; from here it can be deleted again.
+ * model; from here it can be deleted again. On a phone without the memory to run it, it says so.
  */
 @Composable
 fun RecipeAssistantScreen(
@@ -115,6 +116,7 @@ fun RecipeAssistantScreen(
                 is RecipeModelState.NotDownloaded -> ModelDownloadCard(model.sizeBytes, failed = false, onDownload = viewModel::downloadModel)
                 is RecipeModelState.DownloadFailed -> ModelDownloadCard(model.sizeBytes, failed = true, onDownload = viewModel::downloadModel)
                 is RecipeModelState.Downloading -> ModelDownloadingCard(model, onCancel = viewModel::cancelDownload)
+                is RecipeModelState.NotEnoughMemory -> NotEnoughMemoryCard(model)
                 is RecipeModelState.Ready -> {
                     when (val step = uiState.step) {
                         AssistantStep.Writing -> WritingStep(uiState, fieldColors, viewModel::onTextChange, viewModel::read)
@@ -179,6 +181,27 @@ private fun ModelDownloadCard(sizeBytes: Long, failed: Boolean, onDownload: () -
                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(Res.string.recipe_model_download, gigabytes(sizeBytes)), modifier = Modifier.padding(start = 8.dp))
             }
+        }
+    }
+}
+
+/** Tells that this phone hasn't the memory to run the model, how much it needs and how much there is. */
+@Composable
+private fun NotEnoughMemoryCard(state: RecipeModelState.NotEnoughMemory) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = CardShape, color = colors.surfaceContainerLowest, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Outlined.Memory, contentDescription = null, tint = colors.error, modifier = Modifier.size(32.dp))
+            Text(stringResource(Res.string.recipe_model_not_enough_memory_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                stringResource(
+                    Res.string.recipe_model_not_enough_memory_message,
+                    gigabytes(state.requiredBytes),
+                    gigabytes(state.deviceBytes)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant
+            )
         }
     }
 }

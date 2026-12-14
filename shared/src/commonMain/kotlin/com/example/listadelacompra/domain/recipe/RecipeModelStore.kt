@@ -34,6 +34,12 @@ sealed interface RecipeModelState {
         val progress: Float get() = if (totalBytes > 0) (downloadedBytes.toDouble() / totalBytes).toFloat().coerceIn(0f, 1f) else 0f
     }
 
+    /**
+     * This phone has [deviceBytes] of memory, less than the [requiredBytes] the model needs to run:
+     * it can't be downloaded here.
+     */
+    data class NotEnoughMemory(val requiredBytes: Long, val deviceBytes: Long) : RecipeModelState
+
     /** The last download failed (no connection, no space…); it can be tried again. */
     data class DownloadFailed(val sizeBytes: Long) : RecipeModelState
 }

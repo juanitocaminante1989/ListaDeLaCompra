@@ -15,7 +15,8 @@ private val modelDownloadClient = named("modelDownload")
 
 /**
  * The on-device recipe assistant: the model file, downloaded on demand into the platform's
- * [com.example.listadelacompra.data.ai.ModelDirectory], and the interpreter that runs it. The
+ * [com.example.listadelacompra.data.ai.ModelDirectory] if the phone has the memory for it
+ * ([com.example.listadelacompra.data.ai.DeviceMemory]), and the interpreter that runs it. The
  * download has its own HTTP client: no time limit for the whole call (it is over a gigabyte) and
  * no Debug logging, which would keep the whole file in memory.
  */
@@ -29,6 +30,6 @@ val aiModule = module {
             }
         }
     }
-    single { DownloadedRecipeModelStore(client = get(modelDownloadClient), directory = get()) } bind RecipeModelStore::class
+    single { DownloadedRecipeModelStore(client = get(modelDownloadClient), directory = get(), deviceMemory = get()) } bind RecipeModelStore::class
     single<RecipeInterpreter> { LlamaRecipeInterpreter(store = get()) }
 }
