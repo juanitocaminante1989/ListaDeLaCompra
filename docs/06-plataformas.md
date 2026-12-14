@@ -17,6 +17,7 @@ El compilador exige `-Xexpect-actual-classes` (configurado en `shared/build.grad
 |-----------|---------------------------|--------------------------|-----------------|
 | Base de datos y DataStore | `platformModule` | Ruta de `getDatabasePath` / `preferencesDataStoreFile("settings")` | `Documents/lista_de_la_compra.db` y `Documents/settings.preferences_pb` |
 | Modelo de IA de recetas (`ModelDirectory`) | `platformModule` | `noBackupFilesDir/models` (fuera de Auto Backup) | `Application Support/models`, excluido de iCloud (`NSURLIsExcludedFromBackupKey`) |
+| RAM del móvil (`DeviceMemory`) | `platformModule` | `ActivityManager.MemoryInfo.totalMem` | `NSProcessInfo.physicalMemory` |
 | Idioma | `AppLocaleStore` | `AndroidAppLocaleStore` (AppCompat per-app locales) | `IosAppLocaleStore` (`AppleLanguages` en `NSUserDefaults`) |
 | Programar recordatorios | `ReminderScheduler` | `WorkManagerReminderScheduler` (comprobación diaria) | `LocalNotificationReminderScheduler` (notificaciones locales programadas de antemano) |
 | Mostrar notificación | — | `ReminderNotifier`, `ReminderWorker` | La muestra el sistema; `LocalNotificationReminderScheduler` también con la app abierta |
