@@ -47,12 +47,17 @@ presentation  ──►  domain  ◄──  data
   el índice como mucho una vez por hora).
 - **IA en el móvil → `data/ai`**: el asistente de recetas lee un texto libre con un modelo de
   lenguaje que se ejecuta **en el teléfono** (Llamatik, llama.cpp en `commonMain`;
-  `LlamaRecipeInterpreter`), así que el texto no sale del móvil y no hay claves. El modelo
-  (Qwen3 4B Instruct 2507 Q4_K_M, unos 2,5 GB en disco y ~3,5 GB de RAM al ejecutarse) no va en la
-  app: se descarga una vez a petición del usuario, solo si el móvil tiene al menos ~5,5 GB de RAM
-  (`DeviceMemory`, de cada `platformModule`; si no, estado `NotEnoughMemory` y la pantalla lo
-  explica). Al arrancar se borran los modelos anteriores de la carpeta. La descarga va (`DownloadedRecipeModelStore`, con su propio `HttpClient` sin logging, en `di/AiModule`)
-  a la carpeta `ModelDirectory` que da cada `platformModule`, fuera de las copias de seguridad.
+  `LlamaRecipeInterpreter`), así que el texto no sale del móvil y no hay claves. Hay varios modelos
+  para elegir en la pantalla del asistente (`RecipeModelFile.ALL`): **Qwen3 4B Instruct 2507**
+  (Q4_K_M, ~2,5 GB, móviles de 6 GB o más; el de por defecto) y **Qwen2.5 7B Instruct** (Q4_K_M,
+  ~4,7 GB, más preciso y más lento, móviles de 12 GB). Ninguno va en la app: cada uno se descarga
+  una vez a petición del usuario, solo si el móvil tiene la RAM que pide
+  (`RecipeModelFile.minDeviceMemoryBytes` frente a `DeviceMemory`, de cada `platformModule`; si no,
+  estado `NotEnoughMemory` y la pantalla lo explica). La elección no se guarda: al arrancar se
+  elige un modelo descargado que quepa, o el de por defecto. Al arrancar también se borra de la
+  carpeta todo lo que no sea un modelo del catálogo que el móvil pueda usar. La descarga
+  (`DownloadedRecipeModelStore`, con su propio `HttpClient` sin logging, en `di/AiModule`) va a la
+  carpeta `ModelDirectory` que da cada `platformModule`, fuera de las copias de seguridad.
   El dominio solo ve `RecipeInterpreter` y `RecipeModelStore`. Es la única parte que necesita
   conexión para empezar (la descarga); después funciona sin red.
 

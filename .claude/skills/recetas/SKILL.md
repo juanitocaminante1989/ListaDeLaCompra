@@ -23,7 +23,7 @@ Ruta base: `S = shared/src/commonMain/kotlin/com/example/listadelacompra`
 | Pestaña Recetas | `S/presentation/recipes/RecipesScreen.kt` (`RecipesTab`), `RecipesViewModel.kt` (`RecipeEntry`, `RecipeFilter`, `featuredMeal`) |
 | Detalle | `S/presentation/recipedetail/RecipeDetailScreen.kt`, `RecipeDetailViewModel.kt`, `CookingSteps.kt`, `components/AddToListSheet.kt`, `IngredientSheet.kt`, `PlanRecipeSheet.kt`, `RecipeNutritionCard.kt` |
 | Editor | `S/presentation/recipeeditor/RecipeEditorScreen.kt`, `RecipeEditorViewModel.kt` (`IngredientDraft`; `draft` opcional del asistente) |
-| Asistente con IA | Modelo `S/domain/model/RecipeDraft.kt` (`RecipeDraft`, `DraftIngredient`, `RecipeGap`); reglas `S/domain/recipe/RecipeDrafts.kt` (`cleaned`, `linkedTo`, `gaps`, `textWithAnswers`); interfaces `S/domain/recipe/RecipeInterpreter.kt`, `RecipeModelStore.kt`; casos de uso `InterpretRecipeText`, `GetRecipeModelState`, `DownloadRecipeModel`, `CancelRecipeModelDownload`, `DeleteRecipeModel`; datos `S/data/ai/` (`LlamaRecipeInterpreter`, `RecipePrompt` + `parseRecipeDraft`, `DownloadedRecipeModelStore`, `RecipeModelFile`, `ModelDirectory`, `DeviceMemory`); DI `S/di/AiModule.kt`; UI `S/presentation/recipeassistant/` (`RecipeAssistantScreen`, `RecipeAssistantViewModel`, `RecipeDraftArg`) |
+| Asistente con IA | Modelo `S/domain/model/RecipeDraft.kt` (`RecipeDraft`, `DraftIngredient`, `RecipeGap`); reglas `S/domain/recipe/RecipeDrafts.kt` (`cleaned`, `linkedTo`, `gaps`, `textWithAnswers`); interfaces `S/domain/recipe/RecipeInterpreter.kt`, `RecipeModelStore.kt`; casos de uso `InterpretRecipeText`, `GetRecipeModelState`, `GetRecipeModels`, `SelectRecipeModel`, `DownloadRecipeModel`, `CancelRecipeModelDownload`, `DeleteRecipeModel`; datos `S/data/ai/` (`LlamaRecipeInterpreter`, `RecipePrompt` + `parseRecipeDraft`, `DownloadedRecipeModelStore`, `RecipeModelFile`, `ModelDirectory`, `DeviceMemory`); DI `S/di/AiModule.kt`; UI `S/presentation/recipeassistant/` (`RecipeAssistantScreen`, `RecipeAssistantViewModel`, `RecipeDraftArg`) |
 | UI común | `S/presentation/common/RecipeUi.kt`, `Charts.kt` (`BarChart`, `PieChart`), `ServingsStepper.kt`, `QuantityFormat.kt` (`formatQuantity`, `quantityText`) |
 | Voz | `S/presentation/common/TextReader.kt` (expect) — ver skills `android` / `ios` |
 | Tests | `shared/src/commonTest/.../domain/recipe/RecipeNeedsTest.kt`, `.../domain/recipe/RecipeNutritionTest.kt`, `.../domain/usecase/SaveRecipeUseCaseTest.kt`, `.../presentation/recipedetail/CookingStepsTest.kt`, `.../presentation/recipedetail/NutrientBreakdownTest.kt`, `.../presentation/recipes/FeaturedMealTest.kt`, `.../domain/recipe/RecipeDraftsTest.kt`, `.../domain/usecase/InterpretRecipeTextUseCaseTest.kt`, `.../data/ai/RecipePromptTest.kt`, `.../data/ai/DownloadedRecipeModelStoreTest.kt`, `.../presentation/recipeassistant/RecipeAssistantViewModelTest.kt`, `RecipeDraftArgTest.kt` (fakes `FakeRecipeInterpreter`, `FakeRecipeModelStore`) |
@@ -97,18 +97,23 @@ cocina lee cada paso con `rememberTextReader()`.
 
 Botón ✨ en la cabecera de la pestaña Recetas → `Screen.RecipeAssistant`. El usuario escribe la
 receta en texto libre y un modelo de lenguaje **que se ejecuta en el móvil** (Llamatik/llama.cpp,
-Qwen3 4B Instruct 2507 Q4_K_M, ~2,5 GB en disco y ~3,5 GB de RAM) la convierte en un `RecipeDraft`. **No guarda nada**: el
+a elegir: Qwen3 4B Instruct 2507 Q4_K_M, ~2,5 GB, por defecto; o Qwen2.5 7B Instruct Q4_K_M, ~4,7 GB, más preciso y más lento) la convierte en un `RecipeDraft`. **No guarda nada**: el
 borrador abre el editor (`Screen.RecipeEditor(draft = …)`, JSON de `encodeRecipeDraft`; el
 asistente sale de la pila) y se guarda con las reglas de siempre (`SaveRecipeUseCase`, lista propia…).
 
 - **Modelo**: no viene con la app. La primera vez la pantalla ofrece descargarlo (`RecipeModelStore`);
   la descarga sigue mientras la app esté abierta, va a un `.part` y solo pasa a ser el modelo si
   tiene **exactamente** `RecipeModelFile.sizeBytes`. Se puede borrar desde la pantalla
-  (`DeleteRecipeModelUseCase` descarga antes el modelo de memoria). Al arrancar, el almacén borra
-  cualquier otro fichero de la carpeta (modelos anteriores, descargas cortadas).
-- **Memoria**: el modelo pide `RecipeModelFile.minDeviceMemoryBytes` (5,5 GB, es decir, móviles de
-  6 GB, que informan algo menos). Con menos RAM (`DeviceMemory`, de cada `platformModule`) el estado
-  es `NotEnoughMemory`: no se puede descargar ni cargar y la pantalla explica por qué.
+  (`DeleteRecipeModelUseCase` descarga antes el modelo de memoria).
+- **Elegir modelo**: chips encima de la pantalla (`RecipeModelFile.ALL`, `GetRecipeModelsUseCase`,
+  `SelectRecipeModelUseCase`), solo mientras se escribe y no hay descarga. Descargar, borrar y el
+  estado son del modelo elegido. La elección no se guarda: al arrancar se elige uno descargado que
+  quepa en el móvil o el de por defecto (4B). El intérprete libera el modelo cargado antes de cargar otro.
+- **Memoria**: cada modelo pide `RecipeModelFile.minDeviceMemoryBytes` (4B: 5,5 GB, móviles de
+  6 GB; 7B: 9,5 GB, móviles de 12 GB; los móviles informan algo menos que su RAM nominal). Con menos
+  RAM (`DeviceMemory`, de cada `platformModule`) el estado es `NotEnoughMemory`: no se puede
+  descargar ni cargar y la pantalla explica por qué. Al arrancar, el almacén borra de la carpeta
+  todo lo que no sea un modelo del catálogo que el móvil pueda usar.
 - **Salida**: `generateJsonWithContext` con `RecipePrompt.SCHEMA` (llama.cpp lo convierte en
   gramática). El prompt pide `null` para lo que el texto no dice (no inventar), responder en el
   idioma del texto y pasar todo a las 4 unidades (l→kg, ml/cucharadas/tazas→g, «al gusto»→1 ud).
