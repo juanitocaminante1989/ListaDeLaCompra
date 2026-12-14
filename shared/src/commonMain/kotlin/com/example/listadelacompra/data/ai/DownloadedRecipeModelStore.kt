@@ -1,5 +1,6 @@
 package com.example.listadelacompra.data.ai
 
+import com.example.listadelacompra.domain.recipe.RecipeModelOption
 import com.example.listadelacompra.domain.recipe.RecipeModelState
 import com.example.listadelacompra.domain.recipe.RecipeModelStore
 import io.ktor.client.HttpClient
@@ -28,78 +29,98 @@ private const val BUFFER_SIZE = 64 * 1024
 private const val REPORT_EVERY = 1024 * 1024
 
 /**
- * Keeps the recipe [model] in [directory], downloading it with [client] when asked. The download
- * runs in [scope], not in a screen's, so it goes on while the app is open; it is written to a
- * ".part" file that only takes the model's name once it has exactly the expected size, so a cut
- * download is never taken for the model. A phone with less memory than the model needs
- * ([DeviceMemory]) can't download or load it: the state says so instead. Any other file in
- * [directory] (an earlier model, a cut download) is deleted when the store starts.
+ * Keeps the recipe models of [catalogue] in [directory], downloading the selected one with
+ * [client] when asked. The download runs in [scope], not in a screen's, so it goes on while the
+ * app is open; it is written to a ".part" file that only takes the model's name once it has
+ * exactly the expected size, so a cut download is never taken for a model. A model needing more
+ * memory than the phone has ([DeviceMemory]) can't be downloaded or loaded: its state says so
+ * instead. When the store starts it deletes every other file in [directory] (models no longer
+ * offered, cut downloads, models this phone can't run) and selects a downloaded model that fits,
+ * or else the first of [catalogue].
  */
 class DownloadedRecipeModelStore(
     private val client: HttpClient,
     directory: ModelDirectory,
     private val deviceMemory: DeviceMemory,
-    private val model: RecipeModelFile = RecipeModelFile.DEFAULT,
+    private val catalogue: List<RecipeModelFile> = RecipeModelFile.ALL,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : RecipeModelStore {
 
     private val folder = Path(directory.path)
-    private val file = Path(folder, model.fileName)
-    private val partial = Path(folder, model.fileName + ".part")
     private var download: Job? = null
+    private var selected: RecipeModelFile = catalogue.firstOrNull { fits(it) && isComplete(it) } ?: catalogue.first()
 
-    /** Whether this phone has the memory the model needs. */
-    private val fitsDevice = deviceMemory.totalBytes >= model.minDeviceMemoryBytes
+    private val mutableModels = MutableStateFlow(options())
+    override val models: StateFlow<List<RecipeModelOption>> = mutableModels.asStateFlow()
 
-    private val mutableState = MutableStateFlow(if (fitsDevice && isComplete()) ready() else idle())
+    private val mutableSelectedId = MutableStateFlow(selected.id)
+    override val selectedModelId: StateFlow<String> = mutableSelectedId.asStateFlow()
+
+    private val mutableState = MutableStateFlow(stateOf(selected))
     override val state: StateFlow<RecipeModelState> = mutableState.asStateFlow()
 
     init {
-        scope.launch { removeOtherFiles() }
+        scope.launch {
+            removeOtherFiles()
+            mutableModels.value = options()
+        }
     }
 
-    /** The model file's path once it is fully downloaded and the phone can run it, null otherwise. */
-    val modelPath: String? get() = file.toString().takeIf { fitsDevice && isComplete() }
+    /** The selected model's file path once it is fully downloaded and the phone can run it, null otherwise. */
+    val modelPath: String? get() = selected.takeIf { fits(it) && isComplete(it) }?.let { fileOf(it).toString() }
+
+    override fun select(modelId: String) {
+        if (download?.isActive == true) return
+        val model = catalogue.firstOrNull { it.id == modelId } ?: return
+        selected = model
+        mutableSelectedId.value = model.id
+        mutableState.value = stateOf(model)
+    }
 
     override fun startDownload() {
-        if (!fitsDevice || download?.isActive == true) return
-        if (isComplete()) {
-            mutableState.value = ready()
+        val model = selected
+        if (!fits(model) || download?.isActive == true) return
+        if (isComplete(model)) {
+            mutableState.value = stateOf(model)
             return
         }
         mutableState.value = RecipeModelState.Downloading(0, model.sizeBytes)
         download = scope.launch {
             try {
-                fetch()
-                mutableState.value = ready()
+                fetch(model)
+                mutableState.value = stateOf(model)
             } catch (e: CancellationException) {
-                SystemFileSystem.delete(partial, mustExist = false)
+                SystemFileSystem.delete(partialOf(model), mustExist = false)
                 throw e
             } catch (e: Exception) {
-                SystemFileSystem.delete(partial, mustExist = false)
+                SystemFileSystem.delete(partialOf(model), mustExist = false)
                 mutableState.value = RecipeModelState.DownloadFailed(model.sizeBytes)
             }
+            mutableModels.value = options()
         }
     }
 
     override fun cancelDownload() {
         download?.cancel()
         download = null
-        if (!isComplete()) mutableState.value = idle()
+        mutableState.value = stateOf(selected)
     }
 
     override suspend fun delete() {
         download?.cancel()
         download = null
+        val model = selected
         withContext(Dispatchers.IO) {
-            SystemFileSystem.delete(partial, mustExist = false)
-            SystemFileSystem.delete(file, mustExist = false)
+            SystemFileSystem.delete(partialOf(model), mustExist = false)
+            SystemFileSystem.delete(fileOf(model), mustExist = false)
         }
-        mutableState.value = idle()
+        mutableState.value = stateOf(model)
+        mutableModels.value = options()
     }
 
-    /** Downloads the model to [partial], telling the progress, and gives it its name when complete. */
-    private suspend fun fetch() {
+    /** Downloads [model] to its ".part" file, telling the progress, and gives it its name when complete. */
+    private suspend fun fetch(model: RecipeModelFile) {
+        val partial = partialOf(model)
         SystemFileSystem.createDirectories(folder)
         client.prepareGet(model.url).execute { response ->
             val total = response.headers["Content-Length"]?.toLongOrNull() ?: model.sizeBytes
@@ -121,27 +142,44 @@ class DownloadedRecipeModelStore(
             }
             check(downloaded == model.sizeBytes) { "Downloaded $downloaded bytes, expected ${model.sizeBytes}" }
         }
-        SystemFileSystem.atomicMove(partial, file)
+        SystemFileSystem.atomicMove(partial, fileOf(model))
     }
 
-    private fun isComplete(): Boolean = SystemFileSystem.metadataOrNull(file)?.size == model.sizeBytes
-
-    private fun ready() = RecipeModelState.Ready(model.sizeBytes)
-
     /**
-     * Deletes what the folder holds besides the model and its download: models the app used
-     * before, so they don't take gigabytes for nothing. When the phone can't run the model, the
-     * model goes too.
+     * Deletes what the folder holds besides the models of the catalogue this phone can run:
+     * models the app used before, cut downloads, models too big for this phone.
      */
     private fun removeOtherFiles() {
         if (!SystemFileSystem.exists(folder)) return
+        val kept = catalogue.filter(::fits).map { it.fileName }.toSet()
         SystemFileSystem.list(folder)
-            .filter { !fitsDevice || (it.name != file.name && it.name != partial.name) }
+            .filter { it.name !in kept }
             .forEach { SystemFileSystem.delete(it, mustExist = false) }
     }
 
-    /** The state without the model: missing, or out of reach on a phone with too little memory. */
-    private fun idle(): RecipeModelState =
-        if (fitsDevice) RecipeModelState.NotDownloaded(model.sizeBytes)
-        else RecipeModelState.NotEnoughMemory(requiredBytes = model.minDeviceMemoryBytes, deviceBytes = deviceMemory.totalBytes)
+    private fun options() = catalogue.map {
+        RecipeModelOption(
+            id = it.id,
+            name = it.name,
+            sizeBytes = it.sizeBytes,
+            requiredMemoryBytes = it.minDeviceMemoryBytes,
+            fitsDevice = fits(it),
+            isDownloaded = fits(it) && isComplete(it)
+        )
+    }
+
+    /** The state of [model] when it isn't downloading: ready, missing or out of reach on this phone. */
+    private fun stateOf(model: RecipeModelFile): RecipeModelState = when {
+        !fits(model) -> RecipeModelState.NotEnoughMemory(requiredBytes = model.minDeviceMemoryBytes, deviceBytes = deviceMemory.totalBytes)
+        isComplete(model) -> RecipeModelState.Ready(model.sizeBytes)
+        else -> RecipeModelState.NotDownloaded(model.sizeBytes)
+    }
+
+    private fun fits(model: RecipeModelFile) = deviceMemory.totalBytes >= model.minDeviceMemoryBytes
+
+    private fun isComplete(model: RecipeModelFile) = SystemFileSystem.metadataOrNull(fileOf(model))?.size == model.sizeBytes
+
+    private fun fileOf(model: RecipeModelFile) = Path(folder, model.fileName)
+
+    private fun partialOf(model: RecipeModelFile) = Path(folder, model.fileName + ".part")
 }

@@ -12,9 +12,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
 /**
- * Reads recipes with the downloaded model through llama.cpp (Llamatik), on the phone: the text
- * never leaves it. The model is loaded the first time it is needed and stays in memory until
- * [release]. The answer is held to [RecipePrompt.SCHEMA] while it is generated.
+ * Reads recipes with the selected downloaded model through llama.cpp (Llamatik), on the phone:
+ * the text never leaves it. The model is loaded the first time it is needed and stays in memory
+ * until [release] or until another model is selected. The answer is held to [RecipePrompt.SCHEMA] while it is generated.
  */
 class LlamaRecipeInterpreter(
     private val store: DownloadedRecipeModelStore
@@ -46,7 +46,14 @@ class LlamaRecipeInterpreter(
 
     private fun generate(text: String): RecipeDraft {
         val path = store.modelPath ?: throw RecipeInterpretationException("The recipe model isn't downloaded")
-        if (loadedPath != path) load(path)
+        if (loadedPath != path) {
+            // Another model was selected: free the one in memory first, two don't fit.
+            if (loadedPath != null) {
+                LlamaBridge.shutdown()
+                loadedPath = null
+            }
+            load(path)
+        }
         val answer = try {
             LlamaBridge.generateJsonWithContext(
                 systemPrompt = RecipePrompt.SYSTEM,

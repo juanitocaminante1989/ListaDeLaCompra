@@ -695,5 +695,9 @@
     <string name="recipe_model_delete_message">Se liberarán %1$s. Para volver a usarla habrá que descargarla de nuevo.</string>
     <string name="recipe_model_not_enough_memory_title">Tu móvil no tiene memoria suficiente</string>
     <string name="recipe_model_not_enough_memory_message">La IA de recetas necesita un móvil con al menos %1$s de RAM y el tuyo tiene %2$s. Puedes seguir creando recetas a mano desde el editor.</string>
+    <string name="recipe_model_chooser_title">Modelo de IA</string>
+    <string name="recipe_model_chooser_hint">Los modelos más grandes entienden mejor las recetas, pero tardan más en leerlas y ocupan más.</string>
+    <string name="recipe_model_chip">%1$s · %2$s</string>
+    <string name="recipe_model_downloaded">descargado</string>
     <string name="size_gigabytes">%1$s GB</string>
 </resources>

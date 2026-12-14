@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.listadelacompra.domain.model.RecipeDraft
 import com.example.listadelacompra.domain.model.RecipeGap
+import com.example.listadelacompra.domain.recipe.RecipeModelOption
 import com.example.listadelacompra.domain.recipe.RecipeModelState
 import com.example.listadelacompra.domain.recipe.gaps
 import com.example.listadelacompra.domain.recipe.textWithAnswers
@@ -11,6 +12,8 @@ import com.example.listadelacompra.domain.usecase.recipe.CancelRecipeModelDownlo
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DownloadRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelStateUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelsUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SelectRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.InterpretRecipeTextUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -39,7 +42,11 @@ sealed interface AssistantStep {
 
 /** What the recipe assistant shows. */
 data class RecipeAssistantUiState(
+    /** The state of the selected model. */
     val model: RecipeModelState = RecipeModelState.NotDownloaded(0),
+    /** The models that can be chosen to read recipes. */
+    val models: List<RecipeModelOption> = emptyList(),
+    val selectedModelId: String = "",
     /** The recipe as the user writes it. */
     val text: String = "",
     val step: AssistantStep = AssistantStep.Writing,
@@ -49,6 +56,9 @@ data class RecipeAssistantUiState(
     val readyDraft: RecipeDraft? = null
 ) {
     val canRead: Boolean get() = model is RecipeModelState.Ready && text.isNotBlank() && step == AssistantStep.Writing
+
+    /** The model can be changed only while writing and not downloading, so nothing in progress is cut. */
+    val canChooseModel: Boolean get() = models.size > 1 && step == AssistantStep.Writing && model !is RecipeModelState.Downloading
 }
 
 /** The part of the state the assistant itself keeps; the model's state comes from its store. */
@@ -67,10 +77,12 @@ private data class Conversation(
  * Turns a recipe written as free text into a draft with the on-device model: reads it, asks for
  * whatever it doesn't say (each answer is read again together with the text, so the user can
  * answer in their own words) and hands the draft to the editor to review and save. A gap left
- * blank isn't asked again. The model is downloaded from here the first time.
+ * blank isn't asked again. The model is chosen, downloaded and deleted from here.
  */
 class RecipeAssistantViewModel(
     getModelState: GetRecipeModelStateUseCase,
+    getModels: GetRecipeModelsUseCase,
+    private val selectModel: SelectRecipeModelUseCase,
     private val interpret: InterpretRecipeTextUseCase,
     private val downloadModel: DownloadRecipeModelUseCase,
     private val cancelModelDownload: CancelRecipeModelDownloadUseCase,
@@ -80,9 +92,11 @@ class RecipeAssistantViewModel(
     private val conversation = MutableStateFlow(Conversation())
     private var reading: Job? = null
 
-    val uiState: StateFlow<RecipeAssistantUiState> = combine(getModelState(), conversation) { model, current ->
+    val uiState: StateFlow<RecipeAssistantUiState> = combine(getModelState(), getModels(), conversation) { model, (models, selectedId), current ->
         RecipeAssistantUiState(
             model = model,
+            models = models,
+            selectedModelId = selectedId,
             text = current.text,
             step = current.step,
             answers = current.answers,
@@ -148,6 +162,11 @@ class RecipeAssistantViewModel(
         reading?.cancel()
         reading = null
         conversation.update { it.copy(step = AssistantStep.Writing, answers = emptyMap(), skipped = emptySet()) }
+    }
+
+    /** Chooses the model [modelId] to read recipes; only while writing (see [RecipeAssistantUiState.canChooseModel]). */
+    fun selectModel(modelId: String) {
+        if (uiState.value.canChooseModel) selectModel.invoke(modelId)
     }
 
     fun downloadModel() = downloadModel.invoke()

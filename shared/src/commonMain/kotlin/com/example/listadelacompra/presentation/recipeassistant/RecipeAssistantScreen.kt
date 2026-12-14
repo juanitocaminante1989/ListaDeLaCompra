@@ -48,9 +48,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.listadelacompra.domain.model.RecipeDraft
 import com.example.listadelacompra.domain.model.RecipeGap
+import com.example.listadelacompra.domain.recipe.RecipeModelOption
 import com.example.listadelacompra.domain.recipe.RecipeModelState
 import com.example.listadelacompra.domain.recipe.ingredientsWithoutAmount
 import com.example.listadelacompra.presentation.common.CardShape
+import com.example.listadelacompra.presentation.common.FilterChipRow
+import com.example.listadelacompra.presentation.common.FilterOptionChip
 import com.example.listadelacompra.presentation.common.HeaderButtonShape
 import com.example.listadelacompra.presentation.common.SectionLabel
 import com.example.listadelacompra.presentation.common.formatQuantity
@@ -67,7 +70,8 @@ private val ScreenPadding = 20.dp
  * Writes a recipe as free text and has the on-device model read it: it shows what it understood,
  * asks for what is missing and, once the recipe is complete (or the user wants to review it as
  * is), hands it to [onDraftReady] to open the editor. The first time it offers to download the
- * model; from here it can be deleted again. On a phone without the memory to run it, it says so.
+ * model; from here it can be deleted again. The model can be chosen among several (bigger is
+ * more accurate and slower); on a phone without the memory to run one, it says so.
  */
 @Composable
 fun RecipeAssistantScreen(
@@ -110,6 +114,10 @@ fun RecipeAssistantScreen(
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.weight(1f)
                 )
+            }
+
+            if (uiState.canChooseModel) {
+                ModelChooser(uiState.models, uiState.selectedModelId, viewModel::selectModel)
             }
 
             when (val model = uiState.model) {
@@ -182,6 +190,32 @@ private fun ModelDownloadCard(sizeBytes: Long, failed: Boolean, onDownload: () -
                 Text(stringResource(Res.string.recipe_model_download, gigabytes(sizeBytes)), modifier = Modifier.padding(start = 8.dp))
             }
         }
+    }
+}
+
+/**
+ * The models that can read recipes, as chips with their size (or that they are downloaded); the
+ * selected one is the one the rest of the screen is about.
+ */
+@Composable
+private fun ModelChooser(models: List<RecipeModelOption>, selectedId: String, onSelect: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel(stringResource(Res.string.recipe_model_chooser_title))
+        FilterChipRow(horizontalPadding = 0.dp) {
+            models.forEach { option ->
+                val detail = if (option.isDownloaded) stringResource(Res.string.recipe_model_downloaded) else gigabytes(option.sizeBytes)
+                FilterOptionChip(
+                    label = stringResource(Res.string.recipe_model_chip, option.name, detail),
+                    selected = option.id == selectedId,
+                    onClick = { onSelect(option.id) }
+                )
+            }
+        }
+        Text(
+            stringResource(Res.string.recipe_model_chooser_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

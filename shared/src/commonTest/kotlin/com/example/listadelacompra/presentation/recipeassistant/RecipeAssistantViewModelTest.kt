@@ -13,6 +13,8 @@ import com.example.listadelacompra.domain.usecase.recipe.CancelRecipeModelDownlo
 import com.example.listadelacompra.domain.usecase.recipe.DeleteRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DownloadRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelStateUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelsUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SelectRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.InterpretRecipeTextUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +58,8 @@ class RecipeAssistantViewModelTest {
     private fun TestScope.assistant(interpreter: FakeRecipeInterpreter): RecipeAssistantViewModel {
         val viewModel = RecipeAssistantViewModel(
             getModelState = GetRecipeModelStateUseCase(store),
+            getModels = GetRecipeModelsUseCase(store),
+            selectModel = SelectRecipeModelUseCase(store),
             interpret = InterpretRecipeTextUseCase(interpreter, InMemoryItems()),
             downloadModel = DownloadRecipeModelUseCase(store),
             cancelModelDownload = CancelRecipeModelDownloadUseCase(store),
@@ -195,5 +199,23 @@ class RecipeAssistantViewModelTest {
         assertEquals(1, store.deletes)
         assertTrue(interpreter.released)
         assertEquals(RecipeModelState.NotDownloaded(1_000), viewModel.uiState.value.model)
+    }
+
+    @Test
+    fun `the model can be chosen while writing, not while reading`() = runTest {
+        val interpreter = FakeRecipeInterpreter(complete).apply { gate = CompletableDeferred() }
+        val viewModel = assistant(interpreter)
+        assertEquals(listOf("small", "big"), viewModel.uiState.value.models.map { it.id })
+        assertEquals("small", viewModel.uiState.value.selectedModelId)
+
+        viewModel.selectModel("big")
+        assertEquals("big", viewModel.uiState.value.selectedModelId)
+
+        viewModel.onTextChange("Tortilla")
+        viewModel.read()
+        viewModel.selectModel("small")
+
+        assertEquals("big", viewModel.uiState.value.selectedModelId)
+        assertFalse(viewModel.uiState.value.canChooseModel)
     }
 }

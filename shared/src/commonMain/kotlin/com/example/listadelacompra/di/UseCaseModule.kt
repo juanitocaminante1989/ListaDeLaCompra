@@ -47,6 +47,8 @@ import com.example.listadelacompra.domain.usecase.store.RefreshStoreProductsUseC
 import com.example.listadelacompra.domain.usecase.store.SearchStoreProductsUseCase
 import com.example.listadelacompra.domain.usecase.store.UnlinkStoreProductUseCase
 import com.example.listadelacompra.domain.usecase.recipe.InterpretRecipeTextUseCase
+import com.example.listadelacompra.domain.usecase.recipe.SelectRecipeModelUseCase
+import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelsUseCase
 import com.example.listadelacompra.domain.usecase.recipe.GetRecipeModelStateUseCase
 import com.example.listadelacompra.domain.usecase.recipe.DownloadRecipeModelUseCase
 import com.example.listadelacompra.domain.usecase.recipe.CancelRecipeModelDownloadUseCase
@@ -139,6 +141,8 @@ val useCaseModule = module {
     factoryOf(::GetRecipesUseCase)
     factoryOf(::SaveRecipeUseCase)
     factoryOf(::InterpretRecipeTextUseCase)
+    factoryOf(::SelectRecipeModelUseCase)
+    factoryOf(::GetRecipeModelsUseCase)
     factoryOf(::GetRecipeModelStateUseCase)
     factoryOf(::DownloadRecipeModelUseCase)
     factoryOf(::CancelRecipeModelDownloadUseCase)

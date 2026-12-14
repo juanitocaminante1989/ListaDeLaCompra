@@ -695,5 +695,9 @@
     <string name="recipe_model_delete_message">This frees %1$s. To use it again it will have to be downloaded again.</string>
     <string name="recipe_model_not_enough_memory_title">Your phone doesn't have enough memory</string>
     <string name="recipe_model_not_enough_memory_message">The recipe AI needs a phone with at least %1$s of RAM and yours has %2$s. You can still create recipes by hand in the editor.</string>
+    <string name="recipe_model_chooser_title">AI model</string>
+    <string name="recipe_model_chooser_hint">Bigger models understand recipes better, but take longer to read them and need more space.</string>
+    <string name="recipe_model_chip">%1$s · %2$s</string>
+    <string name="recipe_model_downloaded">downloaded</string>
     <string name="size_gigabytes">%1$s GB</string>
 </resources>
