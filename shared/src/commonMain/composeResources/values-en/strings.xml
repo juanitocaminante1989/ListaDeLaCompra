@@ -436,6 +436,9 @@
     <string name="remove_from_diet">Remove from diet</string>
     <string name="keep_in_diet">Keep</string>
     <string name="new_item_tag">New item</string>
+    <string name="ingredient_suggestion_question">Is “%1$s” “%2$s”?</string>
+    <string name="ingredient_suggestion_yes">Yes</string>
+    <string name="ingredient_suggestion_no">No</string>
     <string name="repeat_weekly">Repeat every week</string>
     <string-array name="days_every">
         <item>Every Monday</item><item>Every Tuesday</item><item>Every Wednesday</item><item>Every Thursday</item><item>Every Friday</item><item>Every Saturday</item><item>Every Sunday</item>

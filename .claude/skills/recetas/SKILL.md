@@ -97,7 +97,7 @@ cocina lee cada paso con `rememberTextReader()`.
 
 Botón ✨ en la cabecera de la pestaña Recetas → `Screen.RecipeAssistant`. El usuario escribe la
 receta en texto libre y un modelo de lenguaje **que se ejecuta en el móvil** (Llamatik/llama.cpp,
-a elegir: Qwen3 4B Instruct 2507 Q4_K_M, ~2,5 GB, por defecto; o Qwen2.5 7B Instruct Q4_K_M, ~4,7 GB, más preciso y más lento) la convierte en un `RecipeDraft`. **No guarda nada**: el
+a elegir: Qwen3 4B Instruct 2507 Q4_K_M, ~2,5 GB, por defecto; Qwen3.5 2B Q4_K_M, ~1,3 GB, más ligero, a prueba; o Qwen2.5 7B Instruct Q4_K_M, ~4,7 GB, más preciso y más lento) la convierte en un `RecipeDraft`. **No guarda nada**: el
 borrador abre el editor (`Screen.RecipeEditor(draft = …)`, JSON de `encodeRecipeDraft`; el
 asistente sale de la pila) y se guarda con las reglas de siempre (`SaveRecipeUseCase`, lista propia…).
 
@@ -108,9 +108,9 @@ asistente sale de la pila) y se guarda con las reglas de siempre (`SaveRecipeUse
 - **Elegir modelo**: chips encima de la pantalla (`RecipeModelFile.ALL`, `GetRecipeModelsUseCase`,
   `SelectRecipeModelUseCase`), solo mientras se escribe y no hay descarga. Descargar, borrar y el
   estado son del modelo elegido. La elección no se guarda: al arrancar se elige uno descargado que
-  quepa en el móvil o el de por defecto (4B). El intérprete libera el modelo cargado antes de cargar otro.
+  quepa en el móvil o, si no, el primero que quepa (el 4B, o el 2B en móviles de 4 GB). El intérprete libera el modelo cargado antes de cargar otro.
 - **Memoria**: cada modelo pide `RecipeModelFile.minDeviceMemoryBytes` (4B: 5,5 GB, móviles de
-  6 GB; 7B: 9,5 GB, móviles de 12 GB; los móviles informan algo menos que su RAM nominal). Con menos
+  6 GB; 2B: 3,5 GB estimado, móviles de 4 GB; 7B: 9,5 GB, móviles de 12 GB; los móviles informan algo menos que su RAM nominal). Con menos
   RAM (`DeviceMemory`, de cada `platformModule`) el estado es `NotEnoughMemory`: no se puede
   descargar ni cargar y la pantalla explica por qué. Al arrancar, el almacén borra de la carpeta
   todo lo que no sea un modelo del catálogo que el móvil pueda usar.
@@ -119,9 +119,17 @@ asistente sale de la pila) y se guarda con las reglas de siempre (`SaveRecipeUse
   idioma del texto y pasar todo a las 4 unidades (l→kg, ml/cucharadas/tazas→g, «al gusto»→1 ud).
   `parseRecipeDraft` convierte decimales: kilos con decimales → gramos; unidades/paquetes → hacia arriba.
 - **Limpieza y catálogo** (`InterpretRecipeTextUseCase`): `cleaned()` (personas 1–99, minutos
-  1–9999, cantidades > 0, sin ingredientes repetidos) y `linkedTo(items)`: cada ingrediente se enlaza
-  al elemento del catálogo **del mismo nombre ignorando mayúsculas, acentos y plural «s»/«es»**
-  (toma su nombre y, si no traía unidad, su unidad), para que guardar no cree duplicados.
+  1–9999, cantidades > 0, sin ingredientes repetidos) y `linkedTo(items)`, para que guardar no cree
+  duplicados. Solo **enlaza lo seguro** (`itemFor`): mismo nombre ignorando mayúsculas, acentos y
+  plural («s», «es», nuez/nueces, -y/-ies) o, si hay **un único** candidato, que difiera solo en
+  calificativos inocuos («maduro», «grande», «pequeño», «mediano» y en inglés). El enlazado toma el
+  nombre del elemento y, si no traía unidad, su unidad.
+- **Sugerencias** (`suggestedItemsFor`, hasta 3): elementos cuyo nombre es el principio o el final
+  del leído, o al revés («Tomate frito»/«Tomate»; el final no cuenta tras «de», «con»…). El
+  ingrediente queda como nuevo y el editor pregunta «¿«X» es «Y»?» (Sí/No). Sin contestar, se
+  guarda como nuevo. Un elemento nunca absorbe dos ingredientes con nombres distintos.
+  Al añadir o renombrar a mano en el editor solo se enlaza por nombre (`itemNamed`: mayúsculas,
+  acentos y plural); lo demás, calificativos incluidos, se pregunta.
 - **Preguntas** (`gaps`, en este orden): nombre, ingredientes, cantidades (nombra los que no la
   tienen), personas, minutos, pasos. Las respuestas, en palabras del usuario, se añaden al texto
   (`textWithAnswers`, «Additional information») y el modelo **vuelve a leerlo todo**. Lo que se deja

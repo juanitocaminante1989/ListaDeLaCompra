@@ -229,6 +229,18 @@ fun RecipeEditorScreen(
                                     }
                                 }
                             )
+                            // One question at a time, skipping items other ingredients already are.
+                            val suggestion = draft.suggestedItemIds
+                                .filter { id -> uiState.ingredients.none { it.itemId == id } }
+                                .firstNotNullOfOrNull { id -> uiState.items.firstOrNull { it.id == id } }
+                            if (draft.itemId == null && suggestion != null) {
+                                SuggestionQuestion(
+                                    ingredientName = draft.name,
+                                    itemName = suggestion.name,
+                                    onYes = { viewModel.acceptSuggestion(draft.key, suggestion.id) },
+                                    onNo = { viewModel.rejectSuggestion(draft.key, suggestion.id) }
+                                )
+                            }
                         }
                     }
                     DashedAddButton(stringResource(Res.string.add_ingredient)) { sheetState = IngredientSheetState.Add }
@@ -340,6 +352,24 @@ fun RecipeEditorScreen(
             },
             onDismiss = { sheetState = IngredientSheetState.None }
         )
+    }
+}
+
+/** Asks whether the new ingredient [ingredientName] is really the existing item [itemName]. */
+@Composable
+private fun SuggestionQuestion(ingredientName: String, itemName: String, onYes: () -> Unit, onNo: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp)
+    ) {
+        Text(
+            stringResource(Res.string.ingredient_suggestion_question, ingredientName, itemName),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onYes) { Text(stringResource(Res.string.ingredient_suggestion_yes), fontWeight = FontWeight.ExtraBold) }
+        TextButton(onClick = onNo) { Text(stringResource(Res.string.ingredient_suggestion_no)) }
     }
 }
 

@@ -1216,7 +1216,7 @@ Editor de receta.
 - **`RecipeEditorUiState`** (data class) — Estado del editor de recetas.
   - Campos: `isNew: Boolean`, `isLoaded: Boolean`, `name: String`, `prepMinutes: String`, `servings: Int`, `instructions: String`, `ingredients: List<IngredientDraft>`, `items: List<Item>`, `categories: List<Category>`, `supermarkets: List<Supermarket>`, `planQuestion: UpcomingPlan?`, `isSaved: Boolean`
 - **`RecipeEditorViewModel`** (class) — Crear/editar receta; avisa de lo planificado al guardar.
-  - Métodos públicos: `onNameChange`, `onPrepMinutesChange`, `onInstructionsChange`, `saveIngredient`, `removeIngredient`, `save`, `answerPlanQuestion`, `dismissPlanQuestion`
+  - Métodos públicos: `onNameChange`, `onPrepMinutesChange`, `onInstructionsChange`, `saveIngredient`, `acceptSuggestion`, `rejectSuggestion`, `removeIngredient`, `save`, `answerPlanQuestion`, `dismissPlanQuestion`
 
 ### `presentation/recipes/`
 

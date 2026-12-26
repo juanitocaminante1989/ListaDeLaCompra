@@ -22,7 +22,8 @@ private data class DraftIngredientArg(
     val name: String,
     val quantity: Int? = null,
     val unit: ItemUnit? = null,
-    val itemId: Long? = null
+    val itemId: Long? = null,
+    val suggestedItemIds: List<Long> = emptyList()
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -33,7 +34,7 @@ fun encodeRecipeDraft(draft: RecipeDraft): String = json.encodeToString(
         name = draft.name,
         servings = draft.servings,
         prepMinutes = draft.prepMinutes,
-        ingredients = draft.ingredients.map { DraftIngredientArg(it.name, it.quantity, it.unit, it.itemId) },
+        ingredients = draft.ingredients.map { DraftIngredientArg(it.name, it.quantity, it.unit, it.itemId, it.suggestedItemIds) },
         steps = draft.steps
     )
 )
@@ -46,7 +47,7 @@ fun decodeRecipeDraft(text: String?): RecipeDraft? {
         name = arg.name,
         servings = arg.servings,
         prepMinutes = arg.prepMinutes,
-        ingredients = arg.ingredients.map { DraftIngredient(it.name, it.quantity, it.unit, it.itemId) },
+        ingredients = arg.ingredients.map { DraftIngredient(it.name, it.quantity, it.unit, it.itemId, it.suggestedItemIds) },
         steps = arg.steps
     )
 }

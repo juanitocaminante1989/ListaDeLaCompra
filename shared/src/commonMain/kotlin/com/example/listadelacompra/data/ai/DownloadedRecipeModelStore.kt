@@ -36,7 +36,7 @@ private const val REPORT_EVERY = 1024 * 1024
  * memory than the phone has ([DeviceMemory]) can't be downloaded or loaded: its state says so
  * instead. When the store starts it deletes every other file in [directory] (models no longer
  * offered, cut downloads, models this phone can't run) and selects a downloaded model that fits,
- * or else the first of [catalogue].
+ * or else the first of [catalogue] that fits, or else the first one.
  */
 class DownloadedRecipeModelStore(
     private val client: HttpClient,
@@ -48,7 +48,9 @@ class DownloadedRecipeModelStore(
 
     private val folder = Path(directory.path)
     private var download: Job? = null
-    private var selected: RecipeModelFile = catalogue.firstOrNull { fits(it) && isComplete(it) } ?: catalogue.first()
+    private var selected: RecipeModelFile = catalogue.firstOrNull { fits(it) && isComplete(it) }
+        ?: catalogue.firstOrNull { fits(it) }
+        ?: catalogue.first()
 
     private val mutableModels = MutableStateFlow(options())
     override val models: StateFlow<List<RecipeModelOption>> = mutableModels.asStateFlow()

@@ -137,6 +137,13 @@ class DownloadedRecipeModelStoreTest {
     }
 
     @Test
+    fun `with nothing downloaded, starts with the first model the phone can run`() = runTest {
+        val store = DownloadedRecipeModelStore(client(byteArrayOf()), ModelDirectory(folder.toString()), DeviceMemory(150), listOf(bigModel, model), backgroundScope)
+
+        assertEquals("small", store.selectedModelId.value)
+    }
+
+    @Test
     fun `selecting a model switches the state, the path and what is downloaded`() = runTest {
         val store = DownloadedRecipeModelStore(client(byteArrayOf(1, 2, 3, 4, 5)), ModelDirectory(folder.toString()), DeviceMemory(150), listOf(model, bigModel), backgroundScope)
         store.startDownload()

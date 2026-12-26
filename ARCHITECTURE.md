@@ -49,12 +49,13 @@ presentation  ──►  domain  ◄──  data
   lenguaje que se ejecuta **en el teléfono** (Llamatik, llama.cpp en `commonMain`;
   `LlamaRecipeInterpreter`), así que el texto no sale del móvil y no hay claves. Hay varios modelos
   para elegir en la pantalla del asistente (`RecipeModelFile.ALL`): **Qwen3 4B Instruct 2507**
-  (Q4_K_M, ~2,5 GB, móviles de 6 GB o más; el de por defecto) y **Qwen2.5 7B Instruct** (Q4_K_M,
+  (Q4_K_M, ~2,5 GB, móviles de 6 GB o más; el de por defecto), **Qwen3.5 2B** (Q4_K_M, ~1,3 GB,
+  más ligero, móviles de 4 GB; a prueba) y **Qwen2.5 7B Instruct** (Q4_K_M,
   ~4,7 GB, más preciso y más lento, móviles de 12 GB). Ninguno va en la app: cada uno se descarga
   una vez a petición del usuario, solo si el móvil tiene la RAM que pide
   (`RecipeModelFile.minDeviceMemoryBytes` frente a `DeviceMemory`, de cada `platformModule`; si no,
   estado `NotEnoughMemory` y la pantalla lo explica). La elección no se guarda: al arrancar se
-  elige un modelo descargado que quepa, o el de por defecto. Al arrancar también se borra de la
+  elige un modelo descargado que quepa, o si no el primero del catálogo que quepa. Al arrancar también se borra de la
   carpeta todo lo que no sea un modelo del catálogo que el móvil pueda usar. La descarga
   (`DownloadedRecipeModelStore`, con su propio `HttpClient` sin logging, en `di/AiModule`) va a la
   carpeta `ModelDirectory` que da cada `platformModule`, fuera de las copias de seguridad.

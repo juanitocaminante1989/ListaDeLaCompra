@@ -436,6 +436,9 @@
     <string name="remove_from_diet">Quitar de la dieta</string>
     <string name="keep_in_diet">Mantener</string>
     <string name="new_item_tag">Elemento nuevo</string>
+    <string name="ingredient_suggestion_question">¿«%1$s» es «%2$s»?</string>
+    <string name="ingredient_suggestion_yes">Sí</string>
+    <string name="ingredient_suggestion_no">No</string>
     <string name="repeat_weekly">Repetir todas las semanas</string>
     <string-array name="days_every">
         <item>Todos los lunes</item><item>Todos los martes</item><item>Todos los miércoles</item><item>Todos los jueves</item><item>Todos los viernes</item><item>Todos los sábados</item><item>Todos los domingos</item>

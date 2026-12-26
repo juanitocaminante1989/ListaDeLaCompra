@@ -10,6 +10,8 @@ import com.example.listadelacompra.domain.model.ItemUnit
 import com.example.listadelacompra.domain.model.RecipeIngredientInput
 import com.example.listadelacompra.domain.model.Supermarket
 import com.example.listadelacompra.domain.model.UpcomingPlan
+import com.example.listadelacompra.domain.recipe.itemNamed
+import com.example.listadelacompra.domain.recipe.suggestedItemsFor
 import com.example.listadelacompra.domain.recipe.today
 import com.example.listadelacompra.domain.recipe.validServings
 import com.example.listadelacompra.domain.usecase.category.GetCategoriesUseCase
@@ -33,6 +35,8 @@ import kotlin.time.Clock
 /**
  * An ingredient being edited. [key] tells drafts apart while editing; [itemId] is the existing
  * item it stands for, or null for one that will be created when the recipe is saved.
+ * [suggestedItemIds] are items it might be, which the editor asks about, and [isUnitAssumed] tells
+ * that [unit] was filled in because the assistant's text didn't say it.
  */
 data class IngredientDraft(
     val key: Long,
@@ -41,7 +45,9 @@ data class IngredientDraft(
     val quantity: Int,
     val unit: ItemUnit,
     val categoryId: Long?,
-    val supermarketIds: Set<Long> = emptySet()
+    val supermarketIds: Set<Long> = emptySet(),
+    val suggestedItemIds: List<Long> = emptyList(),
+    val isUnitAssumed: Boolean = false
 )
 
 /** What the user typed so far. [prepMinutes] is kept as text so the field can be empty. */
@@ -136,7 +142,16 @@ class RecipeEditorViewModel(
         servings = draft.servings?.let(::validServings) ?: DEFAULT_SERVINGS,
         instructions = draft.steps.joinToString("\n"),
         ingredients = draft.ingredients.map {
-            IngredientDraft(nextKey++, it.itemId, it.name, it.quantity ?: 1, it.unit ?: ItemUnit.UNITS, categoryId = null)
+            IngredientDraft(
+                key = nextKey++,
+                itemId = it.itemId,
+                name = it.name,
+                quantity = it.quantity ?: 1,
+                unit = it.unit ?: ItemUnit.UNITS,
+                categoryId = null,
+                suggestedItemIds = it.suggestedItemIds,
+                isUnitAssumed = it.unit == null
+            )
         }
     )
 
@@ -179,25 +194,70 @@ class RecipeEditorViewModel(
     fun saveIngredient(replacingKey: Long?, input: ItemInput) {
         form.update { current ->
             val previous = current.ingredients.firstOrNull { it.key == replacingKey }
-            val itemId = input.existingItemId
+            val isRenamed = previous == null || !previous.name.equals(input.name, ignoreCase = true)
+            val items = uiState.value.items
+            val kept = input.existingItemId
                 // Editing without renaming keeps the item; the sheet only remembers picked suggestions.
-                ?: previous?.itemId?.takeIf { previous.name.equals(input.name, ignoreCase = true) }
-                ?: uiState.value.items.firstOrNull { it.name.equals(input.name, ignoreCase = true) }?.id
+                ?: previous?.itemId?.takeUnless { isRenamed }
+            // An item whose name only differs in accents or plural isn't taken from another ingredient, which would be lost.
+            val match = if (kept != null) null else itemNamed(input.name, items)?.takeIf { item ->
+                item.name.equals(input.name, ignoreCase = true) ||
+                    current.ingredients.none { it.key != replacingKey && it.itemId == item.id }
+            }
+            val itemId = kept ?: match?.id
+            val name = match?.name ?: input.name
             val draft = IngredientDraft(
                 key = replacingKey ?: nextKey++,
                 itemId = itemId,
-                name = input.name,
+                name = name,
                 quantity = input.quantity,
                 unit = input.unit,
                 categoryId = input.categoryId,
-                supermarketIds = input.supermarketIds
+                supermarketIds = input.supermarketIds,
+                suggestedItemIds = when {
+                    itemId != null -> emptyList()
+                    // Already answered ones aren't asked again while the name stays.
+                    !isRenamed -> previous?.suggestedItemIds.orEmpty()
+                    else -> suggestedItemsFor(input.name, items).map { it.id }
+                }
             )
             val others = current.ingredients.filterNot {
-                it.key == replacingKey || (itemId != null && it.itemId == itemId) || it.name.equals(input.name, ignoreCase = true)
+                it.key == replacingKey || (itemId != null && it.itemId == itemId) || it.name.equals(name, ignoreCase = true)
             }
             val position = current.ingredients.indexOfFirst { it.key == replacingKey }.takeIf { it >= 0 } ?: others.size
             current.copy(ingredients = others.toMutableList().apply { add(position.coerceAtMost(size), draft) })
         }
+    }
+
+    /**
+     * Answers that the draft [key] is the item [itemId]: it takes the item's name and, when the
+     * unit was only assumed, its unit.
+     */
+    fun acceptSuggestion(key: Long, itemId: Long) {
+        val item = uiState.value.items.firstOrNull { it.id == itemId } ?: return
+        form.update { current ->
+            if (current.ingredients.any { it.itemId == itemId }) return@update current
+            current.copy(ingredients = current.ingredients.map {
+                if (it.key != key) {
+                    it
+                } else {
+                    it.copy(
+                        itemId = item.id,
+                        name = item.name,
+                        unit = if (it.isUnitAssumed) item.unit else it.unit,
+                        suggestedItemIds = emptyList(),
+                        isUnitAssumed = false
+                    )
+                }
+            })
+        }
+    }
+
+    /** Answers that the draft [key] isn't the item [itemId], so the next suggestion is asked about. */
+    fun rejectSuggestion(key: Long, itemId: Long) = form.update { current ->
+        current.copy(ingredients = current.ingredients.map {
+            if (it.key == key) it.copy(suggestedItemIds = it.suggestedItemIds - itemId) else it
+        })
     }
 
     fun removeIngredient(key: Long) = form.update { current ->

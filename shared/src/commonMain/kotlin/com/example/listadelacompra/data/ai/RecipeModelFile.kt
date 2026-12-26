@@ -30,6 +30,20 @@ data class RecipeModelFile(
         )
 
         /**
+         * Qwen3.5 2B, quantised to 4 bits (Apache 2.0): about half the size of [QWEN3_4B], so
+         * faster, and on trial to see how well it reads recipes. It should take about 2 GB while it
+         * runs (an estimate), so it is offered to phones of 4 GB. Public, no account needed.
+         */
+        val QWEN35_2B = RecipeModelFile(
+            id = "qwen3.5-2b",
+            name = "Qwen3.5 2B",
+            url = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf",
+            fileName = "Qwen3.5-2B-Q4_K_M.gguf",
+            sizeBytes = 1_280_835_840L,
+            minDeviceMemoryBytes = 3_500_000_000L
+        )
+
+        /**
          * Qwen2.5 7B Instruct, quantised to 4 bits (Apache 2.0), in a single file: more accurate
          * and about half as fast. It takes about 5.5 GB while it runs, so it needs a phone of
          * 12 GB (8 GB phones would be left with too little for the system and other apps).
@@ -47,7 +61,7 @@ data class RecipeModelFile(
         val DEFAULT = QWEN3_4B
 
         /** Every model that can be chosen, in the order they are offered. */
-        val ALL = listOf(QWEN3_4B, QWEN25_7B)
+        val ALL = listOf(QWEN3_4B, QWEN35_2B, QWEN25_7B)
     }
 }
 

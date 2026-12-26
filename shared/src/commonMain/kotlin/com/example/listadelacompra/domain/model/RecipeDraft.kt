@@ -17,13 +17,15 @@ data class RecipeDraft(
 /**
  * An ingredient of a [RecipeDraft]: [quantity] and [unit] are null when the text didn't say them.
  * [itemId] is the catalogue item it stands for, once linked, so saving reuses it instead of
- * creating a look-alike.
+ * creating a look-alike. Without [itemId], [suggestedItemIds] are items it might be, best first,
+ * for the user to confirm.
  */
 data class DraftIngredient(
     val name: String,
     val quantity: Int? = null,
     val unit: ItemUnit? = null,
-    val itemId: Long? = null
+    val itemId: Long? = null,
+    val suggestedItemIds: List<Long> = emptyList()
 )
 
 /** Something a [RecipeDraft] doesn't say, which the assistant asks for, in this order. */

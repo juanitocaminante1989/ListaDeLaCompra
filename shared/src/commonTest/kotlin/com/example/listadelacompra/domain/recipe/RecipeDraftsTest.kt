@@ -88,6 +88,57 @@ class RecipeDraftsTest {
         assertEquals(listOf(DraftIngredient("Tomate", 1, ItemUnit.UNITS, itemId = 7)), draft.ingredients)
     }
 
+    private val catalogue = listOf(
+        Item(id = 1, name = "Tomate"),
+        Item(id = 2, name = "Pimiento"),
+        Item(id = 3, name = "Leche"),
+        Item(id = 4, name = "Nuez"),
+        Item(id = 5, name = "Coco")
+    )
+
+    private fun link(vararg names: String) =
+        RecipeDraft(ingredients = names.map { DraftIngredient(it) }).linkedTo(catalogue).ingredients
+
+    @Test
+    fun `linking sees through irregular plurals and words that don't change the product`() {
+        assertEquals(listOf(4L), link("nueces").map { it.itemId })
+        assertEquals(listOf(1L), link("Tomates maduros grandes").map { it.itemId })
+    }
+
+    @Test
+    fun `an item that only might be it is suggested, not linked`() {
+        val ingredients = link("Pimiento rojo", "Pimiento verde", "Tomate frito")
+
+        assertEquals(listOf("Pimiento rojo", "Pimiento verde", "Tomate frito"), ingredients.map { it.name })
+        assertEquals(listOf(null, null, null), ingredients.map { it.itemId })
+        assertEquals(listOf(listOf(2L), listOf(2L), listOf(1L)), ingredients.map { it.suggestedItemIds })
+    }
+
+    @Test
+    fun `what comes after de doesn't name the product`() {
+        assertEquals(listOf(listOf(3L)), link("Leche de coco").map { it.suggestedItemIds })
+        assertNull(link("Leche de coco").single().itemId)
+    }
+
+    @Test
+    fun `an ingredient whose item is taken stays, without it`() {
+        val ingredients = link("Tomate maduro", "Tomate")
+
+        assertEquals(listOf("Tomate maduro", "Tomate"), ingredients.map { it.name })
+        assertEquals(listOf(null, 1L), ingredients.map { it.itemId })
+        assertTrue(ingredients.first().suggestedItemIds.isEmpty())
+    }
+
+    @Test
+    fun `several items differing only in such words aren't chosen between`() {
+        val items = listOf(Item(id = 1, name = "Huevo grande"), Item(id = 2, name = "Huevo pequeño"))
+
+        val ingredient = RecipeDraft(ingredients = listOf(DraftIngredient("Huevo"))).linkedTo(items).ingredients.single()
+
+        assertNull(ingredient.itemId)
+        assertEquals(listOf(1L, 2L), ingredient.suggestedItemIds)
+    }
+
     @Test
     fun `a complete draft has no gaps`() {
         assertTrue(complete.gaps().isEmpty())

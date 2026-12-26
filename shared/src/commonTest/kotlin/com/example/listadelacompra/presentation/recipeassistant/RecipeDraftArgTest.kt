@@ -15,7 +15,7 @@ class RecipeDraftArgTest {
             name = "Tortilla \"de la abuela\" & más",
             servings = 4,
             prepMinutes = null,
-            ingredients = listOf(DraftIngredient("Huevo", 6, ItemUnit.UNITS, itemId = 3), DraftIngredient("Sal", null, null)),
+            ingredients = listOf(DraftIngredient("Huevo", 6, ItemUnit.UNITS, itemId = 3), DraftIngredient("Sal", null, null, suggestedItemIds = listOf(8, 9))),
             steps = listOf("Batir", "Cuajar")
         )
 
